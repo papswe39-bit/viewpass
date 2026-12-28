@@ -48,7 +48,7 @@ import type {
   VipPackage,
 } from './types';
 
-const STORAGE_KEY = 'vp_viewpass_state_v1';
+const STORAGE_KEY = 'vp_viewpass_state_v2';
 const FINANCE_CONFIG_STORAGE_KEY = 'vp_finance_config_v1';
 const SESSION_KEY = 'viewpass_auth_session_v1';
 

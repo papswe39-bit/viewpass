@@ -374,7 +374,7 @@ export function AuthScreen({ lang, onLangChange, onAuthenticated }: AuthScreenPr
   const [email, setEmail] = useState('');
   const [phone, setPhone] = useState('');
 const DIAL_CODES = ['+1','+44','+995','+49','+90','+7','+33','+34','+39','+994','+374','+971','+86'];
-const [dialCode, setDialCode] = useState('+1');
+const [dialCode, setDialCode] = useState('+995');
   const [password, setPassword] = useState('');
   const [confirmPassword, setConfirmPassword] = useState('');
   const [newPassword, setNewPassword] = useState('');
@@ -454,7 +454,7 @@ const [dialCode, setDialCode] = useState('+1');
         return;
       }
 
-      const cleanPhone = phone.trim();
+      const cleanPhone = phone.trim() ? ${dialCode} .trim() : '';
       await syncProfilePhone(data.user.id, cleanPhone);
 
       onAuthenticated({
@@ -473,7 +473,7 @@ const [dialCode, setDialCode] = useState('+1');
     e.preventDefault();
     resetMessages();
     const cleanEmail = email.trim().toLowerCase();
-    const cleanPhone = phone.trim();
+    const cleanPhone = phone.trim() ? ${dialCode} .trim() : '';
     if (!isValidEmail(cleanEmail)) return setError(t.errEmail);
     if (cleanPhone.length < 7) return setError(t.errPhone);
     if (password.length < 6) return setError(t.errPass);
@@ -544,7 +544,7 @@ const [dialCode, setDialCode] = useState('+1');
         return;
       }
 
-      const cleanPhone = phone.trim();
+      const cleanPhone = phone.trim() ? ${dialCode} .trim() : '';
       await syncProfilePhone(data.user.id, cleanPhone);
 
       setEmailVerified(true);
@@ -875,8 +875,7 @@ const [dialCode, setDialCode] = useState('+1');
   className="vp-input"
   type="tel"
   placeholder={t.phonePlaceholder}
-  value={phone}
-  onChange={(e) => setPhone(e.target.value)}
+  value={phone} onChange={(e) => setPhone(e.target.value.replace(/^\+\d+\s*/, ""))}
 />
               </div>
             </label>
