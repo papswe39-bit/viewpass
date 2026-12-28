@@ -614,6 +614,13 @@ const handleLogout = () => {
         v.id === videoId ? { ...v, confirmed: true, confirmedAt: new Date().toISOString() } : v
       );
       const completedCount = updatedVideos.filter((v) => v.confirmed).length;
+      void syncDailyCycleNow({
+        cycleKey: prev.cycle.cycleKey || getTodayCycleKey(),
+        vipLevel: Number((prev as { vip?: { level?: number } }).vip?.level ?? 1),
+        quota: Number((prev as { vip?: { dailyQuota?: number } }).vip?.dailyQuota ?? updatedVideos.length),
+        completedCount,
+        videos: updatedVideos,
+      });
 
       return {
         ...prev,
