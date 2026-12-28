@@ -35,14 +35,14 @@ const POOL_SEED: Array<{
   youtubeId: string;
   durationSec?: number;
 }> = [
-  { id: 'vid-smart-contract', titleKey: 'smartContract', defaultTitle: 'Smart Contract Brief', youtubeId: 'aqz-KE-bpKQ', durationSec: 20 },
-  { id: 'vid-web3-security', titleKey: 'web3Security', defaultTitle: 'Web3 Security Check', youtubeId: 'M7lc1UVf-VE', durationSec: 20 },
-  { id: 'vid-liquidity', titleKey: 'liquidity', defaultTitle: 'Liquidity Pool Overview', youtubeId: 'jNQXAC9IVRw', durationSec: 20 },
-  { id: 'vid-stability', titleKey: 'stability', defaultTitle: 'Stablecoin Reserve Report', youtubeId: 'ysz5S6PUM-U', durationSec: 20 },
-  { id: 'vid-cross-chain', titleKey: 'crossChain', defaultTitle: 'Cross-Chain Routing', youtubeId: 'LXb3EKWsInQ', durationSec: 20 },
-  { id: 'vid-audit', titleKey: 'audit', defaultTitle: 'Protocol Audit Summary', youtubeId: 'dQw4w9WgXcQ', durationSec: 20 },
-  { id: 'vid-oracle', titleKey: 'oracles', defaultTitle: 'Oracle Feed Telemetry', youtubeId: '9bZkp7q19f0', durationSec: 20 },
-  { id: 'vid-fees', titleKey: 'fees', defaultTitle: 'Network Fee Optimization', youtubeId: 'kJQP7kiw5Fk', durationSec: 20 },
+  { id: 'vid-smart-contract', titleKey: 'smartContract', defaultTitle: 'Video Clip #1', youtubeId: 'aqz-KE-bpKQ', durationSec: 20 },
+  { id: 'vid-web3-security', titleKey: 'web3Security', defaultTitle: 'Video Clip #2', youtubeId: 'M7lc1UVf-VE', durationSec: 20 },
+  { id: 'vid-liquidity', titleKey: 'liquidity', defaultTitle: 'Video Clip #3', youtubeId: 'jNQXAC9IVRw', durationSec: 20 },
+  { id: 'vid-stability', titleKey: 'stability', defaultTitle: 'Video Clip #4', youtubeId: 'aqz-KE-bpKQ', durationSec: 20 },
+  { id: 'vid-cross-chain', titleKey: 'crossChain', defaultTitle: 'Video Clip #5', youtubeId: 'M7lc1UVf-VE', durationSec: 20 },
+  { id: 'vid-audit', titleKey: 'audit', defaultTitle: 'Video Clip #6', youtubeId: 'jNQXAC9IVRw', durationSec: 20 },
+  { id: 'vid-oracle', titleKey: 'oracles', defaultTitle: 'Video Clip #7', youtubeId: 'aqz-KE-bpKQ', durationSec: 20 },
+  { id: 'vid-fees', titleKey: 'fees', defaultTitle: 'Video Clip #8', youtubeId: 'M7lc1UVf-VE', durationSec: 20 },
 ];
 
 export const DAILY_VIDEO_POOL: VideoCatalogItem[] = POOL_SEED.map((item, idx) => {
