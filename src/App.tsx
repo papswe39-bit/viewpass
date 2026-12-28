@@ -773,7 +773,7 @@ const handleLogout = () => {
     return true;
   });
 
-  const renderVideoList = (showProgress: boolean) => (
+ const renderVideoList = (showProgress: boolean) => (
     <div className="vp-task-list">
       {visibleVideos.map((video) => {
         const pct = Math.min(100, (video.watchedSec / video.durationSec) * 100);
@@ -789,7 +789,7 @@ const handleLogout = () => {
             >
               <span className="vp-task-thumb-tag">VIP {state.profile.vipLevel}</span>
               <span className="vp-task-thumb-play">
-                <Play size={16} fill="currentColor" />
+                <Play size={18} fill="currentColor" />
               </span>
             </div>
 
