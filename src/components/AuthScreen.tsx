@@ -858,7 +858,7 @@ const [dialCode, setDialCode] = useState('+1');
                 <select
   aria-label="Country code"
   className="vp-input"
-  style={{ maxWidth: 96, paddingRight: 4 }}
+  style={{ width: 104, minWidth: 104, paddingRight: 8, colorScheme: "dark", backgroundColor: "#111917", color: "#eef5f2", borderColor: "rgba(255,255,255,0.14)" }}
   value={dialCode}
   onChange={(e) => {
     const code = e.target.value;
@@ -868,7 +868,7 @@ const [dialCode, setDialCode] = useState('+1');
   }}
 >
   {DIAL_CODES.map((code) => (
-    <option key={code} value={code}>{code}</option>
+    <option key={code} value={code} style={{ backgroundColor: "#111917", color: "#eef5f2" }}>{code}</option>
   ))}
 </select>
 <input
