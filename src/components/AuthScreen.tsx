@@ -373,8 +373,69 @@ export function AuthScreen({ lang, onLangChange, onAuthenticated }: AuthScreenPr
   const [mode, setMode] = useState<AuthMode>('login');
   const [email, setEmail] = useState('');
   const [phone, setPhone] = useState('');
-const DIAL_CODES = ['+1','+44','+995','+49','+90','+7','+33','+34','+39','+994','+374','+971','+86'];
-const [dialCode, setDialCode] = useState('+995');
+const COUNTRY_DIAL_CODES = [
+  { code: "+1", flag: "🇺🇸", name: "US" },
+  { code: "+44", flag: "🇬🇧", name: "UK" },
+  { code: "+49", flag: "🇩🇪", name: "DE" },
+  { code: "+33", flag: "🇫🇷", name: "FR" },
+  { code: "+34", flag: "🇪🇸", name: "ES" },
+  { code: "+39", flag: "🇮🇹", name: "IT" },
+  { code: "+31", flag: "🇳🇱", name: "NL" },
+  { code: "+41", flag: "🇨🇭", name: "CH" },
+  { code: "+43", flag: "🇦🇹", name: "AT" },
+  { code: "+32", flag: "🇧🇪", name: "BE" },
+  { code: "+46", flag: "🇸🇪", name: "SE" },
+  { code: "+47", flag: "🇳🇴", name: "NO" },
+  { code: "+45", flag: "🇩🇰", name: "DK" },
+  { code: "+358", flag: "🇫🇮", name: "FI" },
+  { code: "+48", flag: "🇵🇱", name: "PL" },
+  { code: "+420", flag: "🇨🇿", name: "CZ" },
+  { code: "+351", flag: "🇵🇹", name: "PT" },
+  { code: "+30", flag: "🇬🇷", name: "GR" },
+  { code: "+353", flag: "🇮🇪", name: "IE" },
+  { code: "+40", flag: "🇷🇴", name: "RO" },
+  { code: "+36", flag: "🇭🇺", name: "HU" },
+  { code: "+380", flag: "🇺🇦", name: "UA" },
+  { code: "+7", flag: "🇰🇿", name: "KZ" },
+  { code: "+995", flag: "🇬🇪", name: "GE" },
+  { code: "+90", flag: "🇹🇷", name: "TR" },
+  { code: "+994", flag: "🇦🇿", name: "AZ" },
+  { code: "+374", flag: "🇦🇲", name: "AM" },
+  { code: "+998", flag: "🇺🇿", name: "UZ" },
+  { code: "+971", flag: "🇦🇪", name: "AE" },
+  { code: "+966", flag: "🇸🇦", name: "SA" },
+  { code: "+974", flag: "🇶🇦", name: "QA" },
+  { code: "+965", flag: "🇰🇼", name: "KW" },
+  { code: "+973", flag: "🇧🇭", name: "BH" },
+  { code: "+968", flag: "🇴🇲", name: "OM" },
+  { code: "+20", flag: "🇪🇬", name: "EG" },
+  { code: "+91", flag: "🇮🇳", name: "IN" },
+  { code: "+92", flag: "🇵🇰", name: "PK" },
+  { code: "+880", flag: "🇧🇩", name: "BD" },
+  { code: "+86", flag: "🇨🇳", name: "CN" },
+  { code: "+852", flag: "🇭🇰", name: "HK" },
+  { code: "+886", flag: "🇹🇼", name: "TW" },
+  { code: "+81", flag: "🇯🇵", name: "JP" },
+  { code: "+82", flag: "🇰🇷", name: "KR" },
+  { code: "+65", flag: "🇸🇬", name: "SG" },
+  { code: "+60", flag: "🇲🇾", name: "MY" },
+  { code: "+66", flag: "🇹🇭", name: "TH" },
+  { code: "+84", flag: "🇻🇳", name: "VN" },
+  { code: "+62", flag: "🇮🇩", name: "ID" },
+  { code: "+63", flag: "🇵🇭", name: "PH" },
+  { code: "+61", flag: "🇦🇺", name: "AU" },
+  { code: "+64", flag: "🇳🇿", name: "NZ" },
+  { code: "+55", flag: "🇧🇷", name: "BR" },
+  { code: "+52", flag: "🇲🇽", name: "MX" },
+  { code: "+54", flag: "🇦🇷", name: "AR" },
+  { code: "+57", flag: "🇨🇴", name: "CO" },
+  { code: "+56", flag: "🇨🇱", name: "CL" },
+  { code: "+27", flag: "🇿🇦", name: "ZA" },
+  { code: "+234", flag: "🇳🇬", name: "NG" },
+  { code: "+254", flag: "🇰🇪", name: "KE" },
+  { code: "+212", flag: "🇲🇦", name: "MA" }
+];
+const [dialCode, setDialCode] = useState("+1");
   const [password, setPassword] = useState('');
   const [confirmPassword, setConfirmPassword] = useState('');
   const [newPassword, setNewPassword] = useState('');
@@ -858,7 +919,7 @@ const [dialCode, setDialCode] = useState('+995');
                 <select
   aria-label="Country code"
   className="vp-input"
-  style={{ width: 104, minWidth: 104, paddingRight: 8, colorScheme: "dark", backgroundColor: "#111917", color: "#eef5f2", borderColor: "rgba(255,255,255,0.14)" }}
+  style={{ width: 128, minWidth: 128, paddingRight: 8, colorScheme: "dark", backgroundColor: "#111917", color: "#eef5f2", borderColor: "rgba(255,255,255,0.14)" }}
   value={dialCode}
   onChange={(e) => {
     const code = e.target.value;
@@ -867,10 +928,12 @@ const [dialCode, setDialCode] = useState('+995');
     setPhone(`${code} ${digits}`.trim());
   }}
 >
-  {DIAL_CODES.map((code) => (
-    <option key={code} value={code} style={{ backgroundColor: "#111917", color: "#eef5f2" }}>{code}</option>
-  ))}
-</select>
+  {COUNTRY_DIAL_CODES.map((c) => (
+                    <option key={c.name + c.code} value={c.code} style={{ backgroundColor: "#111917", color: "#eef5f2" }}>
+                      {c.flag} {c.code}
+                    </option>
+                  ))}
+                </select>
 <input
   className="vp-input"
   type="tel"
