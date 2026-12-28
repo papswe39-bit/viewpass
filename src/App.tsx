@@ -411,112 +411,66 @@ const handleLogout = () => {
       });
 
   useEffect(() => {
+    if (!authSession) return;
     let cancelled = false;
-    if (!authSession) return;
 
-    (async () => {
-      try {
-        const { data } = await supabase.auth.getUser();
-        const uid = data?.user?.id;
-        if (!uid || cancelled) return;
-
-        const todayKey = getTodayCycleKey();
-        const remote = await fetchRemoteDailyCycle(uid);
-        if (cancelled) return;
-
-        const anyState = state as unknown as {
-          vip?: { level?: number; dailyQuota?: number };
-          stats?: { completedToday?: number };
-        };
-        const currentLevel = Number(anyState.vip?.level ?? 1);
-        const currentQuota = Number(anyState.vip?.dailyQuota ?? state.videos.length ?? 2);
-
-        if (remote && remote.cycleKey === todayKey) {
-          setState((prev) => {
-            const prevAny = prev as unknown as {
-              vip?: { level?: number; dailyQuota?: number };
-              stats?: Record<string, unknown>;
-            };
-            const quota = Number(prevAny.vip?.dailyQuota ?? remote.quota ?? prev.videos.length ?? 2);
-            const rotated = buildRotatingVideosForCycle(quota, todayKey);
-            const mergedVideos = rotated.map((baseTask, idx) => {
-              const saved =
-                remote.videos.find((v) => v.id === baseTask.id || v.slotIndex === baseTask.slotIndex) ??
-                remote.videos[idx];
-              if (!saved) return baseTask;
-              const savedAny = saved as unknown as { watchedSec?: number; completed?: boolean };
-              return {
-                ...baseTask,
-                watchedSec: Math.min(baseTask.durationSec, Number(savedAny.watchedSec ?? 0)),
-              };
-            });
-            const completedCount = Number(remote.completedCount ?? 0);
-            return {
-              ...prev,
-              cycle: { ...prev.cycle, cycleKey: todayKey },
-              videos: mergedVideos,
-              ...(prevAny.stats
-                ? {
-                    stats: {
-                      ...prevAny.stats,
-                      completedToday: completedCount,
-                    },
-                  }
-                : {}),
-            } as typeof prev;
-          });
-        } else {
-          const videosForToday =
-            state.cycle.cycleKey === todayKey && state.videos.length > 0
-              ? state.videos
-              : buildRotatingVideosForCycle(currentQuota, todayKey);
-          const completedCount = Number(anyState.stats?.completedToday ?? 0);
-          await upsertRemoteDailyCycle(uid, {
-            cycleKey: todayKey,
-            vipLevel: currentLevel,
-            quota: currentQuota,
-            completedCount,
-            videos: videosForToday,
-          });
-        }
-      } catch {
-        // Keep localStorage fallback if remote sync is unavailable
-      }
-    })();
-
-    return () => {
-      cancelled = true;
-    };
-  }, [authSession, state.cycle.cycleKey]);
-
-  useEffect(() => {
-    if (!authSession) return;
     const timer = window.setTimeout(() => {
       (async () => {
         try {
           const { data } = await supabase.auth.getUser();
           const uid = data?.user?.id;
-          if (!uid) return;
+          if (!uid || cancelled) return;
+
+          const todayKey = getTodayCycleKey();
+          const remote = await fetchRemoteDailyCycle(uid);
+          if (cancelled) return;
+
           const anyState = state as unknown as {
             vip?: { level?: number; dailyQuota?: number };
             stats?: { completedToday?: number };
           };
-          const todayKey = getTodayCycleKey();
           const quota = Number(anyState.vip?.dailyQuota ?? state.videos.length ?? 2);
-          const completedCount = Number(anyState.stats?.completedToday ?? 0);
+          const level = Number(anyState.vip?.level ?? 1);
+          const localCompleted = Number(anyState.stats?.completedToday ?? 0);
+
+          if (remote && remote.cycleKey === todayKey) {
+            const remoteCompleted = Number(remote.completedCount ?? 0);
+            if (remoteCompleted > localCompleted && anyState.stats) {
+              setState((prev) => {
+                const prevAny = prev as unknown as { stats?: Record<string, unknown> };
+                if (!prevAny.stats) return prev;
+                return {
+                  ...prev,
+                  cycle: { ...prev.cycle, cycleKey: todayKey },
+                  stats: { ...prevAny.stats, completedToday: remoteCompleted },
+                } as typeof prev;
+              });
+            }
+            return;
+          }
+
+          const videosForToday =
+            state.cycle.cycleKey === todayKey && state.videos.length > 0
+              ? state.videos
+              : buildRotatingVideosForCycle(quota, todayKey);
+
           await upsertRemoteDailyCycle(uid, {
             cycleKey: todayKey,
-            vipLevel: Number(anyState.vip?.level ?? 1),
+            vipLevel: level,
             quota,
-            completedCount,
-            videos: state.videos,
+            completedCount: localCompleted,
+            videos: videosForToday,
           });
         } catch {
-          // Ignore transient sync errors
+          // Keep localStorage fallback if remote sync is unavailable
         }
       })();
-    }, 600);
-    return () => window.clearTimeout(timer);
+    }, 500);
+
+    return () => {
+      cancelled = true;
+      window.clearTimeout(timer);
+    };
   }, [authSession, state.cycle.cycleKey, state.videos]);
 
 };
