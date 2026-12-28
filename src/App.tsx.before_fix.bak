@@ -1,0 +1,2008 @@
+import { fetchRemoteDailyCycle, upsertRemoteDailyCycle } from './lib/dailyCycleSync';
+import { supabase } from './lib/supabase';
+import { useEffect, useRef, useState } from 'react';
+import {
+  ArrowDownLeft,
+  ArrowLeft,
+  ArrowRight,
+  ArrowUpRight,
+  Bell,
+  CheckCircle2,
+  ChevronDown,
+  Copy,
+  Crown,
+  Home,
+  LogOut,
+  Menu,
+  Pause,
+  Play,
+  ShieldCheck,
+  User,
+  Users,
+  Wallet,
+  X,
+} from 'lucide-react';
+import heroBanner from './assets/hero.png';
+import { COPY, LANG_OPTIONS } from './i18n';
+import {
+  buildDailyVideosForLevel,
+  getSecondsUntilNextMidnight,
+  getTodayCycleKey,
+  INITIAL_STATE,
+  VIP_PACKAGES,
+} from './data/seed';
+import {
+  pickDailyVideoItem,
+  resolveVideoEmbedUrl,
+  resolveVideoThumbnail,
+} from './data/videos';
+
+import { VIP_DAILY_VIDEO_QUOTA } from './types';
+import { AuthScreen } from './components/AuthScreen';
+import type {
+  DailyVideoTask,
+  FinanceConfig,
+  Lang,
+  NavTab,
+  PlatformState,
+  TransactionType,
+  VipActiveLevel,
+  VipPackage,
+} from './types';
+
+const STORAGE_KEY = 'vp_viewpass_state_v2';
+const FINANCE_CONFIG_STORAGE_KEY = 'vp_finance_config_v1';
+const SESSION_KEY = 'viewpass_auth_session_v1';
+
+type VerifiedAuthSession = {
+  email: string;
+  sessionToken: string;
+  verifiedAt: number;
+};
+
+function loadAuthSession(): VerifiedAuthSession | null {
+  try {
+    const raw = window.localStorage.getItem(SESSION_KEY);
+    if (!raw) return null;
+    const parsed = JSON.parse(raw) as Partial<VerifiedAuthSession>;
+    if (!parsed?.email || !parsed?.sessionToken || typeof parsed.verifiedAt !== 'number') {
+      return null;
+    }
+    return {
+      email: parsed.email,
+      sessionToken: parsed.sessionToken,
+      verifiedAt: parsed.verifiedAt,
+    };
+  } catch {
+    return null;
+  }
+}
+
+const DEFAULT_FINANCE_CONFIG: FinanceConfig = {
+  minDepositUsdt: 10,
+  minWithdrawUsdt: 5,
+  withdrawFeePercent: 8,
+};
+
+function loadFinanceConfig(): FinanceConfig {
+  try {
+    const raw = window.localStorage.getItem(FINANCE_CONFIG_STORAGE_KEY);
+    if (!raw) return DEFAULT_FINANCE_CONFIG;
+    const parsed = JSON.parse(raw) as Partial<FinanceConfig>;
+    return {
+      minDepositUsdt:
+        typeof parsed.minDepositUsdt === 'number' && parsed.minDepositUsdt >= 0
+          ? parsed.minDepositUsdt
+          : DEFAULT_FINANCE_CONFIG.minDepositUsdt,
+      minWithdrawUsdt:
+        typeof parsed.minWithdrawUsdt === 'number' && parsed.minWithdrawUsdt >= 0
+          ? parsed.minWithdrawUsdt
+          : DEFAULT_FINANCE_CONFIG.minWithdrawUsdt,
+      withdrawFeePercent:
+        typeof parsed.withdrawFeePercent === 'number' && parsed.withdrawFeePercent >= 0
+          ? parsed.withdrawFeePercent
+          : DEFAULT_FINANCE_CONFIG.withdrawFeePercent,
+    };
+  } catch {
+    return DEFAULT_FINANCE_CONFIG;
+  }
+}
+
+function buildRotatingVideosForCycle(quota: number, cycleKey: string): DailyVideoTask[] {
+  return buildDailyVideosForLevel(quota, cycleKey).map((task, idx) => {
+    const slotIndex = task.slotIndex || idx + 1;
+    const item = pickDailyVideoItem(cycleKey, slotIndex);
+    return {
+      ...task,
+      slotIndex,
+      titleKey: item.titleKey,
+      title: item.defaultTitle,
+      durationSec: item.durationSec,
+      videoUrl: item.videoUrl,
+      watchedSec: 0,
+      confirmed: false,
+      confirmedAt: undefined,
+    };
+  });
+}
+
+type ScreenView = NavTab | 'team';
+type ReferralTier = 1 | 2 | 3;
+
+interface ReferralMember {
+  id: string;
+  name: string;
+  tier: ReferralTier;
+  vipLevel: number;
+  volumeUsdt: number;
+  bonusEarnedUsdt: number;
+  active: boolean;
+}
+
+const DEMO_REFERRALS: ReferralMember[] = [
+  { id: 'r1', name: 'giorgi_v', tier: 1, vipLevel: 3, volumeUsdt: 620, bonusEarnedUsdt: 43.4, active: true },
+  { id: 'r2', name: 'nino_m', tier: 1, vipLevel: 2, volumeUsdt: 340, bonusEarnedUsdt: 19.2, active: true },
+  { id: 'r3', name: 'luka_t', tier: 2, vipLevel: 2, volumeUsdt: 410, bonusEarnedUsdt: 16.4, active: true },
+  { id: 'r4', name: 'mari_k', tier: 2, vipLevel: 1, volumeUsdt: 220, bonusEarnedUsdt: 8.1, active: true },
+  { id: 'r5', name: 'saba_d', tier: 3, vipLevel: 1, volumeUsdt: 250, bonusEarnedUsdt: 7.4, active: false },
+];
+
+function formatTimer(totalSec: number) {
+  const safe = Math.max(0, totalSec);
+  const h = String(Math.floor(safe / 3600)).padStart(2, '0');
+  const m = String(Math.floor((safe % 3600) / 60)).padStart(2, '0');
+  const s = String(safe % 60).padStart(2, '0');
+  return `${h}:${m}:${s}`;
+}
+
+function nowLabel() {
+  const d = new Date();
+  const pad = (n: number) => String(n).padStart(2, '0');
+  return `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())} ${pad(d.getHours())}:${pad(d.getMinutes())}`;
+}
+
+function loadInitialState(): PlatformState {
+  const todayKey = getTodayCycleKey();
+  try {
+    const raw = window.localStorage.getItem(STORAGE_KEY);
+    if (!raw) { return { ...INITIAL_STATE, lang: 'en' as Lang,
+        cycle: { ...INITIAL_STATE.cycle, cycleKey: todayKey },
+        videos: buildRotatingVideosForCycle(INITIAL_STATE.cycle.quota, todayKey),
+      };
+    }
+    const parsed = JSON.parse(raw) as Partial<PlatformState>;
+    const rawQuota = parsed.cycle?.quota;
+    const baseQuota = typeof rawQuota === 'number' && rawQuota > 0 ? rawQuota : (VIP_DAILY_VIDEO_QUOTA[(parsed.profile?.vipLevel as keyof typeof VIP_DAILY_VIDEO_QUOTA) ?? 1] ?? 2);
+    const isSameCycle = parsed.cycle?.cycleKey === todayKey;
+
+    const videos =
+      isSameCycle && Array.isArray(parsed.videos) && parsed.videos.length > 0
+        ? parsed.videos
+        : buildRotatingVideosForCycle(baseQuota, todayKey);
+
+    return {
+      ...INITIAL_STATE,
+      ...parsed,
+      burgerOpen: false,
+      activeVideoModalId: null,
+      profile: { ...INITIAL_STATE.profile, ...parsed.profile },
+      balance: { ...INITIAL_STATE.balance, ...parsed.balance },
+      cycle: {
+        ...INITIAL_STATE.cycle,
+        ...parsed.cycle,
+        cycleKey: todayKey,
+        secondsRemaining: isSameCycle
+          ? Math.max(1, parsed.cycle?.secondsRemaining ?? getSecondsUntilNextMidnight())
+          : getSecondsUntilNextMidnight(),
+        completedCount: isSameCycle ? parsed.cycle?.completedCount ?? 0 : 0,
+      },
+      videos,
+      transactions:
+        Array.isArray(parsed.transactions) && parsed.transactions.length > 0
+          ? parsed.transactions
+          : INITIAL_STATE.transactions,
+    };
+  } catch {
+    return {
+      ...INITIAL_STATE,
+      cycle: { ...INITIAL_STATE.cycle, cycleKey: todayKey },
+      videos: buildRotatingVideosForCycle(INITIAL_STATE.cycle.quota, todayKey),
+    };
+  }
+}
+
+
+async function syncDailyCycleNow(payload: {
+  cycleKey: string;
+  vipLevel: number;
+  quota: number;
+  completedCount: number;
+  videos: unknown[];
+}) {
+  try {
+    const { data } = await supabase.auth.getUser();
+    const uid = data?.user?.id;
+    if (!uid) return;
+    await upsertRemoteDailyCycle(uid, {
+      cycleKey: payload.cycleKey,
+      vipLevel: payload.vipLevel,
+      quota: payload.quota,
+      completedCount: payload.completedCount,
+      videos: payload.videos as never,
+    });
+  } catch {
+    // ignore offline/network fallback
+  }
+}
+
+export default function App() {
+  const [state, setState] = useState<PlatformState>(loadInitialState);
+  const [financeConfig] = useState<FinanceConfig>(loadFinanceConfig);
+  const [screen, setScreen] = useState<ScreenView>(loadInitialState().activeTab);
+  const [langMenuOpen, setLangMenuOpen] = useState(false);
+  const [videoPlaying, setVideoPlaying] = useState(true);
+  const [embedFallbackIdx, setEmbedFallbackIdx] = useState(0);
+  const [taskFilter, setTaskFilter] = useState<'all' | 'pending' | 'done'>('all');
+  const [balanceMode, setBalanceMode] = useState<'deposit' | 'withdraw'>('deposit');
+  const [txFilter, setTxFilter] = useState<'all' | TransactionType>('all');
+  const [teamTierFilter, setTeamTierFilter] = useState<'all' | ReferralTier>('all');
+  const [withdrawAmount, setWithdrawAmount] = useState('');
+  const [withdrawAddress, setWithdrawAddress] = useState('');
+  const [toast, setToast] = useState<string | null>(null);
+  const [notificationsOpen, setNotificationsOpen] = useState(false);
+  const [unreadNotifs, setUnreadNotifs] = useState(2);
+
+  const [whitelistTrc20, setWhitelistTrc20] = useState(() => {
+    try {
+      return window.localStorage.getItem('vp_whitelist_trc20') ?? '';
+    } catch {
+      return '';
+    }
+  });
+  const [whitelistBep20, setWhitelistBep20] = useState(() => {
+    try {
+      return window.localStorage.getItem('vp_whitelist_bep20') ?? '';
+    } catch {
+      return '';
+    }
+  });
+  const [savedWhitelists, setSavedWhitelists] = useState<{ TRC20: string; BEP20: string }>(() => {
+    try {
+      return {
+        TRC20: window.localStorage.getItem('vp_saved_trc20') ?? '',
+        BEP20: window.localStorage.getItem('vp_saved_bep20') ?? '',
+      };
+    } catch {
+      return { TRC20: '', BEP20: '' };
+    }
+  });
+  const [openSecPanel, setOpenSecPanel] = useState<'trc20' | 'bep20' | 'password' | null>(null);
+  const [currentPass, setCurrentPass] = useState('');
+  const [newPass, setNewPass] = useState('');
+  const [confirmPass, setConfirmPass] = useState('');
+  const [securityNotice, setSecurityNotice] = useState<{ ok: boolean; text: string } | null>(null);
+  const langWrapRef = useRef<HTMLDivElement>(null);
+
+ const [authSession, setAuthSession] = useState<VerifiedAuthSession | null>(loadAuthSession);
+
+  const isKa = state.lang === 'ka';
+  const t = COPY[state.lang] ?? COPY.en;
+  const effectiveQuota = state.cycle.quota > 0 ? state.cycle.quota : (VIP_DAILY_VIDEO_QUOTA[state.profile.vipLevel] ?? 2);
+  const currentLangMeta = LANG_OPTIONS.find((l) => l.code === state.lang) ?? LANG_OPTIONS[0];
+  const currentVipPkg =
+    VIP_PACKAGES.find((p) => p.level === state.profile.vipLevel) ?? VIP_PACKAGES[0];
+  const rewardPerVideo = Number(
+    (
+      currentVipPkg.perViewUsdt ??
+      currentVipPkg.dailyEarningsUsdt / Math.max(1, currentVipPkg.dailyVideos)
+    ).toFixed(2)
+  );
+
+  const FALLBACK_VIDEO_KEYS = [
+    'smartContract',
+    'web3Security',
+    'liquidity',
+    'stability',
+    'crossChain',
+    'audit',
+    'oracles',
+    'fees',
+  ] as const;
+
+  const getVideoTitle = (video: DailyVideoTask) => {
+    const key =
+      video.titleKey ??
+      FALLBACK_VIDEO_KEYS[(Math.max(1, video.slotIndex) - 1) % FALLBACK_VIDEO_KEYS.length];
+    return t.videoTitles[key] ?? video.title;
+  };
+
+  const secText = {
+    title: t.securityTitle,
+    saveWhitelist: t.saveWhitelist,
+    savedLabel: t.savedLabel,
+    currentPass: t.currentPass,
+    newPass: t.newPass,
+    confirmPass: t.confirmPass,
+    changePass: t.changePass,
+    twoFaUpdated: isKa ? '2FA სტატუსი განახლდა.' : '2FA status updated.',
+    whitelistOk: isKa ? 'გატანის whitelist მისამართი შენახულია.' : 'Withdrawal whitelist address updated.',
+    passShort: isKa
+      ? 'მიმდინარე პაროლი სავალდებულოა; ახალი — მინ. 6 სიმბოლო.'
+      : 'Current password required; new password min 6 chars.',
+    passMismatch: isKa ? 'ახალი პაროლები არ ემთხვევა.' : 'New passwords do not match.',
+    passOk: isKa ? 'პაროლი განახლდა მიმდინარე სესიისთვის.' : 'Password updated for this session.',
+  };
+
+  const showToast = (msg: string) => {
+    setToast(msg);
+    window.setTimeout(() => {
+      setToast((prev) => (prev === msg ? null : prev));
+    }, 2400);
+  };
+
+  const toggleTwoFactor = () => {
+    setState((prev) => ({
+      ...prev,
+      profile: {
+        ...prev.profile,
+        twoFactorEnabled: !prev.profile.twoFactorEnabled,
+      },
+    }));
+    setSecurityNotice({ ok: true, text: secText.twoFaUpdated });
+  };
+
+  const handleSaveNetworkWhitelist = (network: 'TRC20' | 'BEP20') => {
+    const raw = network === 'TRC20' ? whitelistTrc20 : whitelistBep20;
+    const trimmed = raw.trim();
+    const valid =
+      network === 'TRC20'
+        ? /^T[1-9A-HJ-NP-Za-km-z]{33}$/.test(trimmed)
+        : /^0x[a-fA-F0-9]{40}$/.test(trimmed);
+
+    if (!valid) {
+      setSecurityNotice({ ok: false, text: t.invalidAddr(network) });
+      return;
+    }
+
+    setSavedWhitelists((prev) => ({ ...prev, [network]: trimmed }));
+    try {
+      window.localStorage.setItem(`vp_whitelist_${network.toLowerCase()}`, trimmed);
+      window.localStorage.setItem(`vp_saved_${network.toLowerCase()}`, trimmed);
+    } catch {
+      // Ignore storage errors
+    }
+    setSecurityNotice({ ok: true, text: `${network} · ${t.whitelistOk}` });
+  };
+
+  const handlePasswordChange = () => {
+    if (!currentPass || newPass.length < 6) {
+      setSecurityNotice({ ok: false, text: secText.passShort });
+      return;
+    }
+    if (newPass !== confirmPass) {
+      setSecurityNotice({ ok: false, text: secText.passMismatch });
+      return;
+    }
+    setCurrentPass('');
+    setNewPass('');
+    setConfirmPass('');
+    setSecurityNotice({ ok: true, text: secText.passOk });
+  };
+
+const handleLogout = () => {
+    try {
+      window.localStorage.removeItem(SESSION_KEY);
+      window.localStorage.removeItem('vp_demo_auth');
+    } catch {
+      // Ignore storage error
+    }
+    setLangMenuOpen(false);
+    setNotificationsOpen(false);
+    setState((prev) => ({ ...prev, burgerOpen: false, activeVideoModalId: null }));
+    setAuthSession(null);
+    showToast(t.logoutDone);
+  };
+
+  useEffect(() => {
+    try {
+      const { burgerOpen: _b, activeVideoModalId: _v, ...persistable } = state;
+      window.localStorage.setItem(STORAGE_KEY, JSON.stringify(persistable));
+    } catch {
+      // Ignore storage quota errors
+    }
+  }, [state]);
+
+  useEffect(() => {
+    const syncCycleOnReturn = () => {
+      if (document.visibilityState === "hidden") return;
+      const todayKey = getTodayCycleKey();
+      setState((prev) => {
+        const nextQuota = prev.cycle.quota > 0 ? prev.cycle.quota : (VIP_DAILY_VIDEO_QUOTA[prev.profile.vipLevel] ?? 2);
+        const cycleChanged = prev.cycle.cycleKey !== todayKey;
+        const quotaMismatch = !Array.isArray(prev.videos) || prev.videos.length !== nextQuota;
+        if (!cycleChanged && !quotaMismatch) return prev;
+        return {
+          ...prev,
+          cycle: {
+            ...prev.cycle,
+            cycleKey: todayKey,
+            quota: nextQuota,
+            secondsRemaining: getSecondsUntilNextMidnight(),
+            completedCount: cycleChanged ? 0 : prev.cycle.completedCount,
+          },
+          videos: buildRotatingVideosForCycle(nextQuota, todayKey),
+        };
+      });
+
+  useEffect(() => {
+    if (!authSession) return;
+    let cancelled = false;
+
+    const timer = window.setTimeout(() => {
+      (async () => {
+        try {
+          const { data } = await supabase.auth.getUser();
+          const uid = data?.user?.id;
+          if (!uid || cancelled) return;
+
+          const todayKey = getTodayCycleKey();
+          const remote = await fetchRemoteDailyCycle(uid);
+          if (cancelled) return;
+
+          const anyState = state as unknown as {
+            vip?: { level?: number; dailyQuota?: number };
+            stats?: { completedToday?: number };
+          };
+          const quota = Number(anyState.vip?.dailyQuota ?? state.videos.length ?? 2);
+          const level = Number(anyState.vip?.level ?? 1);
+          const localCompleted = Number(anyState.stats?.completedToday ?? 0);
+
+          if (remote && remote.cycleKey === todayKey) {
+            const remoteCompleted = Number(remote.completedCount ?? 0);
+            if (remoteCompleted > localCompleted && anyState.stats) {
+              setState((prev) => {
+                const prevAny = prev as unknown as { stats?: Record<string, unknown> };
+                if (!prevAny.stats) return prev;
+                return {
+                  ...prev,
+                  cycle: { ...prev.cycle, cycleKey: todayKey },
+                  stats: { ...prevAny.stats, completedToday: remoteCompleted },
+                } as typeof prev;
+              });
+            }
+            return;
+          }
+
+          const videosForToday =
+            state.cycle.cycleKey === todayKey && state.videos.length > 0
+              ? state.videos
+              : buildRotatingVideosForCycle(quota, todayKey);
+
+          await upsertRemoteDailyCycle(uid, {
+            cycleKey: todayKey,
+            vipLevel: level,
+            quota,
+            completedCount: localCompleted,
+            videos: videosForToday,
+          });
+        } catch {
+          // Keep localStorage fallback if remote sync is unavailable
+        }
+      })();
+    }, 500);
+
+    return () => {
+      cancelled = true;
+      window.clearTimeout(timer);
+    };
+  }, [authSession, state.cycle.cycleKey, state.videos]);
+
+};
+    document.addEventListener("visibilitychange", syncCycleOnReturn);
+    window.addEventListener("focus", syncCycleOnReturn);
+    return () => {
+      document.removeEventListener("visibilitychange", syncCycleOnReturn);
+      window.removeEventListener("focus", syncCycleOnReturn);
+    };
+  }, []);
+
+  useEffect(() => {
+    document.documentElement.dir = state.lang === 'ar' ? 'rtl' : 'ltr';
+    document.documentElement.lang = state.lang;
+  }, [state.lang]);
+
+  useEffect(() => {
+    if (!langMenuOpen) return;
+    const onDocClick = (e: MouseEvent) => {
+      if (langWrapRef.current && !langWrapRef.current.contains(e.target as Node)) {
+        setLangMenuOpen(false);
+      }
+    };
+    document.addEventListener('mousedown', onDocClick);
+    return () => document.removeEventListener('mousedown', onDocClick);
+  }, [langMenuOpen]);
+
+  useEffect(() => {
+    const id = window.setInterval(() => {
+      setState((prev) => {
+        const todayKey = getTodayCycleKey();
+        const nextQuota = prev.cycle.quota > 0 ? prev.cycle.quota : (VIP_DAILY_VIDEO_QUOTA[prev.profile.vipLevel] ?? 2);
+        const cycleChanged = prev.cycle.cycleKey !== todayKey;
+        const quotaMismatch = !Array.isArray(prev.videos) || prev.videos.length !== nextQuota;
+        if (!cycleChanged && !quotaMismatch && prev.cycle.secondsRemaining <= 1) {
+          return {
+            ...prev,
+            cycle: {
+              ...prev.cycle,
+              secondsRemaining: getSecondsUntilNextMidnight(),
+            },
+          };
+        }
+        if (cycleChanged || quotaMismatch) {
+          return {
+            ...prev,
+            cycle: {
+              ...prev.cycle,
+              cycleKey: todayKey,
+              quota: nextQuota,
+              secondsRemaining: getSecondsUntilNextMidnight(),
+              completedCount: 0,
+            },
+            videos: buildRotatingVideosForCycle(prev.cycle.quota > 0 ? prev.cycle.quota : (VIP_DAILY_VIDEO_QUOTA[prev.profile.vipLevel] ?? 2), todayKey),
+          };
+        }
+        return {
+          ...prev,
+          cycle: {
+            ...prev.cycle,
+            secondsRemaining: prev.cycle.secondsRemaining - 1,
+          },
+        };
+      });
+    }, 1000);
+    return () => window.clearInterval(id);
+  }, []);
+
+  useEffect(() => {
+    if (!state.activeVideoModalId || !videoPlaying) return;
+    const id = window.setInterval(() => {
+      setState((prev) => ({
+        ...prev,
+        videos: prev.videos.map((v) =>
+          v.id === prev.activeVideoModalId && v.watchedSec < v.durationSec
+            ? { ...v, watchedSec: v.watchedSec + 1 }
+            : v
+        ),
+      }));
+    }, 1000);
+    return () => window.clearInterval(id);
+  }, [state.activeVideoModalId, videoPlaying]);
+
+  const activeVideo = state.videos.find((v) => v.id === state.activeVideoModalId) ?? null;
+
+  const openScreen = (next: ScreenView) => {
+    setLangMenuOpen(false);
+    setNotificationsOpen(false);
+    setScreen(next);
+    setState((prev) => ({
+      ...prev,
+      activeTab: next === 'team' ? prev.activeTab : next,
+      burgerOpen: false,
+    }));
+  };
+
+  const selectLang = (lang: Lang) => { try { window.localStorage.setItem('vp_lang_manual', '1'); } catch {}
+    setState((prev) => ({ ...prev, lang }));
+    setLangMenuOpen(false);
+  };
+
+  const openVideoModal = (videoId: string) => {
+  setEmbedFallbackIdx(0);
+  setVideoPlaying(true);
+  setState((prev) => ({ ...prev, activeVideoModalId: videoId }));
+};
+
+  const confirmVideoTask = (videoId: string) => {
+    const reward = rewardPerVideo;
+    setState((prev) => {
+      const target = prev.videos.find((v) => v.id === videoId);
+      if (!target || target.confirmed || target.watchedSec < target.durationSec) {
+        return prev;
+      }
+
+      const updatedVideos = prev.videos.map((v) =>
+        v.id === videoId ? { ...v, confirmed: true, confirmedAt: new Date().toISOString() } : v
+      );
+      const completedCount = updatedVideos.filter((v) => v.confirmed).length;
+      void syncDailyCycleNow({
+        cycleKey: prev.cycle.cycleKey || getTodayCycleKey(),
+        vipLevel: Number((prev as { vip?: { level?: number } }).vip?.level ?? 1),
+        quota: Number((prev as { vip?: { dailyQuota?: number } }).vip?.dailyQuota ?? updatedVideos.length),
+        completedCount,
+        videos: updatedVideos,
+      });
+
+      return {
+        ...prev,
+        videos: updatedVideos,
+        cycle: { ...prev.cycle, completedCount },
+        balance: {
+          ...prev.balance,
+          availableUsdt: Number((prev.balance.availableUsdt + reward).toFixed(2)),
+        },
+        transactions: [
+          {
+            id: `tx-${Date.now()}`,
+            type: 'reward',
+            network: 'INTERNAL',
+            amountUsdt: reward,
+            status: 'completed',
+            createdAt: nowLabel(),
+          },
+          ...prev.transactions,
+        ],
+        activeVideoModalId: null,
+      };
+    });
+    showToast(`+${reward.toFixed(2)} USDT`);
+  };
+
+  const activateVip = (pkg: VipPackage) => {
+    if (!pkg.active || pkg.comingSoon) return;
+    const level = pkg.level as VipActiveLevel;
+    if (state.profile.vipLevel === level) return;
+    if (state.balance.availableUsdt < pkg.priceUsdt) {
+      showToast(t.insufficientBalance);
+      return;
+    }
+
+    const nextQuota = VIP_DAILY_VIDEO_QUOTA[level];
+    const todayKey = getTodayCycleKey();
+    const nextVideos = buildRotatingVideosForCycle(nextQuota, todayKey);
+
+    setState((prev) => ({
+      ...prev,
+      profile: { ...prev.profile, vipLevel: level },
+      balance: {
+        ...prev.balance,
+        availableUsdt: Number((prev.balance.availableUsdt - pkg.priceUsdt).toFixed(2)),
+      },
+      cycle: {
+        ...prev.cycle,
+        cycleKey: todayKey,
+        quota: nextQuota,
+        completedCount: 0,
+      },
+      videos: nextVideos,
+      transactions: [
+        {
+          id: `tx-${Date.now()}`,
+          type: 'withdrawal',
+          network: 'INTERNAL',
+          amountUsdt: pkg.priceUsdt,
+          status: 'completed',
+          createdAt: nowLabel(),
+        },
+        ...prev.transactions,
+      ],
+    }));
+    showToast(`${pkg.name} · OK`);
+  };
+
+  const handleCopyAddress = async () => {
+    try {
+      await navigator.clipboard.writeText(state.balance.depositAddress);
+    } catch {
+      // Fallback ignored in restricted frames
+    }
+    showToast(t.copied);
+  };
+
+  const handleCopyReferral = async () => {
+    try {
+      await navigator.clipboard.writeText(state.profile.referralCode);
+    } catch {
+      // Fallback ignored in restricted frames
+    }
+    showToast(t.copied);
+  };
+
+  const handleTestDeposit = () => {
+    const amount = Math.max(50, financeConfig.minDepositUsdt);
+    setState((prev) => ({
+      ...prev,
+      balance: {
+        ...prev.balance,
+        availableUsdt: Number((prev.balance.availableUsdt + amount).toFixed(2)),
+      },
+      transactions: [
+        {
+          id: `tx-${Date.now()}`,
+          type: 'deposit',
+          network: prev.balance.network,
+          amountUsdt: amount,
+          status: 'completed',
+          createdAt: nowLabel(),
+        },
+        ...prev.transactions,
+      ],
+    }));
+    showToast(`+${amount.toFixed(2)} USDT`);
+  };
+
+  const handleWithdrawSubmit = (e: React.FormEvent) => {
+    e.preventDefault();
+    const amount = Number(withdrawAmount);
+    if (!Number.isFinite(amount) || amount < financeConfig.minWithdrawUsdt) {
+      showToast(
+        isKa
+          ? `მინიმალური გატანა: ${financeConfig.minWithdrawUsdt} USDT`
+          : `Min withdraw: ${financeConfig.minWithdrawUsdt} USDT`
+      );
+      return;
+    }
+
+    const fee = Number((amount * (financeConfig.withdrawFeePercent / 100)).toFixed(2));
+    const totalDebit = Number((amount + fee).toFixed(2));
+
+    if (totalDebit > state.balance.availableUsdt) {
+      showToast(t.insufficientBalance);
+      return;
+    }
+
+    setState((prev) => ({
+      ...prev,
+      balance: {
+        ...prev.balance,
+        availableUsdt: Number((prev.balance.availableUsdt - totalDebit).toFixed(2)),
+        lockedUsdt: Number((prev.balance.lockedUsdt + totalDebit).toFixed(2)),
+      },
+      transactions: [
+        {
+          id: `tx-${Date.now()}`,
+          type: 'withdrawal',
+          network: prev.balance.network,
+          amountUsdt: amount,
+          feeUsdt: fee,
+          netAmountUsdt: amount,
+          status: 'pending',
+          createdAt: nowLabel(),
+        },
+        ...prev.transactions,
+      ],
+    }));
+    setWithdrawAmount('');
+    setWithdrawAddress('');
+    showToast(
+      `${t.withdraw}: -${totalDebit.toFixed(2)} USDT (${financeConfig.withdrawFeePercent}% fee: ${fee.toFixed(2)})`
+    );
+  };
+
+  const parsedWithdrawPreview = Number(withdrawAmount);
+  const previewFee =
+    Number.isFinite(parsedWithdrawPreview) && parsedWithdrawPreview > 0
+      ? Number((parsedWithdrawPreview * (financeConfig.withdrawFeePercent / 100)).toFixed(2))
+      : 0;
+  const previewTotal =
+    Number.isFinite(parsedWithdrawPreview) && parsedWithdrawPreview > 0
+      ? Number((parsedWithdrawPreview + previewFee).toFixed(2))
+      : 0;
+
+  const filteredTx =
+    txFilter === 'all'
+      ? state.transactions
+      : state.transactions.filter((tx) => tx.type === txFilter);
+
+  const visibleReferrals =
+    teamTierFilter === 'all'
+      ? DEMO_REFERRALS
+      : DEMO_REFERRALS.filter((m) => m.tier === teamTierFilter);
+
+  const tierCounts = {
+    1: DEMO_REFERRALS.filter((m) => m.tier === 1).length,
+    2: DEMO_REFERRALS.filter((m) => m.tier === 2).length,
+    3: DEMO_REFERRALS.filter((m) => m.tier === 3).length,
+  };
+
+  const navItems: { id: NavTab; label: string; Icon: typeof Home }[] = [
+    { id: 'dashboard', label: t.nav.dashboard, Icon: Home },
+    { id: 'tasks', label: t.nav.tasks, Icon: Play },
+    { id: 'vip', label: t.nav.vip, Icon: Crown },
+    { id: 'balance', label: t.nav.balance, Icon: Wallet },
+    { id: 'profile', label: t.nav.profile, Icon: User },
+  ];
+
+  const visibleVideos = state.videos.filter((v) => {
+    if (taskFilter === 'pending') return !v.confirmed;
+    if (taskFilter === 'done') return v.confirmed;
+    return true;
+  });
+
+  const renderVideoList = (showProgress: boolean) => (
+    <div className="vp-task-list">
+      {visibleVideos.map((video) => {
+        const pct = Math.min(100, (video.watchedSec / video.durationSec) * 100);
+        return (
+          <div className={`vp-task-card ${video.confirmed ? 'is-done' : ''}`} key={video.id}>
+            <div
+              className="vp-task-thumb"
+              style={{
+                backgroundImage: `linear-gradient(180deg, rgba(10, 16, 13, 0.16), rgba(10, 16, 13, 0.58)), url(${resolveVideoThumbnail(video)})`,
+                backgroundSize: 'cover',
+                backgroundPosition: 'center',
+              }}
+            >
+              <span className="vp-task-thumb-tag">VIP {state.profile.vipLevel}</span>
+              <span className="vp-task-thumb-play">
+                <Play size={16} fill="currentColor" />
+              </span>
+            </div>
+
+            <div style={{ minWidth: 0 }}>
+              <div className="vp-task-title">{getVideoTitle(video)}</div>
+              <div className="vp-task-meta">
+                #{video.slotIndex} ·{' '}
+                {showProgress ? `${video.watchedSec}/${video.durationSec}s` : `${video.durationSec}s`} ·{' '}
+                {t.rewardLabel} +${rewardPerVideo.toFixed(2)}
+              </div>
+              {showProgress && (
+                <div className="vp-task-mini-bar">
+                  <div style={{ width: `${video.confirmed ? 100 : pct}%` }} />
+                </div>
+              )}
+            </div>
+
+            <button
+              className={`vp-pill-btn ${video.confirmed ? 'done' : ''}`}
+              onClick={() => openVideoModal(video.id)}
+              disabled={video.confirmed}
+            >
+              {video.confirmed ? t.completed : t.watch}
+            </button>
+          </div>
+        );
+      })}
+    </div>
+  );
+
+  const renderBalanceControls = (showAmount: boolean) => (
+    <>
+      {showAmount && (
+        <>
+          <div className="vp-balance-amount">${state.balance.availableUsdt.toFixed(2)}</div>
+          <div className="vp-balance-sub">
+            {t.available} · {t.reserved}: ${state.balance.lockedUsdt.toFixed(2)}
+          </div>
+        </>
+      )}
+
+      <div className="vp-seg">
+        <button
+          className={`vp-seg-btn ${balanceMode === 'deposit' ? 'active' : ''}`}
+          onClick={() => setBalanceMode('deposit')}
+        >
+          <ArrowDownLeft size={15} />
+          {t.deposit}
+        </button>
+        <button
+          className={`vp-seg-btn ${balanceMode === 'withdraw' ? 'active' : ''}`}
+          onClick={() => setBalanceMode('withdraw')}
+        >
+          <ArrowUpRight size={15} />
+          {t.withdraw}
+        </button>
+      </div>
+
+      <div className="vp-net-row">
+        <button
+          className={`vp-net-chip ${state.balance.network === 'TRC20' ? 'active' : ''}`}
+          onClick={() =>
+            setState((prev) => ({ ...prev, balance: { ...prev.balance, network: 'TRC20' } }))
+          }
+        >
+          TRC20
+        </button>
+        <button
+          className={`vp-net-chip ${state.balance.network === 'BEP20' ? 'active' : ''}`}
+          onClick={() =>
+            setState((prev) => ({ ...prev, balance: { ...prev.balance, network: 'BEP20' } }))
+          }
+        >
+          BEP20
+        </button>
+      </div>
+
+      {balanceMode === 'deposit' ? (
+        <div style={{ marginTop: 12 }}>
+          <div className="vp-addr-box">
+            <span className="vp-addr-text">{state.balance.depositAddress}</span>
+            <button className="vp-pill-btn" onClick={handleCopyAddress}>
+              <Copy size={13} /> {t.copyAddress}
+            </button>
+          </div>
+          <div className="vp-sec-sub" style={{ marginBottom: 8 }}>
+            {isKa
+              ? `მინ. შეტანა: ${financeConfig.minDepositUsdt} USDT`
+              : `Min deposit: ${financeConfig.minDepositUsdt} USDT`}
+          </div>
+          <button className="vp-btn-primary" style={{ width: '100%' }} onClick={handleTestDeposit}>
+            {t.simulateDeposit}
+          </button>
+        </div>
+      ) : (
+        <form
+          onSubmit={handleWithdrawSubmit}
+          style={{ marginTop: 12, display: 'flex', flexDirection: 'column', gap: 8 }}
+        >
+          <input
+            className="vp-input"
+            type="number"
+            step="0.01"
+            min={financeConfig.minWithdrawUsdt}
+            placeholder={`${t.withdrawAmount} (min ${financeConfig.minWithdrawUsdt} USDT)`}
+            value={withdrawAmount}
+            onChange={(e) => setWithdrawAmount(e.target.value)}
+          />
+          <input
+            className="vp-input"
+            type="text"
+            placeholder={t.withdrawAddress}
+            value={withdrawAddress}
+            onChange={(e) => setWithdrawAddress(e.target.value)}
+          />
+          <div className="vp-sec-sub">
+            {isKa
+              ? `მინ. გატანა: ${financeConfig.minWithdrawUsdt} USDT · საკომისიო: ${financeConfig.withdrawFeePercent}%`
+              : `Min withdraw: ${financeConfig.minWithdrawUsdt} USDT · Fee: ${financeConfig.withdrawFeePercent}%`}
+            {previewTotal > 0 &&
+              (isKa
+                ? ` · ჩამოიჭრება: ${previewTotal.toFixed(2)} USDT (${previewFee.toFixed(2)} USDT)`
+                : ` · Total debit: ${previewTotal.toFixed(2)} USDT (${previewFee.toFixed(2)} fee)`)}
+          </div>
+          <button className="vp-btn-primary" type="submit">
+            {t.submitWithdraw}
+          </button>
+        </form>
+      )}
+    </>
+  );
+
+ if (!authSession) {
+    return (
+      <AuthScreen
+        lang={state.lang}
+        onLangChange={selectLang}
+       onAuthenticated={({ email, sessionToken, verifiedAt }) => {
+  if (!sessionToken) return;
+  const nextSession: VerifiedAuthSession = {
+    email,
+    sessionToken,
+    verifiedAt: verifiedAt ?? Date.now(),
+  };
+          try {
+            window.localStorage.setItem(SESSION_KEY, JSON.stringify(nextSession));
+            window.localStorage.removeItem('vp_demo_auth');
+          } catch {
+            // ignore
+          }
+          setState((prev) => ({
+            ...prev,
+            profile: {
+              ...prev.profile,
+              handle: email.includes('@') ? `@${email.split('@')[0]}` : prev.profile.handle,
+            },
+          }));
+          setAuthSession(nextSession);
+        }}
+      />
+    );
+  }
+
+  return (
+    <div className="vp-shell">
+      <header className="vp-header">
+        <div style={{ display: 'flex', alignItems: 'center', gap: 10, minWidth: 0 }}>
+          <button
+            className="vp-icon-btn"
+            aria-label="Menu"
+            onClick={() => setState((prev) => ({ ...prev, burgerOpen: true }))}
+          >
+            <Menu size={18} />
+          </button>
+
+          <div className="vp-header-brand">
+            <span className="vp-header-dot" />
+            <span>{t.brand}</span>
+          </div>
+        </div>
+
+        <div className="vp-header-actions">
+          <button
+            className="vp-icon-btn vp-bell-btn"
+            aria-label={t.notificationsTitle}
+            onClick={() => {
+              setLangMenuOpen(false);
+              setNotificationsOpen(true);
+              setUnreadNotifs(0);
+            }}
+          >
+            <Bell size={18} />
+            {unreadNotifs > 0 && <span className="vp-bell-dot" />}
+          </button>
+
+          <div className="vp-lang-wrap" ref={langWrapRef}>
+            <button
+              className="vp-lang-trigger"
+              onClick={() => setLangMenuOpen((o) => !o)}
+              aria-expanded={langMenuOpen}
+            >
+              <span>{currentLangMeta.flag}</span>
+              <span>{currentLangMeta.short}</span>
+              <ChevronDown size={14} />
+            </button>
+
+            {langMenuOpen && (
+              <div className="vp-lang-menu" role="menu">
+                {LANG_OPTIONS.map((opt) => (
+                  <button
+                    key={opt.code}
+                    className={`vp-lang-option ${state.lang === opt.code ? 'active' : ''}`}
+                    onClick={() => selectLang(opt.code as Lang)}
+                  >
+                    <span className="vp-lang-left">
+                      <span>{opt.flag}</span>
+                      <span>{opt.native}</span>
+                    </span>
+                    <span>{opt.short}</span>
+                  </button>
+                ))}
+              </div>
+            )}
+          </div>
+        </div>
+      </header>
+
+      <div className="vp-layout">
+        <aside className="vp-sidebar vp-card">
+          <div className="vp-task-meta" style={{ marginTop: 0 }}>
+            {state.profile.handle}
+          </div>
+          <div style={{ fontSize: '1.05rem', fontWeight: 800 }}>
+            VIP {state.profile.vipLevel} · {state.cycle.completedCount}/{effectiveQuota}
+          </div>
+
+          <div style={{ display: 'flex', flexDirection: 'column', gap: 4, marginTop: 4 }}>
+            {navItems.map(({ id, label, Icon }) => (
+              <button
+                key={id}
+                className={`vp-nav-btn ${screen === id ? 'active' : ''}`}
+                onClick={() => openScreen(id)}
+              >
+                <Icon size={18} />
+                <span>{label}</span>
+              </button>
+            ))}
+            <button
+              className={`vp-nav-btn ${screen === 'team' ? 'active' : ''}`}
+              onClick={() => openScreen('team')}
+            >
+              <Users size={18} />
+              <span>{t.myTeam}</span>
+            </button>
+          </div>
+
+          <div className="vp-tx-row" style={{ marginTop: 6 }}>
+            <span>{t.referralCode}</span>
+            <strong>{state.profile.referralCode}</strong>
+          </div>
+        </aside>
+
+        <main className="vp-main">
+          {screen === 'dashboard' && (
+            <>
+              <div className="vp-banner">
+                <img src={heroBanner} alt={t.brand} />
+              </div>
+
+              <section className="vp-card vp-balance-card vp-mobile-only-balance">
+                <div className="vp-balance-top">
+                 <span className="vp-network-pill">
+  USDT · TRC20 / BEP20
+</span>
+
+                  <span className="vp-tether-badge">
+                    <span className="vp-tether-mark">T</span>
+                    USDT
+                  </span>
+                </div>
+
+                <div className="vp-balance-amount">${state.balance.availableUsdt.toFixed(2)}</div>
+                <div className="vp-balance-sub">
+                  {t.available} · {t.reserved}: ${state.balance.lockedUsdt.toFixed(2)}
+                </div>
+
+                <div className="vp-actions-row">
+                  <button
+                    className="vp-btn-primary"
+                    onClick={() => {
+                      setBalanceMode('deposit');
+                      openScreen('balance');
+                    }}
+                  >
+                    <ArrowDownLeft size={16} />
+                    {t.deposit}
+                  </button>
+                  <button
+                    className="vp-btn-secondary"
+                    onClick={() => {
+                      setBalanceMode('withdraw');
+                      openScreen('balance');
+                    }}
+                  >
+                    <ArrowUpRight size={16} />
+                    {t.withdraw}
+                  </button>
+                </div>
+
+                <div className="vp-cycle-bar">
+                  <span>● {t.cycleActive}</span>
+                  <span>
+                    {t.cycleRemaining}: {formatTimer(state.cycle.secondsRemaining)}
+                  </span>
+                </div>
+              </section>
+
+              <section className="vp-card">
+                <div className="vp-section-head" style={{ marginBottom: 0 }}>
+                  <div>
+                    <div className="vp-task-meta">{t.activeVip}</div>
+                    <div style={{ fontSize: '1.05rem', fontWeight: 700, marginTop: 2 }}>
+                      VIP {state.profile.vipLevel} · {state.cycle.completedCount}/{effectiveQuota}
+                    </div>
+                  </div>
+                  <button className="vp-link-btn" onClick={() => openScreen('vip')}>
+                    {t.allVip} →
+                  </button>
+                </div>
+              </section>
+
+              <button
+                type="button"
+                className="vp-team-cta-card"
+                onClick={() => openScreen('team')}
+              >
+                <div className="vp-team-cta-left">
+                  <div className="vp-team-cta-icon">
+                    <Users size={18} />
+                  </div>
+                  <span className="vp-team-cta-title">{t.myTeam}</span>
+                </div>
+                <span className="vp-team-cta-arrow">
+                  <ArrowRight size={16} />
+                </span>
+              </button>
+
+              <section className="vp-card">
+                <div className="vp-section-head">
+                  <h2 className="vp-section-title">{t.dailyVideos}</h2>
+                  <span className="vp-task-meta">
+                    {state.cycle.completedCount}/{effectiveQuota}
+                  </span>
+                </div>
+                {renderVideoList(false)}
+              </section>
+
+              <section className="vp-card">
+                <div className="vp-section-head">
+                  <h2 className="vp-section-title">{t.recentTx}</h2>
+                  <button className="vp-link-btn" onClick={() => openScreen('balance')}>
+                    {t.allTx} →
+                  </button>
+                </div>
+                {state.transactions.slice(0, 3).map((tx) => (
+                  <div className="vp-tx-row" key={tx.id}>
+                    <div>
+                      <div style={{ fontWeight: 600 }}>{t.txType[tx.type]}</div>
+                      <div className="vp-task-meta">{tx.network}</div>
+                    </div>
+                    <div style={{ textAlign: 'right' }}>
+                      <div style={{ fontWeight: 700 }}>
+                        {tx.type === 'withdrawal' ? '-' : '+'}${tx.amountUsdt.toFixed(2)}
+                      </div>
+                      <span className={`vp-status ${tx.status}`}>{t.txStatus[tx.status]}</span>
+                    </div>
+                  </div>
+                ))}
+              </section>
+            </>
+          )}
+
+          {screen === 'team' && (
+            <section className="vp-card">
+              <div className="vp-section-head">
+                <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
+                  <button
+                    type="button"
+                    className="vp-icon-btn"
+                    onClick={() => openScreen('dashboard')}
+                    aria-label="Back"
+                  >
+                    <ArrowLeft size={16} />
+                  </button>
+                  <h2 className="vp-section-title">{t.myTeam}</h2>
+                </div>
+                <span className="vp-status completed">L1–L3</span>
+              </div>
+
+              <div className="vp-team-tier-grid">
+                <div className="vp-team-tier-col">
+                  <span className="vp-tier-badge-label">
+                    <span className="vp-tier-dot l1" />
+                    Level 1
+                  </span>
+                  <span className="vp-tier-count">{t.membersCount(tierCounts[1])}</span>
+                  <div className="vp-tier-rates">
+                    <span className="vp-rate-pill gold">Dep 7%</span>
+                    <span className="vp-rate-pill emerald">Daily 8%</span>
+                  </div>
+                </div>
+
+                <div className="vp-team-tier-col">
+                  <span className="vp-tier-badge-label">
+                    <span className="vp-tier-dot l2" />
+                    Level 2
+                  </span>
+                  <span className="vp-tier-count">{t.membersCount(tierCounts[2])}</span>
+                  <div className="vp-tier-rates">
+                    <span className="vp-rate-pill gold">Dep 3%</span>
+                    <span className="vp-rate-pill emerald">Daily 4%</span>
+                  </div>
+                </div>
+
+                <div className="vp-team-tier-col">
+                  <span className="vp-tier-badge-label">
+                    <span className="vp-tier-dot l3" />
+                    Level 3
+                  </span>
+                  <span className="vp-tier-count">{t.membersCount(tierCounts[3])}</span>
+                  <div className="vp-tier-rates">
+                    <span className="vp-rate-pill muted">Dep —</span>
+                    <span className="vp-rate-pill emerald">Daily 2%</span>
+                  </div>
+                </div>
+              </div>
+
+              <div className="vp-team-totals-row">
+                <div className="vp-team-total-box">
+                  <span>{t.totalLabel}</span>
+                  <strong>{DEMO_REFERRALS.length}</strong>
+                </div>
+                <div className="vp-team-total-box">
+                  <span>{t.volumeLabel}</span>
+                  <strong>$1,840</strong>
+                </div>
+                <div className="vp-team-total-box">
+                  <span>{t.bonusLabel}</span>
+                  <strong className="gold-val">+$94.50</strong>
+                </div>
+              </div>
+
+              <div className="vp-bonus-cards">
+                <div className="vp-bonus-card deposit">
+                  <div className="vp-bonus-head">
+                    <span className="vp-bonus-title">{t.depositBonusRule}</span>
+                  </div>
+                  <div className="vp-bonus-pills">
+                    <div className="vp-bonus-pill">
+                      <span>L1</span>
+                      <strong>7%</strong>
+                    </div>
+                    <div className="vp-bonus-pill">
+                      <span>L2</span>
+                      <strong>3%</strong>
+                    </div>
+                    <div className="vp-bonus-pill">
+                      <span>L3</span>
+                      <strong>—</strong>
+                    </div>
+                  </div>
+                </div>
+
+                <div className="vp-bonus-card daily">
+                  <div className="vp-bonus-head">
+                    <span className="vp-bonus-title">{t.dailyCommissionRule}</span>
+                  </div>
+                  <div className="vp-bonus-pills">
+                    <div className="vp-bonus-pill">
+                      <span>L1</span>
+                      <strong>8%</strong>
+                    </div>
+                    <div className="vp-bonus-pill">
+                      <span>L2</span>
+                      <strong>4%</strong>
+                    </div>
+                    <div className="vp-bonus-pill">
+                      <span>L3</span>
+                      <strong>2%</strong>
+                    </div>
+                  </div>
+                </div>
+              </div>
+
+              <div className="vp-team-tabs">
+                {(['all', 1, 2, 3] as const).map((tier) => (
+                  <button
+                    key={String(tier)}
+                    className={`vp-chip ${teamTierFilter === tier ? 'active' : ''}`}
+                    onClick={() => setTeamTierFilter(tier)}
+                  >
+                    {tier === 'all' ? t.allTx : `L${tier}`}
+                  </button>
+                ))}
+              </div>
+
+              <div className="vp-ref-list">
+                {visibleReferrals.map((member) => (
+                  <div className="vp-ref-row" key={member.id}>
+                    <div>
+                      <div className="vp-ref-name">@{member.name}</div>
+                      <div className="vp-ref-meta">
+                        L{member.tier} · VIP {member.vipLevel} · ${member.volumeUsdt}
+                      </div>
+                    </div>
+                    <div style={{ textAlign: 'right' }}>
+                      <div className="vp-tx-amt plus">+${member.bonusEarnedUsdt.toFixed(2)}</div>
+                      <span className={`vp-status ${member.active ? 'completed' : 'pending'}`}>
+                        {member.active ? t.enabled : t.disabled}
+                      </span>
+                    </div>
+                  </div>
+                ))}
+              </div>
+
+              <div className="vp-team-invite-bar">
+                <span className="vp-team-code" style={{ fontSize: '0.82rem', fontWeight: 700 }}>
+                  {state.profile.referralCode}
+                </span>
+                <button className="vp-pill-btn" onClick={handleCopyReferral}>
+                  <Copy size={13} /> {t.copyCode}
+                </button>
+              </div>
+            </section>
+          )}
+
+          {screen === 'tasks' && (
+            <section className="vp-card">
+              <div className="vp-tasks-hero">
+                <div className="vp-section-head" style={{ marginBottom: 0 }}>
+                  <h2 className="vp-section-title">{t.dailyVideos}</h2>
+                  <span className="vp-tether-badge">
+                    {state.cycle.completedCount}/{effectiveQuota}
+                  </span>
+                </div>
+
+                <div className="vp-progress" style={{ margin: 0 }}>
+                  <div
+                    style={{
+                      width: `${
+                        state.cycle.quota > 0
+                          ? Math.min(100, (state.cycle.completedCount / state.cycle.quota) * 100)
+                          : 0
+                      }%`,
+                    }}
+                  />
+                </div>
+
+                <div className="vp-tasks-stats">
+                  <div className="vp-stat-box">
+                    <div className="vp-stat-label">{t.activeVip}</div>
+                    <div className="vp-stat-value">VIP {state.profile.vipLevel}</div>
+                  </div>
+                  <div className="vp-stat-box">
+                    <div className="vp-stat-label">{t.cycleRemaining}</div>
+                    <div className="vp-stat-value">{formatTimer(state.cycle.secondsRemaining)}</div>
+                  </div>
+                  <div className="vp-stat-box">
+                    <div className="vp-stat-label">{t.rewardLabel}</div>
+                    <div className="vp-stat-value gold">+${rewardPerVideo.toFixed(2)}</div>
+                  </div>
+                </div>
+
+                <div className="vp-chips">
+                  {(['all', 'pending', 'done'] as const).map((key) => (
+                    <button
+                      key={key}
+                      type="button"
+                      className={`vp-chip ${taskFilter === key ? 'active' : ''}`}
+                      onClick={() => setTaskFilter(key)}
+                    >
+                      {key === 'all' ? t.allTx : key === 'pending' ? t.watch : t.completed}
+                    </button>
+                  ))}
+                </div>
+              </div>
+
+              {renderVideoList(true)}
+            </section>
+          )}
+
+          {screen === 'vip' && (
+            <section className="vp-card">
+              <div className="vp-section-head">
+                <h2 className="vp-section-title">{t.allVip}</h2>
+                <span className="vp-network-pill">VIP 1–10</span>
+              </div>
+              <div className="vp-vip-grid">
+                {VIP_PACKAGES.map((pkg) => {
+                  const isCurrent = state.profile.vipLevel === pkg.level;
+                  const isLocked = !pkg.active || Boolean(pkg.comingSoon);
+                  return (
+                    <div
+                      key={pkg.level}
+                      className={`vp-vip-card ${isCurrent ? 'current' : !isLocked ? 'active' : 'locked'}`}
+                    >
+                      <div>
+                        <div className="vp-vip-top">
+                          <span style={{ fontWeight: 800, fontSize: '0.96rem' }}>{pkg.name}</span>
+                          <span
+                            className={`vp-status ${
+                              isCurrent ? 'pending' : !isLocked ? 'completed' : 'rejected'
+                            }`}
+                          >
+                            {isCurrent
+                              ? t.vipCurrentBadge
+                              : !isLocked
+                                ? t.vipActiveBadge
+                                : t.vipComingSoon}
+                          </span>
+                        </div>
+
+                        <div className="vp-vip-price">${pkg.priceUsdt.toLocaleString()} USDT</div>
+
+                        <div className="vp-vip-metrics">
+                          <div className="vp-vip-metric-row">
+                            <span>{t.dailyQuotaLabel}</span>
+                            <span>{pkg.dailyVideos}</span>
+                          </div>
+                          <div className="vp-vip-metric-row">
+                            <span>{t.dailyEarnings}</span>
+                            <strong>+${pkg.dailyEarningsUsdt.toFixed(2)}</strong>
+                          </div>
+                          <div className="vp-vip-metric-row">
+                            <span>{t.monthlyEarnings}</span>
+                            <strong>+${pkg.monthlyEarningsUsdt.toLocaleString()}</strong>
+                          </div>
+                          <div className="vp-vip-metric-row">
+                            <span>{t.validDays}</span>
+                            <span>{pkg.validityDays}</span>
+                          </div>
+                        </div>
+                      </div>
+
+                      {!isLocked ? (
+                        <button
+                          className={`vp-pill-btn ${isCurrent ? 'done' : ''}`}
+                          style={{ width: '100%' }}
+                          disabled={isCurrent}
+                          onClick={() => activateVip(pkg)}
+                        >
+                          {isCurrent ? t.vipCurrentBadge : t.vipActivate}
+                        </button>
+                      ) : (
+                        <div className="vp-vip-lock-pill">{t.lockedBadge}</div>
+                      )}
+                    </div>
+                  );
+                })}
+              </div>
+            </section>
+          )}
+
+          {screen === 'balance' && (
+            <>
+              <section className="vp-card vp-balance-card">
+                <div className="vp-balance-top">
+                  <span className="vp-network-pill">{state.balance.network}</span>
+                  <span className="vp-tether-badge">
+                    <span className="vp-tether-mark">T</span>
+                    USDT
+                  </span>
+                </div>
+                {renderBalanceControls(true)}
+              </section>
+
+              <section className="vp-card">
+                <div className="vp-section-head">
+                  <h2 className="vp-section-title">{t.recentTx}</h2>
+                </div>
+                <div className="vp-chips">
+                  {(['all', 'deposit', 'withdrawal', 'reward'] as const).map((key) => (
+                    <button
+                      key={key}
+                      className={`vp-chip ${txFilter === key ? 'active' : ''}`}
+                      onClick={() => setTxFilter(key)}
+                    >
+                      {key === 'all' ? t.allTx : t.txType[key]}
+                    </button>
+                  ))}
+                </div>
+                {filteredTx.map((tx) => (
+                  <div className="vp-tx-item" key={tx.id}>
+                    <div className="vp-tx-left">
+                      <div className={`vp-tx-icon ${tx.type}`}>
+                        {tx.type === 'deposit' ? (
+                          <ArrowDownLeft size={16} />
+                        ) : tx.type === 'withdrawal' ? (
+                          <ArrowUpRight size={16} />
+                        ) : (
+                          <Crown size={15} />
+                        )}
+                      </div>
+                      <div>
+                        <div style={{ fontWeight: 600, fontSize: '0.86rem' }}>{t.txType[tx.type]}</div>
+                        <div className="vp-task-meta">
+                          {tx.network} · {tx.createdAt}
+                        </div>
+                      </div>
+                    </div>
+                    <div style={{ textAlign: 'right' }}>
+                      <div className={`vp-tx-amt ${tx.type === 'withdrawal' ? 'minus' : 'plus'}`}>
+                        {tx.type === 'withdrawal' ? '-' : '+'}${tx.amountUsdt.toFixed(2)}
+                      </div>
+                      <span className={`vp-status ${tx.status}`}>{t.txStatus[tx.status]}</span>
+                    </div>
+                  </div>
+                ))}
+              </section>
+            </>
+          )}
+
+          {screen === 'profile' && (
+            <section className="vp-card">
+              <div className="vp-profile-head">
+                <div className="vp-profile-identity">
+                  <div className="vp-avatar">
+                    {state.profile.handle.replace(/^@/, '').slice(0, 2).toUpperCase()}
+                  </div>
+                  <div style={{ minWidth: 0 }}>
+                    <div className="vp-profile-handle">{state.profile.handle}</div>
+                    <div className="vp-profile-id">{state.profile.id}</div>
+                  </div>
+                </div>
+
+                <span className="vp-tether-badge">
+                  <ShieldCheck size={14} />
+                  {t.verifiedAccount}
+                </span>
+              </div>
+
+              <div className="vp-profile-kpis">
+                <div className="vp-stat-box">
+                  <div className="vp-stat-label">{t.activeVip}</div>
+                  <div className="vp-stat-value">VIP {state.profile.vipLevel}</div>
+                </div>
+                <div className="vp-stat-box">
+                  <div className="vp-stat-label">{t.completedToday}</div>
+                  <div className="vp-stat-value gold">
+                    {state.cycle.completedCount}/{effectiveQuota}
+                  </div>
+                </div>
+                <div className="vp-stat-box">
+                  <div className="vp-stat-label">{t.available}</div>
+                  <div className="vp-stat-value">${state.balance.availableUsdt.toFixed(0)}</div>
+                </div>
+              </div>
+
+              <div className="vp-profile-rows">
+                <div className="vp-profile-row">
+                  <div>
+                    <div className="vp-task-meta" style={{ marginTop: 0 }}>
+                      {t.referralCode}
+                    </div>
+                    <div style={{ fontWeight: 700, fontSize: '0.9rem', marginTop: 2 }}>
+                      {state.profile.referralCode}
+                    </div>
+                  </div>
+                  <button className="vp-pill-btn" onClick={handleCopyReferral}>
+                    <Copy size={13} /> {t.copyCode}
+                  </button>
+                </div>
+
+                <div className="vp-profile-row">
+                  <div>
+                    <div className="vp-task-meta" style={{ marginTop: 0 }}>
+                      {t.twoFactor}
+                    </div>
+                    <div style={{ marginTop: 4 }}>
+                      <span
+                        className={`vp-status ${state.profile.twoFactorEnabled ? 'completed' : 'pending'}`}
+                      >
+                        {state.profile.twoFactorEnabled ? t.enabled : t.disabled}
+                      </span>
+                    </div>
+                  </div>
+                  <button className="vp-pill-btn" onClick={toggleTwoFactor}>
+                    {t.toggle2fa}
+                  </button>
+                </div>
+              </div>
+
+              <div className="vp-sec-card">
+                <div className="vp-sec-row">
+                  <div>
+                    <div className="vp-sec-label">{secText.title}</div>
+                    <div className="vp-sec-sub">
+                      {state.profile.id} · TRC20 / BEP20
+                    </div>
+                  </div>
+                </div>
+
+                <div className="vp-sec-subcard">
+                  <button
+                    type="button"
+                    className="vp-sec-net-head"
+                    style={{ width: '100%', background: 'none', border: 'none', padding: 0, cursor: 'pointer' }}
+                    onClick={() => setOpenSecPanel((p) => (p === 'trc20' ? null : 'trc20'))}
+                  >
+                    <span className="vp-sec-label">{t.withdrawAddress}</span>
+                    <span className="vp-sec-net-tag">
+                      TRC20 {savedWhitelists.TRC20 ? '✓' : ''} {openSecPanel === 'trc20' ? '▴' : '▾'}
+                    </span>
+                  </button>
+                  {openSecPanel === 'trc20' && (
+                    <div className="vp-sec-panel-body">
+                      <input
+                        className="vp-sec-input"
+                        type="text"
+                        placeholder="T..."
+                        value={whitelistTrc20}
+                        onChange={(e) => setWhitelistTrc20(e.target.value)}
+                      />
+                      <button
+                        type="button"
+                        className="vp-pill-btn"
+                        onClick={() => handleSaveNetworkWhitelist('TRC20')}
+                      >
+                        {secText.saveWhitelist} · TRC20
+                      </button>
+                      {savedWhitelists.TRC20 && (
+                        <div className="vp-sec-saved-chip">
+                          {secText.savedLabel}: {savedWhitelists.TRC20}
+                        </div>
+                      )}
+                    </div>
+                  )}
+                </div>
+
+                <div className="vp-sec-subcard">
+                  <button
+                    type="button"
+                    className="vp-sec-net-head"
+                    style={{ width: '100%', background: 'none', border: 'none', padding: 0, cursor: 'pointer' }}
+                    onClick={() => setOpenSecPanel((p) => (p === 'bep20' ? null : 'bep20'))}
+                  >
+                    <span className="vp-sec-label">{t.withdrawAddress}</span>
+                    <span className="vp-sec-net-tag">
+                      BEP20 {savedWhitelists.BEP20 ? '✓' : ''} {openSecPanel === 'bep20' ? '▴' : '▾'}
+                    </span>
+                  </button>
+                  {openSecPanel === 'bep20' && (
+                    <div className="vp-sec-panel-body">
+                      <input
+                        className="vp-sec-input"
+                        type="text"
+                        placeholder="0x..."
+                        value={whitelistBep20}
+                        onChange={(e) => setWhitelistBep20(e.target.value)}
+                      />
+                      <button
+                        type="button"
+                        className="vp-pill-btn"
+                        onClick={() => handleSaveNetworkWhitelist('BEP20')}
+                      >
+                        {secText.saveWhitelist} · BEP20
+                      </button>
+                      {savedWhitelists.BEP20 && (
+                        <div className="vp-sec-saved-chip">
+                          {secText.savedLabel}: {savedWhitelists.BEP20}
+                        </div>
+                      )}
+                    </div>
+                  )}
+                </div>
+
+                <div className="vp-sec-subcard">
+                  <button
+                    type="button"
+                    className="vp-sec-net-head"
+                    style={{ width: '100%', background: 'none', border: 'none', padding: 0, cursor: 'pointer' }}
+                    onClick={() => setOpenSecPanel((p) => (p === 'password' ? null : 'password'))}
+                  >
+                    <span className="vp-sec-label">{secText.changePass}</span>
+                    <span className="vp-sec-net-tag">{openSecPanel === 'password' ? '▴' : '▾'}</span>
+                  </button>
+                  {openSecPanel === 'password' && (
+                    <div className="vp-sec-panel-body">
+                      <input
+                        className="vp-sec-input"
+                        type="password"
+                        placeholder={secText.currentPass}
+                        value={currentPass}
+                        onChange={(e) => setCurrentPass(e.target.value)}
+                      />
+                      <input
+                        className="vp-sec-input"
+                        type="password"
+                        placeholder={secText.newPass}
+                        value={newPass}
+                        onChange={(e) => setNewPass(e.target.value)}
+                      />
+                      <input
+                        className="vp-sec-input"
+                        type="password"
+                        placeholder={secText.confirmPass}
+                        value={confirmPass}
+                        onChange={(e) => setConfirmPass(e.target.value)}
+                      />
+                      <button type="button" className="vp-pill-btn" onClick={handlePasswordChange}>
+                        {secText.changePass}
+                      </button>
+                    </div>
+                  )}
+                </div>
+
+                {securityNotice && (
+                  <div className={securityNotice.ok ? 'vp-sec-msg' : 'vp-sec-err'}>
+                    {securityNotice.text}
+                  </div>
+                )}
+              </div>
+
+              <div className="vp-profile-actions">
+                <button
+                  className="vp-btn-danger-outline"
+                  onClick={() => {
+                    try {
+                      window.localStorage.removeItem(STORAGE_KEY);
+                    } catch {
+                      // Ignore storage error
+                    }
+                    const todayKey = getTodayCycleKey();
+                    setState({
+                      ...INITIAL_STATE,
+                      cycle: { ...INITIAL_STATE.cycle, cycleKey: todayKey },
+                      videos: buildRotatingVideosForCycle(INITIAL_STATE.cycle.quota, todayKey),
+                    });
+                    setScreen('dashboard');
+                    showToast(t.demoResetDone);
+                  }}
+                >
+                  {t.resetDemo}
+                </button>
+              </div>
+            </section>
+          )}
+        </main>
+
+        <aside className="vp-desktop-rail">
+          <section className="vp-card vp-balance-card">
+            <div className="vp-balance-top">
+              <span className="vp-network-pill">USDT · {state.balance.network}</span>
+              <span className="vp-tether-badge">
+                <span className="vp-tether-mark">T</span>
+                USDT
+              </span>
+            </div>
+
+            <div className="vp-balance-amount">${state.balance.availableUsdt.toFixed(2)}</div>
+            <div className="vp-balance-sub">
+              {t.available} · {t.reserved}: ${state.balance.lockedUsdt.toFixed(2)}
+            </div>
+
+            <div className="vp-cycle-bar">
+              <span>● {t.cycleActive}</span>
+              <span>{formatTimer(state.cycle.secondsRemaining)}</span>
+            </div>
+
+            {renderBalanceControls(false)}
+          </section>
+        </aside>
+      </div>
+
+      <nav className="vp-dock">
+        {navItems.map(({ id, label, Icon }) => (
+          <button
+            key={id}
+            className={`vp-dock-item ${screen === id ? 'active' : ''}`}
+            onClick={() => openScreen(id)}
+          >
+            <Icon size={19} />
+            <span>{label}</span>
+          </button>
+        ))}
+      </nav>
+
+      {notificationsOpen && (
+        <div className="vp-overlay" onClick={() => setNotificationsOpen(false)}>
+          <div className="vp-sheet" onClick={(e) => e.stopPropagation()}>
+            <div className="vp-section-head">
+              <h3 className="vp-section-title">{t.notificationsTitle}</h3>
+              <button className="vp-icon-btn" onClick={() => setNotificationsOpen(false)}>
+                <X size={16} />
+              </button>
+            </div>
+            <div className="vp-notif-item unread">
+              <div className="vp-notif-title">{t.notifCycleActive}</div>
+              <div className="vp-notif-time">{t.todayLabel}</div>
+            </div>
+            <div className="vp-notif-item">
+              <div className="vp-notif-title">{t.notifReferralBonus}</div>
+              <div className="vp-notif-time">{t.brand}</div>
+            </div>
+          </div>
+        </div>
+      )}
+
+      {state.burgerOpen && (
+        <div
+          className="vp-overlay"
+          onClick={() => setState((prev) => ({ ...prev, burgerOpen: false }))}
+        >
+          <div className="vp-drawer" onClick={(e) => e.stopPropagation()}>
+            <div className="vp-drawer-head">
+              <div>
+                <div className="vp-drawer-title">{t.drawerTitle}</div>
+                <div className="vp-drawer-sub">
+                  VIP {state.profile.vipLevel} · ${state.balance.availableUsdt.toFixed(2)}
+                </div>
+              </div>
+              <button
+                type="button"
+                className="vp-drawer-close"
+                onClick={() => setState((prev) => ({ ...prev, burgerOpen: false }))}
+                aria-label="Close"
+              >
+                <X size={16} />
+              </button>
+            </div>
+
+            <div className="vp-drawer-nav">
+              <button
+                type="button"
+                className="vp-drawer-btn"
+                onClick={() => openScreen('team')}
+              >
+                <span>{t.myTeam}</span>
+                <span className="vp-drawer-badge">L1–L3</span>
+              </button>
+
+              <button
+                type="button"
+                className="vp-drawer-btn"
+                onClick={() => openScreen('profile')}
+              >
+                <span>{t.nav.profile}</span>
+                <span>→</span>
+              </button>
+
+              <button
+                type="button"
+                className="vp-drawer-btn"
+                onClick={() => {
+                  setState((prev) => ({ ...prev, burgerOpen: false }));
+                  showToast(t.rulesFaqToast);
+                }}
+              >
+                <span>{t.rulesFaq}</span>
+                <span>→</span>
+              </button>
+
+              <button
+                type="button"
+                className="vp-drawer-btn"
+                onClick={() => {
+                  setState((prev) => ({ ...prev, burgerOpen: false }));
+                  showToast(t.supportToast);
+                }}
+              >
+                <span>{t.support}</span>
+                <span>→</span>
+              </button>
+            </div>
+
+            <button
+              type="button"
+              className="vp-btn-danger-outline"
+              style={{
+                width: '100%',
+                marginTop: 'auto',
+                display: 'flex',
+                alignItems: 'center',
+                justifyContent: 'flex-start',
+                textAlign: 'left',
+                gap: 10,
+                paddingLeft: 14,
+              }}
+              onClick={handleLogout}
+            >
+              <LogOut size={15} />
+              <span>{t.logout}</span>
+            </button>
+          </div>
+        </div>
+      )}
+
+      {activeVideo && (
+        <div
+          className="vp-overlay"
+          onClick={() => setState((prev) => ({ ...prev, activeVideoModalId: null }))}
+        >
+          <div className="vp-sheet" onClick={(e) => e.stopPropagation()}>
+            <div className="vp-section-head">
+              <h3 className="vp-section-title">
+                {activeVideo.slotIndex}. {getVideoTitle(activeVideo)}
+              </h3>
+              <button
+                className="vp-icon-btn"
+                onClick={() => setState((prev) => ({ ...prev, activeVideoModalId: null }))}
+              >
+                <X size={16} />
+              </button>
+            </div>
+
+            <div className="vp-task-meta">{t.videoModalHint}</div>
+            <div className="vp-video-frame">
+             <iframe
+  key={`${activeVideo.id}-${videoPlaying ? 'play' : 'pause'}-${embedFallbackIdx}`}
+  src={resolveVideoEmbedUrl(activeVideo, videoPlaying, embedFallbackIdx)}
+  title={getVideoTitle(activeVideo)}
+  allow="autoplay; encrypted-media; picture-in-picture"
+  allowFullScreen
+  style={{ width: '100%', aspectRatio: '16 / 9', border: 0, borderRadius: 12 }}
+/>
+            </div>
+            <div className="vp-progress">
+              <div
+                style={{
+                  width: `${Math.min(100, (activeVideo.watchedSec / activeVideo.durationSec) * 100)}%`,
+                }}
+              />
+            </div>
+
+            <div className="vp-section-head" style={{ marginBottom: 12 }}>
+              <span className="vp-task-meta">
+                {activeVideo.watchedSec}s / {activeVideo.durationSec}s
+              </span>
+              <button className="vp-pill-btn" onClick={() => setVideoPlaying((p) => !p)}>
+                {videoPlaying ? <Pause size={13} /> : <Play size={13} />}{' '}
+                {videoPlaying ? t.pause : t.play}
+              </button>
+              <button
+  type="button"
+  className="vp-pill-btn"
+  onClick={() => setEmbedFallbackIdx((i) => i + 1)}
+>
+  ↻ Next source
+</button>
+            </div>
+
+            <button
+              className="vp-btn-primary"
+              style={{
+                width: '100%',
+                opacity: activeVideo.watchedSec >= activeVideo.durationSec ? 1 : 0.5,
+              }}
+              disabled={activeVideo.watchedSec < activeVideo.durationSec}
+              onClick={() => confirmVideoTask(activeVideo.id)}
+            >
+              <CheckCircle2 size={17} />
+              {t.confirmTask}
+            </button>
+          </div>
+        </div>
+      )}
+
+      {toast && <div className="vp-toast">{toast}</div>}
+    </div>
+  );
+}

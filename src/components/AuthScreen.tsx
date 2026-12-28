@@ -366,13 +366,6 @@ const AUTH_COPY: Record<Lang, AuthCopy> = {
   },
 };
 
-export function AuthScreen({ lang, onLangChange, onAuthenticated }: AuthScreenProps) {
-  const t = AUTH_COPY[lang] ?? EN_AUTH;
-  const currentLangMeta = LANG_OPTIONS.find((l) => l.code === lang) ?? LANG_OPTIONS[0];
-
-  const [mode, setMode] = useState<AuthMode>('login');
-  const [email, setEmail] = useState('');
-  const [phone, setPhone] = useState('');
 const COUNTRY_DIAL_CODES = [
   { code: "+1", flag: "🇺🇸", name: "US" },
   { code: "+44", flag: "🇬🇧", name: "UK" },
@@ -435,6 +428,14 @@ const COUNTRY_DIAL_CODES = [
   { code: "+254", flag: "🇰🇪", name: "KE" },
   { code: "+212", flag: "🇲🇦", name: "MA" }
 ];
+
+export function AuthScreen({ lang, onLangChange, onAuthenticated }: AuthScreenProps) {
+  const t = AUTH_COPY[lang] ?? EN_AUTH;
+  const currentLangMeta = LANG_OPTIONS.find((l) => l.code === lang) ?? LANG_OPTIONS[0];
+
+  const [mode, setMode] = useState<AuthMode>('login');
+  const [email, setEmail] = useState('');
+  const [phone, setPhone] = useState('');
 const [dialCode, setDialCode] = useState("+1");
   const [password, setPassword] = useState('');
   const [confirmPassword, setConfirmPassword] = useState('');

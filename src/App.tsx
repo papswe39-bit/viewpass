@@ -1,4 +1,4 @@
-import { fetchRemoteDailyCycle, upsertRemoteDailyCycle } from './lib/dailyCycleSync';
+import { upsertRemoteDailyCycle } from './lib/dailyCycleSync';
 import { supabase } from './lib/supabase';
 import { useEffect, useRef, useState } from 'react';
 import {
@@ -412,92 +412,24 @@ const handleLogout = () => {
     }
   }, [state]);
 
-  useEffect(() => {
-    const syncCycleOnReturn = () => {
-      if (document.visibilityState === "hidden") return;
-      const todayKey = getTodayCycleKey();
-      setState((prev) => {
-        const nextQuota = prev.cycle.quota > 0 ? prev.cycle.quota : (VIP_DAILY_VIDEO_QUOTA[prev.profile.vipLevel] ?? 2);
-        const cycleChanged = prev.cycle.cycleKey !== todayKey;
-        const quotaMismatch = !Array.isArray(prev.videos) || prev.videos.length !== nextQuota;
-        if (!cycleChanged && !quotaMismatch) return prev;
-        return {
-          ...prev,
-          cycle: {
-            ...prev.cycle,
-            cycleKey: todayKey,
-            quota: nextQuota,
-            secondsRemaining: getSecondsUntilNextMidnight(),
-            completedCount: cycleChanged ? 0 : prev.cycle.completedCount,
-          },
-          videos: buildRotatingVideosForCycle(nextQuota, todayKey),
-        };
-      });
+  
+  const syncCycleOnReturn = () => {
+    if (document.visibilityState === "hidden") return;
+    const todayKey = getTodayCycleKey();
+    setState((prev) => {
+      const nextQuota = prev.cycle.quota > 0 ? prev.cycle.quota : (VIP_DAILY_VIDEO_QUOTA[prev.profile.vipLevel] ?? 2);
+      const cycleChanged = prev.cycle.cycleKey !== todayKey;
+      const quotaMismatch = !Array.isArray(prev.videos) || prev.videos.length !== nextQuota;
+      if (!cycleChanged && !quotaMismatch) return prev;
+      return {
+        ...prev,
+        cycle: { ...prev.cycle, cycleKey: todayKey },
+      } as typeof prev;
+    });
+  };
 
   useEffect(() => {
-    if (!authSession) return;
-    let cancelled = false;
-
-    const timer = window.setTimeout(() => {
-      (async () => {
-        try {
-          const { data } = await supabase.auth.getUser();
-          const uid = data?.user?.id;
-          if (!uid || cancelled) return;
-
-          const todayKey = getTodayCycleKey();
-          const remote = await fetchRemoteDailyCycle(uid);
-          if (cancelled) return;
-
-          const anyState = state as unknown as {
-            vip?: { level?: number; dailyQuota?: number };
-            stats?: { completedToday?: number };
-          };
-          const quota = Number(anyState.vip?.dailyQuota ?? state.videos.length ?? 2);
-          const level = Number(anyState.vip?.level ?? 1);
-          const localCompleted = Number(anyState.stats?.completedToday ?? 0);
-
-          if (remote && remote.cycleKey === todayKey) {
-            const remoteCompleted = Number(remote.completedCount ?? 0);
-            if (remoteCompleted > localCompleted && anyState.stats) {
-              setState((prev) => {
-                const prevAny = prev as unknown as { stats?: Record<string, unknown> };
-                if (!prevAny.stats) return prev;
-                return {
-                  ...prev,
-                  cycle: { ...prev.cycle, cycleKey: todayKey },
-                  stats: { ...prevAny.stats, completedToday: remoteCompleted },
-                } as typeof prev;
-              });
-            }
-            return;
-          }
-
-          const videosForToday =
-            state.cycle.cycleKey === todayKey && state.videos.length > 0
-              ? state.videos
-              : buildRotatingVideosForCycle(quota, todayKey);
-
-          await upsertRemoteDailyCycle(uid, {
-            cycleKey: todayKey,
-            vipLevel: level,
-            quota,
-            completedCount: localCompleted,
-            videos: videosForToday,
-          });
-        } catch {
-          // Keep localStorage fallback if remote sync is unavailable
-        }
-      })();
-    }, 500);
-
-    return () => {
-      cancelled = true;
-      window.clearTimeout(timer);
-    };
-  }, [authSession, state.cycle.cycleKey, state.videos]);
-
-};
+    syncCycleOnReturn();
     document.addEventListener("visibilitychange", syncCycleOnReturn);
     window.addEventListener("focus", syncCycleOnReturn);
     return () => {
