@@ -1334,14 +1334,7 @@ const handleLogout = () => {
                 ))}
               </div>
 
-              <div className="vp-team-invite-bar">
-                <span className="vp-team-code" style={{ fontSize: '0.82rem', fontWeight: 700 }}>
-                  {state.profile.referralCode}
-                </span>
-                <button className="vp-pill-btn" onClick={handleCopyReferral}>
-                  <Copy size={13} /> {t.copyCode}
-                </button>
-              </div>
+              
             </section>
           )}
 
