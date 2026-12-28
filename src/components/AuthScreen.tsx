@@ -373,6 +373,8 @@ export function AuthScreen({ lang, onLangChange, onAuthenticated }: AuthScreenPr
   const [mode, setMode] = useState<AuthMode>('login');
   const [email, setEmail] = useState('');
   const [phone, setPhone] = useState('');
+const DIAL_CODES = ['+1','+44','+995','+49','+90','+7','+33','+34','+39','+994','+374','+971','+86'];
+const [dialCode, setDialCode] = useState('+1');
   const [password, setPassword] = useState('');
   const [confirmPassword, setConfirmPassword] = useState('');
   const [newPassword, setNewPassword] = useState('');
@@ -853,13 +855,29 @@ export function AuthScreen({ lang, onLangChange, onAuthenticated }: AuthScreenPr
               <span>{t.phoneLabel}</span>
               <div className="vp-auth-input-wrap">
                 <Phone size={15} />
-                <input
-                  className="vp-input"
-                  type="tel"
-                  placeholder={t.phonePlaceholder}
-                  value={phone}
-                  onChange={(e) => setPhone(e.target.value)}
-                />
+                <select
+  aria-label="Country code"
+  className="vp-input"
+  style={{ maxWidth: 96, paddingRight: 4 }}
+  value={dialCode}
+  onChange={(e) => {
+    const code = e.target.value;
+    setDialCode(code);
+    const digits = phone.replace(/^\+\d+\s*/, '');
+    setPhone(`${code} ${digits}`.trim());
+  }}
+>
+  {DIAL_CODES.map((code) => (
+    <option key={code} value={code}>{code}</option>
+  ))}
+</select>
+<input
+  className="vp-input"
+  type="tel"
+  placeholder={t.phonePlaceholder}
+  value={phone}
+  onChange={(e) => setPhone(e.target.value)}
+/>
               </div>
             </label>
 

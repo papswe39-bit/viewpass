@@ -163,9 +163,7 @@ function loadInitialState(): PlatformState {
   const todayKey = getTodayCycleKey();
   try {
     const raw = window.localStorage.getItem(STORAGE_KEY);
-    if (!raw) {
-      return {
-        ...INITIAL_STATE,
+    if (!raw) { return { ...INITIAL_STATE, lang: 'en' as Lang,
         cycle: { ...INITIAL_STATE.cycle, cycleKey: todayKey },
         videos: buildRotatingVideosForCycle(INITIAL_STATE.cycle.quota, todayKey),
       };
@@ -458,7 +456,7 @@ const handleLogout = () => {
     }));
   };
 
-  const selectLang = (lang: Lang) => {
+  const selectLang = (lang: Lang) => { try { window.localStorage.setItem('vp_lang_manual', '1'); } catch {}
     setState((prev) => ({ ...prev, lang }));
     setLangMenuOpen(false);
   };
