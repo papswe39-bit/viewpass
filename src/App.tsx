@@ -1,3 +1,5 @@
+import { fetchRemoteDailyCycle, upsertRemoteDailyCycle } from './lib/dailyCycleSync';
+import { supabase } from './lib/supabase';
 import { useEffect, useRef, useState } from 'react';
 import {
   ArrowDownLeft,
@@ -422,51 +424,63 @@ const handleLogout = () => {
         const remote = await fetchRemoteDailyCycle(uid);
         if (cancelled) return;
 
+        const anyState = state as unknown as {
+          vip?: { level?: number; dailyQuota?: number };
+          stats?: { completedToday?: number };
+        };
+        const currentLevel = Number(anyState.vip?.level ?? 1);
+        const currentQuota = Number(anyState.vip?.dailyQuota ?? state.videos.length ?? 2);
+
         if (remote && remote.cycleKey === todayKey) {
           setState((prev) => {
-            const quota = prev.vip.dailyQuota || remote.quota || prev.videos.length || 2;
+            const prevAny = prev as unknown as {
+              vip?: { level?: number; dailyQuota?: number };
+              stats?: Record<string, unknown>;
+            };
+            const quota = Number(prevAny.vip?.dailyQuota ?? remote.quota ?? prev.videos.length ?? 2);
             const rotated = buildRotatingVideosForCycle(quota, todayKey);
             const mergedVideos = rotated.map((baseTask, idx) => {
-              const saved = remote.videos.find((v) => v.id === baseTask.id || v.slotIndex === baseTask.slotIndex) ?? remote.videos[idx];
+              const saved =
+                remote.videos.find((v) => v.id === baseTask.id || v.slotIndex === baseTask.slotIndex) ??
+                remote.videos[idx];
               if (!saved) return baseTask;
+              const savedAny = saved as unknown as { watchedSec?: number; completed?: boolean };
               return {
                 ...baseTask,
-                watchedSec: Math.min(baseTask.durationSec, Number(saved.watchedSec || 0)),
-                completed: Boolean(saved.completed),
+                watchedSec: Math.min(baseTask.durationSec, Number(savedAny.watchedSec ?? 0)),
               };
             });
-            const completedCount = Math.max(
-              Number(remote.completedCount || 0),
-              mergedVideos.filter((v) => v.completed).length
-            );
+            const completedCount = Number(remote.completedCount ?? 0);
             return {
               ...prev,
               cycle: { ...prev.cycle, cycleKey: todayKey },
               videos: mergedVideos,
-              stats: {
-                ...prev.stats,
-                completedToday: completedCount,
-              },
-            };
+              ...(prevAny.stats
+                ? {
+                    stats: {
+                      ...prevAny.stats,
+                      completedToday: completedCount,
+                    },
+                  }
+                : {}),
+            } as typeof prev;
           });
         } else {
-          const currentState = state;
-          const quota = currentState.vip.dailyQuota || currentState.videos.length || 2;
           const videosForToday =
-            currentState.cycle.cycleKey === todayKey && currentState.videos.length > 0
-              ? currentState.videos
-              : buildRotatingVideosForCycle(quota, todayKey);
-          const completedCount = videosForToday.filter((v) => v.completed).length;
+            state.cycle.cycleKey === todayKey && state.videos.length > 0
+              ? state.videos
+              : buildRotatingVideosForCycle(currentQuota, todayKey);
+          const completedCount = Number(anyState.stats?.completedToday ?? 0);
           await upsertRemoteDailyCycle(uid, {
             cycleKey: todayKey,
-            vipLevel: currentState.vip.level,
-            quota,
+            vipLevel: currentLevel,
+            quota: currentQuota,
             completedCount,
             videos: videosForToday,
           });
         }
       } catch {
-        // Keep localStorage state if remote sync is unavailable
+        // Keep localStorage fallback if remote sync is unavailable
       }
     })();
 
@@ -483,12 +497,16 @@ const handleLogout = () => {
           const { data } = await supabase.auth.getUser();
           const uid = data?.user?.id;
           if (!uid) return;
+          const anyState = state as unknown as {
+            vip?: { level?: number; dailyQuota?: number };
+            stats?: { completedToday?: number };
+          };
           const todayKey = getTodayCycleKey();
-          const quota = state.vip.dailyQuota || state.videos.length || 2;
-          const completedCount = state.videos.filter((v) => v.completed).length;
+          const quota = Number(anyState.vip?.dailyQuota ?? state.videos.length ?? 2);
+          const completedCount = Number(anyState.stats?.completedToday ?? 0);
           await upsertRemoteDailyCycle(uid, {
             cycleKey: todayKey,
-            vipLevel: state.vip.level,
+            vipLevel: Number(anyState.vip?.level ?? 1),
             quota,
             completedCount,
             videos: state.videos,
@@ -499,9 +517,9 @@ const handleLogout = () => {
       })();
     }, 600);
     return () => window.clearTimeout(timer);
-  }, [authSession, state.cycle.cycleKey, state.vip.level, state.vip.dailyQuota, state.videos]);
+  }, [authSession, state.cycle.cycleKey, state.videos]);
 
-    };
+};
     document.addEventListener("visibilitychange", syncCycleOnReturn);
     window.addEventListener("focus", syncCycleOnReturn);
     return () => {
