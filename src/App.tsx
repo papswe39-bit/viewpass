@@ -108,10 +108,33 @@ function loadFinanceConfig(): FinanceConfig {
   }
 }
 
+function hashCycleKey(input: string): number {
+  let h = 2166136261;
+  for (let i = 0; i < input.length; i++) {
+    h ^= input.charCodeAt(i);
+    h = Math.imul(h, 16777619);
+  }
+  return h >>> 0;
+}
+
 function buildRotatingVideosForCycle(quota: number, cycleKey: string): DailyVideoTask[] {
-  return buildDailyVideosForLevel(quota, cycleKey).map((task, idx) => {
+  const baseTasks = buildDailyVideosForLevel(quota, cycleKey);
+  const seed = hashCycleKey(cycleKey);
+  const usedIds = new Set<string>();
+
+  return baseTasks.map((task, idx) => {
     const slotIndex = task.slotIndex || idx + 1;
-    const item = pickDailyVideoItem(cycleKey, slotIndex);
+    let item = pickDailyVideoItem(cycleKey, slotIndex + (seed % 97));
+    if (usedIds.has(item.id)) {
+      for (let offset = 1; offset <= 30; offset++) {
+        const candidate = pickDailyVideoItem(cycleKey, slotIndex + offset + (seed % 97));
+        if (!usedIds.has(candidate.id)) {
+          item = candidate;
+          break;
+        }
+      }
+    }
+    usedIds.add(item.id);
     return {
       ...task,
       slotIndex,
@@ -480,7 +503,7 @@ const handleLogout = () => {
               secondsRemaining: getSecondsUntilNextMidnight(),
               completedCount: 0,
             },
-            videos: buildRotatingVideosForCycle(prev.cycle.quota > 0 ? prev.cycle.quota : (VIP_DAILY_VIDEO_QUOTA[prev.profile.vipLevel] ?? 2), todayKey),
+            videos: buildRotatingVideosForCycle(nextQuota, todayKey),
           };
         }
         return {
