@@ -1990,4 +1990,18 @@ body,
     height: 32px;
     padding: 0 14px;
   }
+}@media (max-width: 640px) {
+  .vp-banner {
+    aspect-ratio: 16 / 9;
+    border-radius: 18px;
+    padding: 0;
+  }
+
+  .vp-banner img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    transform: scale(1.12);
+    transform-origin: center;
+  }
 }
