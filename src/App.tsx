@@ -1561,19 +1561,6 @@ const handleLogout = () => {
               </div>
 
               <div className="vp-profile-rows">
-                <div className="vp-profile-row">
-                  <div>
-                    <div className="vp-task-meta" style={{ marginTop: 0 }}>
-                      {t.referralCode}
-                    </div>
-                    <div style={{ fontWeight: 700, fontSize: '0.9rem', marginTop: 2 }}>
-                      {state.profile.referralCode}
-                    </div>
-                  </div>
-                  <button className="vp-pill-btn" onClick={handleCopyReferral}>
-                    <Copy size={13} /> {t.copyCode}
-                  </button>
-                </div>
 
                 <div className="vp-profile-row">
                   <div>
