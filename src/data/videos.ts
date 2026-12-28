@@ -35,14 +35,14 @@ const POOL_SEED: Array<{
   youtubeId: string;
   durationSec?: number;
 }> = [
-  { id: 'vid-smart-contract', titleKey: 'smartContract', defaultTitle: 'Video Clip #1', youtubeId: 'aqz-KE-bpKQ', durationSec: 20 },
-  { id: 'vid-web3-security', titleKey: 'web3Security', defaultTitle: 'Video Clip #2', youtubeId: 'M7lc1UVf-VE', durationSec: 20 },
-  { id: 'vid-liquidity', titleKey: 'liquidity', defaultTitle: 'Video Clip #3', youtubeId: 'jNQXAC9IVRw', durationSec: 20 },
-  { id: 'vid-stability', titleKey: 'stability', defaultTitle: 'Video Clip #4', youtubeId: 'aqz-KE-bpKQ', durationSec: 20 },
-  { id: 'vid-cross-chain', titleKey: 'crossChain', defaultTitle: 'Video Clip #5', youtubeId: 'M7lc1UVf-VE', durationSec: 20 },
-  { id: 'vid-audit', titleKey: 'audit', defaultTitle: 'Video Clip #6', youtubeId: 'jNQXAC9IVRw', durationSec: 20 },
-  { id: 'vid-oracle', titleKey: 'oracles', defaultTitle: 'Video Clip #7', youtubeId: 'aqz-KE-bpKQ', durationSec: 20 },
-  { id: 'vid-fees', titleKey: 'fees', defaultTitle: 'Video Clip #8', youtubeId: 'M7lc1UVf-VE', durationSec: 20 },
+  { id: 'vid-smart-contract', titleKey: 'smartContract', defaultTitle: 'Task #1', youtubeId: 'aqz-KE-bpKQ', durationSec: 20 },
+  { id: 'vid-web3-security', titleKey: 'web3Security', defaultTitle: 'Task #2', youtubeId: 'M7lc1UVf-VE', durationSec: 20 },
+  { id: 'vid-liquidity', titleKey: 'liquidity', defaultTitle: 'Task #3', youtubeId: 'jNQXAC9IVRw', durationSec: 20 },
+  { id: 'vid-stability', titleKey: 'stability', defaultTitle: 'Task #4', youtubeId: 'aqz-KE-bpKQ', durationSec: 20 },
+  { id: 'vid-cross-chain', titleKey: 'crossChain', defaultTitle: 'Task #5', youtubeId: 'M7lc1UVf-VE', durationSec: 20 },
+  { id: 'vid-audit', titleKey: 'audit', defaultTitle: 'Task #6', youtubeId: 'jNQXAC9IVRw', durationSec: 20 },
+  { id: 'vid-oracle', titleKey: 'oracles', defaultTitle: 'Task #7', youtubeId: 'aqz-KE-bpKQ', durationSec: 20 },
+  { id: 'vid-fees', titleKey: 'fees', defaultTitle: 'Task #8', youtubeId: 'M7lc1UVf-VE', durationSec: 20 },
 ];
 
 export const DAILY_VIDEO_POOL: VideoCatalogItem[] = POOL_SEED.map((item, idx) => {

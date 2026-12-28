@@ -211,15 +211,15 @@ const KA_COPY: CopyDictionary = {
   passShort: 'მიმდინარე პაროლი სავალდებულოა; ახალი — მინ. 6 სიმბოლო.',
   passMismatch: 'ახალი პაროლები არ ემთხვევა.',
   passOk: 'პაროლი განახლდა მიმდინარე სესიისთვის.',
-  videoTitles: {
-    smartContract: 'ვიდეო კლიპი #1',
-    web3Security: 'ვიდეო კლიპი #2',
-    liquidity: 'ვიდეო კლიპი #3',
-    stability: 'ვიდეო კლიპი #4',
-    crossChain: 'ვიდეო კლიპი #5',
-    audit: 'ვიდეო კლიპი #6',
-    oracles: 'ვიდეო კლიპი #7',
-    fees: 'ვიდეო კლიპი #8',
+    videoTitles: {
+    smartContract: 'დავალება #1',
+    web3Security: 'დავალება #2',
+    liquidity: 'დავალება #3',
+    stability: 'დავალება #4',
+    crossChain: 'დავალება #5',
+    audit: 'დავალება #6',
+    oracles: 'დავალება #7',
+    fees: 'დავალება #8',
   },
 };
 
@@ -304,15 +304,15 @@ const EN_COPY: CopyDictionary = {
   passShort: 'Current password required; new password min 6 chars.',
   passMismatch: 'New passwords do not match.',
   passOk: 'Password updated for this session.',
-  videoTitles: {
-    smartContract: 'Video Clip #1',
-    web3Security: 'Video Clip #2',
-    liquidity: 'Video Clip #3',
-    stability: 'Video Clip #4',
-    crossChain: 'Video Clip #5',
-    audit: 'Video Clip #6',
-    oracles: 'Video Clip #7',
-    fees: 'Video Clip #8',
+    videoTitles: {
+    smartContract: 'Task #1',
+    web3Security: 'Task #2',
+    liquidity: 'Task #3',
+    stability: 'Task #4',
+    crossChain: 'Task #5',
+    audit: 'Task #6',
+    oracles: 'Task #7',
+    fees: 'Task #8',
   },
 };
 
@@ -397,15 +397,15 @@ const AZ_COPY: CopyDictionary = {
   passShort: 'Cari şifrə vacibdir; yeni şifrə min. 6 simvol.',
   passMismatch: 'Yeni şifrələr uyğun gəlmir.',
   passOk: 'Şifrə bu sessiya üçün yeniləndi.',
-  videoTitles: {
-    smartContract: 'Video Klip #1',
-    web3Security: 'Video Klip #2',
-    liquidity: 'Video Klip #3',
-    stability: 'Video Klip #4',
-    crossChain: 'Video Klip #5',
-    audit: 'Video Klip #6',
-    oracles: 'Video Klip #7',
-    fees: 'Video Klip #8',
+    videoTitles: {
+    smartContract: 'Tapşırıq #1',
+    web3Security: 'Tapşırıq #2',
+    liquidity: 'Tapşırıq #3',
+    stability: 'Tapşırıq #4',
+    crossChain: 'Tapşırıq #5',
+    audit: 'Tapşırıq #6',
+    oracles: 'Tapşırıq #7',
+    fees: 'Tapşırıq #8',
   },
 };
 
@@ -490,15 +490,15 @@ const RU_COPY: CopyDictionary = {
   passShort: 'Нужен текущий пароль; новый — от 6 символов.',
   passMismatch: 'Пароли не совпадают.',
   passOk: 'Пароль обновлён для текущей сессии.',
-  videoTitles: {
-    smartContract: 'Видеоклип #1',
-    web3Security: 'Видеоклип #2',
-    liquidity: 'Видеоклип #3',
-    stability: 'Видеоклип #4',
-    crossChain: 'Видеоклип #5',
-    audit: 'Видеоклип #6',
-    oracles: 'Видеоклип #7',
-    fees: 'Видеоклип #8',
+    videoTitles: {
+    smartContract: 'Задание #1',
+    web3Security: 'Задание #2',
+    liquidity: 'Задание #3',
+    stability: 'Задание #4',
+    crossChain: 'Задание #5',
+    audit: 'Задание #6',
+    oracles: 'Задание #7',
+    fees: 'Задание #8',
   },
 };
 
@@ -583,15 +583,15 @@ const TR_COPY: CopyDictionary = {
   passShort: 'Mevcut şifre gerekli; yeni şifre en az 6 karakter.',
   passMismatch: 'Yeni şifreler eşleşmiyor.',
   passOk: 'Şifre bu oturum için güncellendi.',
-  videoTitles: {
-    smartContract: 'Video Klip #1',
-    web3Security: 'Video Klip #2',
-    liquidity: 'Video Klip #3',
-    stability: 'Video Klip #4',
-    crossChain: 'Video Klip #5',
-    audit: 'Video Klip #6',
-    oracles: 'Video Klip #7',
-    fees: 'Video Klip #8',
+    videoTitles: {
+    smartContract: 'Görev #1',
+    web3Security: 'Görev #2',
+    liquidity: 'Görev #3',
+    stability: 'Görev #4',
+    crossChain: 'Görev #5',
+    audit: 'Görev #6',
+    oracles: 'Görev #7',
+    fees: 'Görev #8',
   },
 };
 
