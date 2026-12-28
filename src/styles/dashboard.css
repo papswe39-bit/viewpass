@@ -2213,4 +2213,74 @@ body,
   font-size: 0.8rem;
   font-weight: 700;
   cursor: pointer;
+}/* Desktop-only layout refinement (safe for mobile & logic) */
+@media (min-width: 1024px) {
+  .vp-shell {
+    max-width: 1440px;
+    margin: 0 auto;
+    padding: 16px 24px 28px;
+  }
+
+  .vp-layout,
+  .vp-grid,
+  .vp-main-grid {
+    gap: 20px;
+    align-items: start;
+  }
+
+  .vp-sidebar,
+  aside.vp-sidebar {
+    position: sticky;
+    top: 76px;
+    border-radius: 18px;
+    padding: 16px 14px;
+    border: 1px solid rgba(52, 211, 153, 0.16);
+    background: rgba(11, 20, 18, 0.86);
+  }
+
+  .vp-banner,
+  .vp-hero-banner {
+    max-height: 290px;
+    border-radius: 18px;
+    overflow: hidden;
+    border: 1px solid rgba(52, 211, 153, 0.22);
+    box-shadow: 0 16px 36px rgba(0, 0, 0, 0.32);
+  }
+
+  .vp-banner img,
+  .vp-hero-banner img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+  }
+
+  .vp-card {
+    border-radius: 16px;
+    border: 1px solid rgba(255, 255, 255, 0.08);
+    background: rgba(13, 23, 20, 0.84);
+    backdrop-filter: blur(8px);
+  }
+
+  .vp-task-row,
+  .vp-video-card {
+    padding: 14px 16px;
+    border-radius: 14px;
+    transition: border-color 0.18s ease, transform 0.18s ease, background 0.18s ease;
+  }
+
+  .vp-task-row:hover,
+  .vp-video-card:hover {
+    border-color: rgba(251, 191, 36, 0.38);
+    background: rgba(20, 35, 30, 0.92);
+    transform: translateY(-1px);
+  }
+
+  .vp-wallet-panel,
+  .vp-side-panel {
+    position: sticky;
+    top: 76px;
+    border-radius: 18px;
+    padding: 18px;
+    border: 1px solid rgba(52, 211, 153, 0.18);
+  }
 }
