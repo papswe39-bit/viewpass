@@ -407,6 +407,100 @@ const handleLogout = () => {
           videos: buildRotatingVideosForCycle(nextQuota, todayKey),
         };
       });
+
+  useEffect(() => {
+    let cancelled = false;
+    if (!authSession) return;
+
+    (async () => {
+      try {
+        const { data } = await supabase.auth.getUser();
+        const uid = data?.user?.id;
+        if (!uid || cancelled) return;
+
+        const todayKey = getTodayCycleKey();
+        const remote = await fetchRemoteDailyCycle(uid);
+        if (cancelled) return;
+
+        if (remote && remote.cycleKey === todayKey) {
+          setState((prev) => {
+            const quota = prev.vip.dailyQuota || remote.quota || prev.videos.length || 2;
+            const rotated = buildRotatingVideosForCycle(quota, todayKey);
+            const mergedVideos = rotated.map((baseTask, idx) => {
+              const saved = remote.videos.find((v) => v.id === baseTask.id || v.slotIndex === baseTask.slotIndex) ?? remote.videos[idx];
+              if (!saved) return baseTask;
+              return {
+                ...baseTask,
+                watchedSec: Math.min(baseTask.durationSec, Number(saved.watchedSec || 0)),
+                completed: Boolean(saved.completed),
+              };
+            });
+            const completedCount = Math.max(
+              Number(remote.completedCount || 0),
+              mergedVideos.filter((v) => v.completed).length
+            );
+            return {
+              ...prev,
+              cycle: { ...prev.cycle, cycleKey: todayKey },
+              videos: mergedVideos,
+              stats: {
+                ...prev.stats,
+                completedToday: completedCount,
+              },
+            };
+          });
+        } else {
+          const currentState = state;
+          const quota = currentState.vip.dailyQuota || currentState.videos.length || 2;
+          const videosForToday =
+            currentState.cycle.cycleKey === todayKey && currentState.videos.length > 0
+              ? currentState.videos
+              : buildRotatingVideosForCycle(quota, todayKey);
+          const completedCount = videosForToday.filter((v) => v.completed).length;
+          await upsertRemoteDailyCycle(uid, {
+            cycleKey: todayKey,
+            vipLevel: currentState.vip.level,
+            quota,
+            completedCount,
+            videos: videosForToday,
+          });
+        }
+      } catch {
+        // Keep localStorage state if remote sync is unavailable
+      }
+    })();
+
+    return () => {
+      cancelled = true;
+    };
+  }, [authSession, state.cycle.cycleKey]);
+
+  useEffect(() => {
+    if (!authSession) return;
+    const timer = window.setTimeout(() => {
+      (async () => {
+        try {
+          const { data } = await supabase.auth.getUser();
+          const uid = data?.user?.id;
+          if (!uid) return;
+          const todayKey = getTodayCycleKey();
+          const quota = state.vip.dailyQuota || state.videos.length || 2;
+          const completedCount = state.videos.filter((v) => v.completed).length;
+          await upsertRemoteDailyCycle(uid, {
+            cycleKey: todayKey,
+            vipLevel: state.vip.level,
+            quota,
+            completedCount,
+            videos: state.videos,
+          });
+        } catch {
+          // Ignore transient sync errors
+        }
+      })();
+    }, 600);
+    return () => window.clearTimeout(timer);
+  }, [authSession, state.cycle.cycleKey, state.vip.level, state.vip.dailyQuota, state.videos]);
+
     };
     document.addEventListener("visibilitychange", syncCycleOnReturn);
     window.addEventListener("focus", syncCycleOnReturn);
