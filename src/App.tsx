@@ -387,6 +387,36 @@ const handleLogout = () => {
   }, [state]);
 
   useEffect(() => {
+    const syncCycleOnReturn = () => {
+      if (document.visibilityState === "hidden") return;
+      const todayKey = getTodayCycleKey();
+      setState((prev) => {
+        const nextQuota = prev.cycle.quota > 0 ? prev.cycle.quota : (VIP_DAILY_VIDEO_QUOTA[prev.profile.vipLevel] ?? 2);
+        const cycleChanged = prev.cycle.cycleKey !== todayKey;
+        const quotaMismatch = !Array.isArray(prev.videos) || prev.videos.length !== nextQuota;
+        if (!cycleChanged && !quotaMismatch) return prev;
+        return {
+          ...prev,
+          cycle: {
+            ...prev.cycle,
+            cycleKey: todayKey,
+            quota: nextQuota,
+            secondsRemaining: getSecondsUntilNextMidnight(),
+            completedCount: cycleChanged ? 0 : prev.cycle.completedCount,
+          },
+          videos: buildRotatingVideosForCycle(nextQuota, todayKey),
+        };
+      });
+    };
+    document.addEventListener("visibilitychange", syncCycleOnReturn);
+    window.addEventListener("focus", syncCycleOnReturn);
+    return () => {
+      document.removeEventListener("visibilitychange", syncCycleOnReturn);
+      window.removeEventListener("focus", syncCycleOnReturn);
+    };
+  }, []);
+
+  useEffect(() => {
     document.documentElement.dir = state.lang === 'ar' ? 'rtl' : 'ltr';
     document.documentElement.lang = state.lang;
   }, [state.lang]);
@@ -406,16 +436,29 @@ const handleLogout = () => {
     const id = window.setInterval(() => {
       setState((prev) => {
         const todayKey = getTodayCycleKey();
-        if (prev.cycle.cycleKey !== todayKey || prev.cycle.secondsRemaining <= 1) {
+        const nextQuota = prev.cycle.quota > 0 ? prev.cycle.quota : (VIP_DAILY_VIDEO_QUOTA[prev.profile.vipLevel] ?? 2);
+        const cycleChanged = prev.cycle.cycleKey !== todayKey;
+        const quotaMismatch = !Array.isArray(prev.videos) || prev.videos.length !== nextQuota;
+        if (!cycleChanged && !quotaMismatch && prev.cycle.secondsRemaining <= 1) {
+          return {
+            ...prev,
+            cycle: {
+              ...prev.cycle,
+              secondsRemaining: getSecondsUntilNextMidnight(),
+            },
+          };
+        }
+        if (cycleChanged || quotaMismatch) {
           return {
             ...prev,
             cycle: {
               ...prev.cycle,
               cycleKey: todayKey,
+              quota: nextQuota,
               secondsRemaining: getSecondsUntilNextMidnight(),
               completedCount: 0,
             },
-            videos: buildRotatingVideosForCycle(prev.cycle.quota, todayKey),
+            videos: buildRotatingVideosForCycle(prev.cycle.quota > 0 ? prev.cycle.quota : (VIP_DAILY_VIDEO_QUOTA[prev.profile.vipLevel] ?? 2), todayKey),
           };
         }
         return {
