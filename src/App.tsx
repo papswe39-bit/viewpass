@@ -169,7 +169,8 @@ function loadInitialState(): PlatformState {
       };
     }
     const parsed = JSON.parse(raw) as Partial<PlatformState>;
-    const baseQuota = parsed.cycle?.quota ?? INITIAL_STATE.cycle.quota;
+    const rawQuota = parsed.cycle?.quota;
+    const baseQuota = typeof rawQuota === 'number' && rawQuota > 0 ? rawQuota : (VIP_DAILY_VIDEO_QUOTA[(parsed.profile?.vipLevel as keyof typeof VIP_DAILY_VIDEO_QUOTA) ?? 1] ?? 2);
     const isSameCycle = parsed.cycle?.cycleKey === todayKey;
 
     const videos =
@@ -260,6 +261,7 @@ export default function App() {
 
   const isKa = state.lang === 'ka';
   const t = COPY[state.lang] ?? COPY.en;
+  const effectiveQuota = state.cycle.quota > 0 ? state.cycle.quota : (VIP_DAILY_VIDEO_QUOTA[state.profile.vipLevel] ?? 2);
   const currentLangMeta = LANG_OPTIONS.find((l) => l.code === state.lang) ?? LANG_OPTIONS[0];
   const currentVipPkg =
     VIP_PACKAGES.find((p) => p.level === state.profile.vipLevel) ?? VIP_PACKAGES[0];
@@ -926,7 +928,7 @@ const handleLogout = () => {
             {state.profile.handle}
           </div>
           <div style={{ fontSize: '1.05rem', fontWeight: 800 }}>
-            VIP {state.profile.vipLevel} · {state.cycle.completedCount}/{state.cycle.quota}
+            VIP {state.profile.vipLevel} · {state.cycle.completedCount}/{effectiveQuota}
           </div>
 
           <div style={{ display: 'flex', flexDirection: 'column', gap: 4, marginTop: 4 }}>
@@ -1015,7 +1017,7 @@ const handleLogout = () => {
                   <div>
                     <div className="vp-task-meta">{t.activeVip}</div>
                     <div style={{ fontSize: '1.05rem', fontWeight: 700, marginTop: 2 }}>
-                      VIP {state.profile.vipLevel} · {state.cycle.completedCount}/{state.cycle.quota}
+                      VIP {state.profile.vipLevel} · {state.cycle.completedCount}/{effectiveQuota}
                     </div>
                   </div>
                   <button className="vp-link-btn" onClick={() => openScreen('vip')}>
@@ -1044,7 +1046,7 @@ const handleLogout = () => {
                 <div className="vp-section-head">
                   <h2 className="vp-section-title">{t.dailyVideos}</h2>
                   <span className="vp-task-meta">
-                    {state.cycle.completedCount}/{state.cycle.quota}
+                    {state.cycle.completedCount}/{effectiveQuota}
                   </span>
                 </div>
                 {renderVideoList(false)}
@@ -1235,7 +1237,7 @@ const handleLogout = () => {
                 <div className="vp-section-head" style={{ marginBottom: 0 }}>
                   <h2 className="vp-section-title">{t.dailyVideos}</h2>
                   <span className="vp-tether-badge">
-                    {state.cycle.completedCount}/{state.cycle.quota}
+                    {state.cycle.completedCount}/{effectiveQuota}
                   </span>
                 </div>
 
@@ -1442,7 +1444,7 @@ const handleLogout = () => {
                 <div className="vp-stat-box">
                   <div className="vp-stat-label">{t.completedToday}</div>
                   <div className="vp-stat-value gold">
-                    {state.cycle.completedCount}/{state.cycle.quota}
+                    {state.cycle.completedCount}/{effectiveQuota}
                   </div>
                 </div>
                 <div className="vp-stat-box">
