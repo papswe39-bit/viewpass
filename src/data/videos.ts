@@ -32,75 +32,111 @@ function buildEmbedUrl(youtubeId: string, autoplay: boolean): string {
 export const DAILY_VIDEO_POOL: VideoCatalogItem[] = [
   {
     id: 'vid-smart-contract',
-    titleKey: 'smartContract',
+    titleKey: 'vid-smart-contract',
     defaultTitle: 'Smart Contract Brief',
     durationSec: 20,
     youtubeId: 'aqz-KE-bpKQ',
     videoUrl: buildEmbedUrl('aqz-KE-bpKQ', false),
-    fallbackIds: ['M7lc1UVf-VE', 'jNQXAC9IVRw'],
+    fallbackIds: ['jNQXAC9IVRw', 'M7lc1UVf-VE', 'ysz5S6PUM-U'],
   },
   {
     id: 'vid-web3-security',
-    titleKey: 'web3Security',
+    titleKey: 'vid-web3-security',
     defaultTitle: 'Web3 Security Check',
     durationSec: 20,
     youtubeId: 'jNQXAC9IVRw',
     videoUrl: buildEmbedUrl('jNQXAC9IVRw', false),
-    fallbackIds: ['aqz-KE-bpKQ', 'M7lc1UVf-VE'],
+    fallbackIds: ['aqz-KE-bpKQ', 'M7lc1UVf-VE', 'ysz5S6PUM-U'],
   },
   {
     id: 'vid-liquidity',
-    titleKey: 'liquidity',
+    titleKey: 'vid-liquidity',
     defaultTitle: 'Liquidity Pool Overview',
     durationSec: 20,
     youtubeId: 'M7lc1UVf-VE',
     videoUrl: buildEmbedUrl('M7lc1UVf-VE', false),
-    fallbackIds: ['aqz-KE-bpKQ', 'jNQXAC9IVRw'],
+    fallbackIds: ['aqz-KE-bpKQ', 'jNQXAC9IVRw', 'ysz5S6PUM-U'],
   },
   {
     id: 'vid-stability',
-    titleKey: 'stability',
+    titleKey: 'vid-stability',
     defaultTitle: 'Stablecoin Reserve Report',
     durationSec: 20,
-    youtubeId: 'aqz-KE-bpKQ',
-    videoUrl: buildEmbedUrl('aqz-KE-bpKQ', false),
-    fallbackIds: ['M7lc1UVf-VE', 'jNQXAC9IVRw'],
+    youtubeId: 'ysz5S6PUM-U',
+    videoUrl: buildEmbedUrl('ysz5S6PUM-U', false),
+    fallbackIds: ['aqz-KE-bpKQ', 'jNQXAC9IVRw', 'M7lc1UVf-VE'],
   },
   {
     id: 'vid-cross-chain',
-    titleKey: 'crossChain',
+    titleKey: 'vid-cross-chain',
     defaultTitle: 'Cross-Chain Routing',
     durationSec: 20,
-    youtubeId: 'M7lc1UVf-VE',
-    videoUrl: buildEmbedUrl('M7lc1UVf-VE', false),
-    fallbackIds: ['aqz-KE-bpKQ', 'jNQXAC9IVRw'],
+    youtubeId: 'LXb3EKWsInQ',
+    videoUrl: buildEmbedUrl('LXb3EKWsInQ', false),
+    fallbackIds: ['aqz-KE-bpKQ', 'jNQXAC9IVRw', 'M7lc1UVf-VE'],
   },
   {
     id: 'vid-audit',
-    titleKey: 'audit',
+    titleKey: 'vid-audit',
     defaultTitle: 'Protocol Audit Summary',
     durationSec: 20,
-    youtubeId: 'jNQXAC9IVRw',
-    videoUrl: buildEmbedUrl('jNQXAC9IVRw', false),
-    fallbackIds: ['aqz-KE-bpKQ', 'M7lc1UVf-VE'],
+    youtubeId: 'dQw4w9WgXcQ',
+    videoUrl: buildEmbedUrl('dQw4w9WgXcQ', false),
+    fallbackIds: ['aqz-KE-bpKQ', 'jNQXAC9IVRw', 'M7lc1UVf-VE'],
   },
   {
-    id: 'vid-oracles',
-    titleKey: 'oracles',
+    id: 'vid-oracle',
+    titleKey: 'vid-oracle',
     defaultTitle: 'Oracle Feed Telemetry',
     durationSec: 20,
-    youtubeId: 'aqz-KE-bpKQ',
-    videoUrl: buildEmbedUrl('aqz-KE-bpKQ', false),
-    fallbackIds: ['M7lc1UVf-VE', 'jNQXAC9IVRw'],
+    youtubeId: '9bZkp7q19f0',
+    videoUrl: buildEmbedUrl('9bZkp7q19f0', false),
+    fallbackIds: ['aqz-KE-bpKQ', 'jNQXAC9IVRw', 'M7lc1UVf-VE'],
   },
   {
     id: 'vid-fees',
-    titleKey: 'fees',
+    titleKey: 'vid-fees',
     defaultTitle: 'Network Fee Optimization',
     durationSec: 20,
-    youtubeId: 'M7lc1UVf-VE',
-    videoUrl: buildEmbedUrl('M7lc1UVf-VE', false),
-    fallbackIds: ['aqz-KE-bpKQ', 'jNQXAC9IVRw'],
+    youtubeId: 'kJQP7kiw5Fk',
+    videoUrl: buildEmbedUrl('kJQP7kiw5Fk', false),
+    fallbackIds: ['aqz-KE-bpKQ', 'jNQXAC9IVRw', 'M7lc1UVf-VE'],
+  },
+  {
+    id: 'vid-staking',
+    titleKey: 'vid-staking',
+    defaultTitle: 'Validator Yield Review',
+    durationSec: 20,
+    youtubeId: 'RgKAFK5djSk',
+    videoUrl: buildEmbedUrl('RgKAFK5djSk', false),
+    fallbackIds: ['aqz-KE-bpKQ', 'jNQXAC9IVRw', 'M7lc1UVf-VE'],
+  },
+  {
+    id: 'vid-bridge',
+    titleKey: 'vid-bridge',
+    defaultTitle: 'Bridge Finality Check',
+    durationSec: 20,
+    youtubeId: 'OPf0YbXqDm0',
+    videoUrl: buildEmbedUrl('OPf0YbXqDm0', false),
+    fallbackIds: ['aqz-KE-bpKQ', 'jNQXAC9IVRw', 'M7lc1UVf-VE'],
+  },
+  {
+    id: 'vid-treasury',
+    titleKey: 'vid-treasury',
+    defaultTitle: 'Treasury Allocation Brief',
+    durationSec: 20,
+    youtubeId: 'C0DPXt3Nely',
+    videoUrl: buildEmbedUrl('C0DPXt3Nely', false),
+    fallbackIds: ['aqz-KE-bpKQ', 'jNQXAC9IVRw', 'M7lc1UVf-VE'],
+  },
+  {
+    id: 'vid-governance',
+    titleKey: 'vid-governance',
+    defaultTitle: 'Governance Proposal Digest',
+    durationSec: 20,
+    youtubeId: '3JZ_D3ELwOQ',
+    videoUrl: buildEmbedUrl('3JZ_D3ELwOQ', false),
+    fallbackIds: ['aqz-KE-bpKQ', 'jNQXAC9IVRw', 'M7lc1UVf-VE'],
   },
 ];
 
@@ -114,7 +150,9 @@ function hashString(input: string): number {
 }
 
 export function pickDailyVideoItem(cycleKey: string, slotIndex: number): VideoCatalogItem {
-  const idx = (hashString(cycleKey) + Math.max(0, slotIndex - 1)) % DAILY_VIDEO_POOL.length;
+  const daySeed = hashString(cycleKey);
+  const slotOffset = Math.max(0, slotIndex - 1) * 3;
+  const idx = (daySeed + slotOffset) % DAILY_VIDEO_POOL.length;
   return DAILY_VIDEO_POOL[idx];
 }
 
@@ -128,7 +166,7 @@ export function extractYouTubeId(input?: string): string | null {
 
 export function getVideoEmbedCandidates(video: DailyVideoTask): string[] {
   const picked = pickDailyVideoItem(video.cycleKey, video.slotIndex);
-  const primary = extractYouTubeId(video.videoUrl) ?? picked.youtubeId;
+  const primary = picked.youtubeId || extractYouTubeId(video.videoUrl);
   const ids = Array.from(
     new Set([primary, ...(picked.fallbackIds ?? []), ...SAFE_EMBED_IDS].filter(Boolean))
   );
@@ -145,6 +183,6 @@ export function resolveVideoEmbedUrl(
   return buildEmbedUrl(chosenId, autoplay);
 }export function resolveVideoThumbnail(video: DailyVideoTask): string {
   const picked = pickDailyVideoItem(video.cycleKey, video.slotIndex);
-  const ytId = extractYouTubeId(video.videoUrl) ?? picked.youtubeId;
+  const ytId = picked.youtubeId || extractYouTubeId(video.videoUrl);
   return `https://i.ytimg.com/vi/${ytId}/hqdefault.jpg`;
 }
