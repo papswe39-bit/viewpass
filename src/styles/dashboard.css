@@ -1941,4 +1941,53 @@ body,
       radial-gradient(circle 240px at 92% 10%, rgba(212, 175, 55, 0.12), transparent 75%),
       linear-gradient(180deg, rgba(14, 20, 33, 0.94) 0%, rgba(8, 12, 20, 0.98) 100%);
   }
+}/* Mobile Banner & Task Card Fine-Tune */
+@media (max-width: 640px) {
+  .vp-banner {
+    aspect-ratio: 16 / 8;
+    border-radius: 18px;
+  }
+
+  .vp-header-actions {
+    gap: 6px;
+    flex-shrink: 0;
+  }
+
+  .vp-lang-trigger {
+    padding: 0 8px;
+    font-size: 0.78rem;
+  }
+
+  .vp-task-card {
+    grid-template-columns: 138px minmax(0, 1fr);
+    grid-template-areas:
+      "thumb info"
+      "thumb action";
+    align-items: center;
+    gap: 10px 12px;
+    padding: 12px;
+  }
+
+  .vp-task-thumb {
+    grid-area: thumb;
+    width: 138px;
+    min-width: 138px;
+    border-radius: 14px;
+  }
+
+  .vp-task-thumb-play {
+    width: 42px;
+    height: 42px;
+  }
+
+  .vp-task-card > div:nth-child(2) {
+    grid-area: info;
+  }
+
+  .vp-task-card > .vp-pill-btn {
+    grid-area: action;
+    justify-self: start;
+    height: 32px;
+    padding: 0 14px;
+  }
 }
