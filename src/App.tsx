@@ -211,6 +211,30 @@ function loadInitialState(): PlatformState {
   }
 }
 
+
+async function syncDailyCycleNow(payload: {
+  cycleKey: string;
+  vipLevel: number;
+  quota: number;
+  completedCount: number;
+  videos: unknown[];
+}) {
+  try {
+    const { data } = await supabase.auth.getUser();
+    const uid = data?.user?.id;
+    if (!uid) return;
+    await upsertRemoteDailyCycle(uid, {
+      cycleKey: payload.cycleKey,
+      vipLevel: payload.vipLevel,
+      quota: payload.quota,
+      completedCount: payload.completedCount,
+      videos: payload.videos as never,
+    });
+  } catch {
+    // ignore offline/network fallback
+  }
+}
+
 export default function App() {
   const [state, setState] = useState<PlatformState>(loadInitialState);
   const [financeConfig] = useState<FinanceConfig>(loadFinanceConfig);
