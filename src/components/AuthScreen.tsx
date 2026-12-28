@@ -454,7 +454,7 @@ const [dialCode, setDialCode] = useState('+995');
         return;
       }
 
-      const cleanPhone = phone.trim() ? ${dialCode} .trim() : '';
+      const cleanPhone = phone.trim() ? dialCode + " " + phone.replace(/^\+\d+\s*/, "").trim() : "";
       await syncProfilePhone(data.user.id, cleanPhone);
 
       onAuthenticated({
@@ -473,7 +473,7 @@ const [dialCode, setDialCode] = useState('+995');
     e.preventDefault();
     resetMessages();
     const cleanEmail = email.trim().toLowerCase();
-    const cleanPhone = phone.trim() ? ${dialCode} .trim() : '';
+      const cleanPhone = phone.trim() ? dialCode + " " + phone.replace(/^\+\d+\s*/, "").trim() : "";
     if (!isValidEmail(cleanEmail)) return setError(t.errEmail);
     if (cleanPhone.length < 7) return setError(t.errPhone);
     if (password.length < 6) return setError(t.errPass);
@@ -544,7 +544,7 @@ const [dialCode, setDialCode] = useState('+995');
         return;
       }
 
-      const cleanPhone = phone.trim() ? ${dialCode} .trim() : '';
+      const cleanPhone = phone.trim() ? dialCode + " " + phone.replace(/^\+\d+\s*/, "").trim() : "";
       await syncProfilePhone(data.user.id, cleanPhone);
 
       setEmailVerified(true);
