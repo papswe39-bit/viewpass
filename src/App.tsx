@@ -1046,10 +1046,6 @@ const handleLogout = () => {
             </button>
           </div>
 
-          <div className="vp-tx-row" style={{ marginTop: 6 }}>
-            <span>{t.referralCode}</span>
-            <strong>{state.profile.referralCode}</strong>
-          </div>
         </aside>
 
         <main className="vp-main">
