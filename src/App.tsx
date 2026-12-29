@@ -1397,17 +1397,6 @@ const handleLogout = () => {
               </section>
 
               <section className="vp-card">
-                <div className="vp-section-head" style={{ marginBottom: 0 }}>
-                  <div>
-                    <div className="vp-task-meta">{t.activeVip}</div>
-                    <div style={{ fontSize: '1.05rem', fontWeight: 700, marginTop: 2 }}>
-                      VIP {state.profile.vipLevel} · {state.cycle.completedCount}/{effectiveQuota}
-                    </div>
-                  </div>
-                  <button className="vp-link-btn" onClick={() => openScreen('vip')}>
-                    {t.allVip} →
-                  </button>
-                </div>
               </section>
 
               <button
@@ -1437,12 +1426,6 @@ const handleLogout = () => {
               </section>
 
               <section className="vp-card">
-                <div className="vp-section-head">
-                  <h2 className="vp-section-title">{t.recentTx}</h2>
-                  <button className="vp-link-btn" onClick={() => openScreen('balance')}>
-                    {t.allTx} →
-                  </button>
-                </div>
                 {state.transactions.slice(0, 3).map((tx) => (
                   <div className="vp-tx-row" key={tx.id}>
                     <div>
@@ -1651,7 +1634,6 @@ const handleLogout = () => {
 
                 <div className="vp-tasks-stats">
                   <div className="vp-stat-box">
-                    <div className="vp-stat-label">{t.activeVip}</div>
                     <div className="vp-stat-value">VIP {state.profile.vipLevel}</div>
                   </div>
                   <div className="vp-stat-box">
@@ -1684,10 +1666,6 @@ const handleLogout = () => {
 
           {screen === 'vip' && (
             <section className="vp-card">
-              <div className="vp-section-head">
-                <h2 className="vp-section-title">{t.allVip}</h2>
-                <span className="vp-network-pill">VIP 1–10</span>
-              </div>
               <div className="vp-vip-grid">
                 {VIP_PACKAGES.map((pkg) => {
                   const isCurrent = state.profile.vipLevel === pkg.level;
@@ -1768,9 +1746,6 @@ const handleLogout = () => {
               </section>
 
               <section className="vp-card">
-                <div className="vp-section-head">
-                  <h2 className="vp-section-title">{t.recentTx}</h2>
-                </div>
                 <div className="vp-chips">
                   {(['all', 'deposit', 'withdrawal', 'reward'] as const).map((key) => (
                     <button
@@ -1834,7 +1809,6 @@ const handleLogout = () => {
 
               <div className="vp-profile-kpis">
                 <div className="vp-stat-box">
-                  <div className="vp-stat-label">{t.activeVip}</div>
                   <div className="vp-stat-value">VIP {state.profile.vipLevel}</div>
                 </div>
                 <div className="vp-stat-box">
