@@ -2874,7 +2874,7 @@ function AppInner() {
                 />
               )}
             </div>
-            <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: 8, marginTop: 8, marginBottom: 6, flexWrap: 'wrap' }}>
+            <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: 10, marginTop: 10, marginBottom: 8 }}>
               <button
                 type="button"
                 className="vp-pill-btn"
@@ -2882,18 +2882,23 @@ function AppInner() {
               >
                 {useDirectVideoFallback ? 'Back to player' : 'Preview fallback'}
               </button>
-              <a
-                href={activeVideo.videoUrl || 'https://www.youtube.com/watch?v=jNQXAC9IVRw'}
-                target="_blank"
-                rel="noreferrer"
+              <button
+                type="button"
                 className="vp-pill-btn"
+                onClick={() => setEmbedFallbackIdx((i) => i + 1)}
               >
-                Open on YouTube
-              </a>
+                ↻ Next source
+              </button>
             </div>
-            <div className="vp-progress">
+            <div className="vp-progress" style={{ height: 6, borderRadius: 999, background: 'rgba(255,255,255,0.08)', overflow: 'hidden', marginBottom: 10 }}>
               <div
-                style={{ width: `${Math.min(100, (activeVideo.watchedSec / activeVideo.durationSec) * 100)}%` }}
+                style={{
+                  width: `${Math.min(100, (activeVideo.watchedSec / activeVideo.durationSec) * 100)}%`,
+                  height: '100%',
+                  borderRadius: 999,
+                  background: 'linear-gradient(90deg, #10b981, #eab308)',
+                  transition: 'width 0.2s ease',
+                }}
               />
             </div>
 
@@ -2901,16 +2906,13 @@ function AppInner() {
               <span className="vp-task-meta">
                 {activeVideo.watchedSec}s / {activeVideo.durationSec}s
               </span>
-              <button className="vp-pill-btn" onClick={() => setVideoPlaying((p) => !p)}>
-                {videoPlaying ? <Pause size={13} /> : <Play size={13} />}{' '}
-                {videoPlaying ? t.pause : t.play}
-              </button>
               <button
                 type="button"
                 className="vp-pill-btn"
-                onClick={() => setEmbedFallbackIdx((i) => i + 1)}
+                onClick={() => setVideoPlaying((p) => !p)}
               >
-                ↻ Next source
+                {videoPlaying ? <Pause size={13} /> : <Play size={13} />}{' '}
+                {videoPlaying ? t.pause : t.play}
               </button>
             </div>
 
