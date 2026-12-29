@@ -1017,31 +1017,84 @@ const handleLogout = () => {
             </button>
           </div>
           <form onSubmit={handleWithdrawSubmit} style={{ display: 'flex', flexDirection: 'column', gap: 8 }}>
-            <input
-              className="vp-input"
-              type="number"
-              step="0.01"
-              min={financeConfig.minWithdrawUsdt}
-              placeholder={`${t.withdrawAmount} (min ${financeConfig.minWithdrawUsdt} USDT)`}
-              value={withdrawAmount}
-              onChange={(e) => setWithdrawAmount(e.target.value)}
-            />
-            <input
-              className="vp-input"
-              type="text"
-              placeholder={t.withdrawAddress}
-              value={withdrawAddress}
-              onChange={(e) => setWithdrawAddress(e.target.value)}
-            />
-            <div className="vp-sec-sub">
-              {isKa
-                ? `მინ. გატანა: ${financeConfig.minWithdrawUsdt} USDT · საკომისიო: ${financeConfig.withdrawFeePercent}%`
-                : `Min withdraw: ${financeConfig.minWithdrawUsdt} USDT · Fee: ${financeConfig.withdrawFeePercent}%`}
-              {previewTotal > 0 &&
-                (isKa
-                  ? ` · ჩამოიჭრება: ${previewTotal.toFixed(2)} USDT (${previewFee.toFixed(2)} USDT)`
-                  : ` · Total debit: ${previewTotal.toFixed(2)} USDT (${previewFee.toFixed(2)} fee)`)}
+            <div style={{ display: 'flex', gap: 6 }}>
+              <input
+                className="vp-input"
+                style={{ flex: 1 }}
+                type="text"
+                placeholder={t.withdrawAddress}
+                value={withdrawAddress}
+                onChange={(e) => setWithdrawAddress(e.target.value)}
+              />
+              <button
+                type="button"
+                className="vp-pill-btn"
+                onClick={async () => {
+                  try {
+                    const txt = await navigator.clipboard.readText();
+                    if (txt) {
+                      setWithdrawAddress(txt.trim());
+                      showToast(isKa ? 'მისამართი ჩაისვა' : 'Address pasted');
+                    }
+                  } catch {
+                    showToast(isKa ? 'ბუფერიდან ჩასმა ვერ მოხერხდა' : 'Clipboard read failed');
+                  }
+                }}
+              >
+                {isKa ? 'ჩასმა' : 'Paste'}
+              </button>
             </div>
+            <div style={{ display: 'flex', gap: 6 }}>
+              <input
+                className="vp-input"
+                style={{ flex: 1 }}
+                type="number"
+                step="0.01"
+                min={financeConfig.minWithdrawUsdt}
+                placeholder={`${t.withdrawAmount} (min ${financeConfig.minWithdrawUsdt} USDT)`}
+                value={withdrawAmount}
+                onChange={(e) => setWithdrawAmount(e.target.value)}
+              />
+              <button
+                type="button"
+                className="vp-pill-btn"
+                onClick={() => {
+                  const factor = 1 + financeConfig.withdrawFeePercent / 100;
+                  const maxAmt = Math.max(0, Number((state.balance.availableUsdt / factor).toFixed(2)));
+                  setWithdrawAmount(maxAmt > 0 ? String(maxAmt) : '');
+                }}
+              >
+                MAX
+              </button>
+            </div>
+            <div
+              style={{
+                padding: 10,
+                borderRadius: 12,
+                border: '1px solid rgba(255,255,255,0.12)',
+                display: 'flex',
+                flexDirection: 'column',
+                gap: 4,
+              }}
+            >
+              <div className="vp-sec-sub">
+                {isKa
+                  ? `მინ. გატანა: ${financeConfig.minWithdrawUsdt} USDT · საკომისიო: ${financeConfig.withdrawFeePercent}%`
+                  : `Min withdraw: ${financeConfig.minWithdrawUsdt} USDT · Fee: ${financeConfig.withdrawFeePercent}%`}
+              </div>
+              <div className="vp-sec-sub">
+                {isKa
+                  ? `საკომისიო: ${previewFee.toFixed(2)} USDT · მიიღებს: ${Math.max(0, (Number(withdrawAmount) || 0)).toFixed(2)} USDT · ჩამოიჭრება: ${previewTotal.toFixed(2)} USDT`
+                  : `Fee: ${previewFee.toFixed(2)} USDT · Receive: ${Math.max(0, (Number(withdrawAmount) || 0)).toFixed(2)} USDT · Total debit: ${previewTotal.toFixed(2)} USDT`}
+              </div>
+            </div>
+            {(!state.profile.vipLevel || state.profile.vipLevel < 1) && (
+              <div className="vp-muted" style={{ fontSize: 12 }}>
+                {isKa
+                  ? 'გატანისთვის საჭიროა აქტიური VIP პაკეტი.'
+                  : 'Active VIP package required to withdraw.'}
+              </div>
+            )}
             <button className="vp-btn-primary" type="submit">
               {t.submitWithdraw}
             </button>
