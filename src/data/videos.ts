@@ -107,8 +107,15 @@ export function resolveVideoEmbedUrl(video: DailyVideoTask, autoplay = false, so
   return buildEmbedUrl(chosenId, autoplay);
 }
 
+const thumbCache = new Map<string, string>();
+
 export function resolveVideoThumbnail(video: DailyVideoTask): string {
+  const cacheKey = `${video.id}|${video.cycleKey}|${video.slotIndex}|${video.videoUrl || ''}`;
+  const cached = thumbCache.get(cacheKey);
+  if (cached) return cached;
   const picked = pickDailyVideoItem(video.cycleKey, video.slotIndex);
   const ytId = extractYouTubeId(video.videoUrl) || picked.youtubeId || SAFE_EMBED_IDS[0];
-  return "https://i.ytimg.com/vi/" + ytId + "/hqdefault.jpg";
+  const url = "https://i.ytimg.com/vi/" + ytId + "/hqdefault.jpg";
+  thumbCache.set(cacheKey, url);
+  return url;
 }
