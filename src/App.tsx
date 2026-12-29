@@ -1948,7 +1948,12 @@ const handleLogout = () => {
                             disabled={!done || claimed}
                             onClick={() => {
                               setClaimedMissions((prev) => {
-                                const next = { ...prev, [m.id]: true };
+                                if (prev[m.id]) return prev;
+                              const next = { ...prev, [m.id]: true };
+                              try {
+                                const cur = Number(localStorage.getItem("vp_mission_bonus_total_v1") || "0") || 0;
+                                localStorage.setItem("vp_mission_bonus_total_v1", String(Number((cur + m.reward).toFixed(2))));
+                              } catch {}
                                 try {
                                   localStorage.setItem("vp_claimed_missions_v1", JSON.stringify(next));
                                 } catch {}
