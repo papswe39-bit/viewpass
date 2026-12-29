@@ -1,6 +1,6 @@
 import { upsertRemoteDailyCycle } from './lib/dailyCycleSync';
 import { supabase } from './lib/supabase';
-import { useEffect, useRef, useState } from 'react';
+import {useEffect, useRef, useState, useMemo } from 'react';
 import { ArrowDownLeft, ArrowLeft, ArrowRight, ArrowUpRight, Bell, CheckCircle2, ChevronDown, Copy, Crown, Home, LogOut, Menu, Pause, Play, ShieldCheck, User, Users, Wallet, Eye, EyeOff, X } from 'lucide-react';
 import heroBanner from './assets/hero.png';
 import { COPY, LANG_OPTIONS } from './i18n';
