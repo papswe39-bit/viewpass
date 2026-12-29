@@ -705,6 +705,10 @@ const handleLogout = () => {
           network: activeDepositInvoice.network,
           expectedAmountUsdt: activeDepositInvoice.amountUsdt,
           depositAddress: state.balance.depositAddress,
+          userEmail:
+            (state as { currentUserEmail?: string; email?: string }).currentUserEmail ??
+            (state as { email?: string }).email ??
+            undefined,
         }),
       });
       const data = await resp.json().catch(() => null);
