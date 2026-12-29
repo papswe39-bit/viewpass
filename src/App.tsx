@@ -151,6 +151,13 @@ const DEMO_REFERRALS: ReferralMember[] = [
 ];
 
 const VP_EXTRA_I18N: Record<string, Record<string, string>> = {
+  depositInfoNote: { ru: 'Уникальный адрес создаётся после выбора суммы · Ввод Hash не требуется', tr: 'Tutar sonrası benzersiz adres oluşur · Hash gerekmez', es: 'Dirección única tras elegir monto · Sin Hash', de: 'Einmalige Adresse nach Betrag · Kein Hash nötig', fr: 'Adresse unique après montant · Pas de Hash', ar: 'يتم إنشاء عنوان فريد بعد المبلغ · لا حاجة لـ Hash', pt: 'Endereço único após valor · Sem Hash', hi: 'राशि के बाद यूनिक पता · Hash ज़रूरी नहीं' },
+  genDepositAddr: { ru: 'Создать адрес пополнения', tr: 'Yatırım adresi oluştur', es: 'Generar dirección de depósito', de: 'Einzahlungsadresse erstellen', fr: 'Générer une adresse de dépôt', ar: 'إنشاء عنوان إيداع', pt: 'Gerar endereço de depósito', hi: 'डिपॉज़िट पता बनाएं' },
+  minDepositNote: { ru: 'Минимальный депозит: 10 USDT', tr: 'Minimum yatırım: 10 USDT', es: 'Depósito mínimo: 10 USDT', de: 'Mindesteinzahlung: 10 USDT', fr: 'Dépôt minimum : 10 USDT', ar: 'الحد الأدنى للإيداع: 10 USDT', pt: 'Depósito mínimo: 10 USDT', hi: 'न्यूनतम जमा: 10 USDT' },
+  withdrawNote: { ru: 'Время обработки: 5–30 мин. Минимум вывода: 5 USDT. Проверьте адрес.', tr: 'İşlem süresi: 5–30 dk. Min. çekim: 5 USDT. Adresi kontrol edin.', es: 'Tiempo: 5–30 min. Mín. retiro: 5 USDT. Verifica la dirección.', de: 'Dauer: 5–30 Min. Min. Auszahlung: 5 USDT. Adresse prüfen.', fr: 'Délai : 5–30 min. Min. retrait : 5 USDT. Vérifiez l’adresse.', ar: 'مدة المعالجة: 5–30 دقيقة. الحد الأدنى للسحب: 5 USDT. تحقق من العنوان.', pt: 'Prazo: 5–30 min. Mín. saque: 5 USDT. Verifique o endereço.', hi: 'प्रोसेसिंग: 5–30 मिनट। न्यूनतम निकासी: 5 USDT। पता जांचें।' },
+  feeReceive: { ru: 'Комиссия: {fee} · Получите: {recv}', tr: 'Komisyon: {fee} · Alınacak: {recv}', es: 'Comisión: {fee} · Recibirás: {recv}', de: 'Gebühr: {fee} · Erhalt: {recv}', fr: 'Frais : {fee} · Reçu : {recv}', ar: 'الرسوم: {fee} · ستستلم: {recv}', pt: 'Taxa: {fee} · Receberá: {recv}', hi: 'शुल्क: {fee} · प्राप्त होगा: {recv}' },
+  walletAddr: { ru: 'Адрес кошелька', tr: 'Cüzdan adresi', es: 'Dirección de billetera', de: 'Wallet-Adresse', fr: 'Adresse du portefeuille', ar: 'عنوان المحفظة', pt: 'Endereço da carteira', hi: 'वॉलेट पता' },
+  availBal: { ru: 'Доступный баланс', tr: 'Kullanılabilir bakiye', es: 'Saldo disponible', de: 'Verfügbares Guthaben', fr: 'Solde disponible', ar: 'الرصيد المتاح', pt: 'Saldo disponível', hi: 'उपलब्ध बैलेंस' },
   whitelistOk: { ru: 'Адрес белого списка для вывода сохранён.', tr: 'Çekim whitelist adresi güncellendi.', es: 'Dirección de whitelist para retiro actualizada.', de: 'Whitelist-Adresse für Auszahlungen aktualisiert.', fr: 'Adresse whitelist de retrait mise à jour.', ar: 'تم تحديث عنوان القائمة البيضاء للسحب.', pt: 'Endereço da whitelist de saque atualizado.', hi: 'निकासी व्हाइटलिस्ट पता अपडेट किया गया।' },
   myBalance: { ru: 'Мой баланс', tr: 'Bakiyem', es: 'Mi saldo', de: 'Mein Guthaben', fr: 'Mon solde', ar: 'رصيدي', pt: 'Meu saldo', hi: 'मेरा बैलेंस' },
   todayEarnings: { ru: 'Сегодняшний доход', tr: 'Bugünkü kazanç', es: 'Ganancias de hoy', de: 'Heutiger Ertrag', fr: 'Revenus du jour', ar: 'أرباح اليوم', pt: 'Ganhos de hoje', hi: 'आज की कमाई' },
@@ -1618,8 +1625,7 @@ const handleLogout = () => {
                         : t.recentTx}
                     </span>
                   </div>
-                  <span className="vp-team-cta-arrow">
-                    'ყველა' <ArrowRight size={16} />
+                  <span className="vp-team-cta-arrow">{vpT(state.lang, 'all', 'ყველა', 'All')}<ArrowRight size={16} />
                   </span>
                 </button>
               </section>
@@ -2417,7 +2423,7 @@ const handleLogout = () => {
                     }}
                     style={{ width: "100%", padding: "13px 16px", borderRadius: 13, fontWeight: 700, fontSize: 15 }}
                   >
-                    {(state as { lang?: string }).lang === "en" ? "Generate Deposit Address" : "შევსების მისამართის გენერაცია"}
+                    {vpT(state.lang, 'genDepositAddr', 'შევსების მისამართის გენერაცია', 'Generate Deposit Address')}
                   </button>
 
                   <div
@@ -2521,7 +2527,7 @@ const handleLogout = () => {
                   >
                     <span style={{ display: "inline-flex", alignItems: "center", gap: 8, color: "#cbd5e1", fontSize: 14 }}>
                       <Wallet size={16} style={{ color: "#34d399" }} />
-                      {(state as { lang?: string }).lang === "en" ? "Available Balance" : "ხელმისაწვდომი ბალანსი"}
+                      {vpT(state.lang, 'availBal', 'ხელმისაწვდომი ბალანსი', 'Available balance')}
                     </span>
                     <strong style={{ color: "#ffffff", fontSize: 16, fontWeight: 800 }}>
                       {state.balance.availableUsdt.toFixed(2)} USDT
@@ -2530,7 +2536,7 @@ const handleLogout = () => {
 
                   <div style={{ display: "flex", flexDirection: "column", gap: 6 }}>
                     <label style={{ fontSize: 13, fontWeight: 600, color: "#e2e8f0" }}>
-                      {(state as { lang?: string }).lang === "en" ? "Wallet Address" : "საფულის მისამართი"}
+                      {vpT(state.lang, 'walletAddr', 'საფულის მისამართი', 'Wallet address')}
                     </label>
                     <input
                       type="text"
