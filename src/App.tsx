@@ -1,7 +1,7 @@
 import { upsertRemoteDailyCycle } from './lib/dailyCycleSync';
 import { supabase } from './lib/supabase';
 import {useEffect, useRef, useState, useMemo } from 'react';
-import { ArrowDownLeft, ArrowLeft, ArrowRight, ArrowUpRight, Bell, CheckCircle2, ChevronDown, Copy, Crown, Home, LogOut, Menu, Pause, Play, ShieldCheck, User, Users, Wallet, Eye, EyeOff, X } from 'lucide-react';
+import { ArrowDownLeft, ArrowLeft, ArrowRight, ArrowUpRight, Bell, CheckCircle2, ChevronDown, Copy, Crown, Home, LogOut, Menu, Pause, Play, ShieldCheck, User, Users, Wallet, Eye, EyeOff, X, Check } from 'lucide-react';
 import heroBanner from './assets/hero.png';
 import { COPY, LANG_OPTIONS } from './i18n';
 import {
@@ -764,7 +764,7 @@ const handleLogout = () => {
     showToast(
       isKa
         ? `ინვოისი შეიქმნა (${amount.toFixed(2)} USDT) · მოლოდინში`
-        : `vpT(state.lang, 'invoiceCreatedPending', 'ინვოისი შეიქმნა ({amt} USDT) · მოლოდინში', 'Invoice created ({amt} USDT) · Pending').replace('{amt}', String(amount.toFixed(2)))`
+        : vpT(state.lang, 'invoiceCreatedPending', 'ინვოისი შეიქმნა ({amt} USDT) · მოლოდინში', 'Invoice created ({amt} USDT) · Pending').replace('{amt}', String(amount.toFixed(2))),
     );
   };
 
@@ -806,7 +806,7 @@ const handleLogout = () => {
         showToast(
           isKa
             ? `დეპოზიტი დადასტურდა (${activeDepositInvoice.amountUsdt.toFixed(2)} USDT)`
-            : `vpT(state.lang, 'depositConfirmed', 'დეპოზიტი დადასტურდა ({amt} USDT)', 'Deposit confirmed ({amt} USDT)').replace('{amt}', String(activeDepositInvoice.amountUsdt.toFixed(2)))`
+            : vpT(state.lang, 'depositConfirmed', 'დეპოზიტი დადასტურდა ({amt} USDT)', 'Deposit confirmed ({amt} USDT)').replace('{amt}', String(activeDepositInvoice.amountUsdt.toFixed(2))),
         );
         return;
       }
@@ -2190,18 +2190,34 @@ const handleLogout = () => {
 
                   {activeDepositInvoice && (
                     <div
-                      style={{ padding: 12, borderRadius: 12, background: "rgba(16, 185, 129, 0.14)", border: "1px solid rgba(110, 231, 183, 0.34)", display: "flex", flexDirection: "column", gap: 8 }}
+                      style={{ padding: 14, borderRadius: 14, background: "rgba(16, 185, 129, 0.14)", border: "1px solid rgba(110, 231, 183, 0.34)", display: "flex", flexDirection: "column", gap: 10 }}
                     >
                       <div style={{ fontWeight: 700, color: "#ffffff", fontSize: 14 }}>
                         {activeDepositInvoice.amountUsdt.toFixed(2)} USDT · {activeDepositInvoice.network}
                       </div>
-                      <div style={{ wordBreak: "break-all", color: "#a7f3d0", fontSize: 13 }}>
-                        {state.balance.depositAddress || "TViewPassDepositAddressDemoTRC20"}
+                      <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", gap: 10, flexWrap: "wrap" }}>
+                        <div style={{ wordBreak: "break-all", color: "#a7f3d0", fontSize: 13, flex: 1, minWidth: 180 }}>
+                          {state.balance.depositAddress || "TViewPassDepositAddressDemoTRC20"}
+                        </div>
+                        <button
+                          type="button"
+                          className="vp-pill-btn"
+                          onClick={() => {
+                            const addr = state.balance.depositAddress || "TViewPassDepositAddressDemoTRC20";
+                            navigator.clipboard?.writeText(addr).catch(() => {});
+                            setCopiedDepositAddr(true);
+                            setTimeout(() => setCopiedDepositAddr(false), 1800);
+                          }}
+                          style={{ display: "inline-flex", alignItems: "center", gap: 6, padding: "7px 12px", fontSize: 12, fontWeight: 600, flexShrink: 0 }}
+                        >
+                          {copiedDepositAddr ? <Check size={14} /> : <Copy size={14} />}
+                          <span>{copiedDepositAddr ? vpT(state.lang, 'copied', 'დაკოპირდა', 'Copied') : vpT(state.lang, 'copyAddress', 'კოპირება', 'Copy')}</span>
+                        </button>
                       </div>
                       <button
                         type="button"
                         onClick={handleCheckDepositStatus}
-                        style={{ alignSelf: "flex-start", background: "rgba(16, 185, 129, 0.2)", border: "1px solid rgba(110, 231, 183, 0.4)", color: "#ecfdf5", borderRadius: 999, padding: "7px 14px", fontSize: 13, fontWeight: 600, cursor: "pointer" }}
+                        style={{ width: "100%", background: "linear-gradient(135deg, #10b981, #059669)", border: "1px solid rgba(110, 231, 183, 0.55)", color: "#ffffff", borderRadius: 12, padding: "13px 16px", fontSize: 15, fontWeight: 700, cursor: "pointer", display: "flex", justifyContent: "center", alignItems: "center" }}
                       >
                         {vpT(state.lang, 'confirmDeposit', 'შევსების დადასტურება', 'Confirm Deposit')}
                       </button>
