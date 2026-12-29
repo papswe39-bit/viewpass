@@ -1,4 +1,5 @@
 import { upsertRemoteDailyCycle } from './lib/dailyCycleSync';
+import { vpT11 } from "./i18n/viewpass11";
 import { supabase } from './lib/supabase';
 import {useEffect, useRef, useState, useMemo } from 'react';
 import { ArrowDownLeft, ArrowLeft, ArrowRight, ArrowUpRight, Bell, CheckCircle2, ChevronDown, Copy, Crown, Home, LogOut, Menu, Pause, Play, ShieldCheck, User, Users, Wallet, Eye, EyeOff, X, Check } from 'lucide-react';
@@ -1667,9 +1668,9 @@ const handleLogout = () => {
               <div
                 style={{ background: "rgba(4, 24, 18, 0.78)", border: "1px solid rgba(110, 231, 183, 0.22)", borderRadius: 12, padding: "9px 12px", marginTop: 10, marginBottom: 10, fontSize: 12, color: "#a7f3d0", display: "flex", flexWrap: "wrap", justifyContent: "space-between", gap: 6 }}
               >
-                <span>Deposit: <strong style={{ color: "#ecfdf5" }}>L1 7% · L2 3%</strong></span>
+                <span>{vpT11(state.lang, 'depositLabel')}: <strong style={{ color: "#ecfdf5" }}>L1 7% · L2 3%</strong></span>
                 <span style={{ opacity: 0.45 }}>|</span>
-                <span>Daily: <strong style={{ color: "#ecfdf5" }}>L1 8% · L2 4% · L3 2%</strong></span>
+                <span>{vpT11(state.lang, 'dailyLabel')}: <strong style={{ color: "#ecfdf5" }}>L1 8% · L2 4% · L3 2%</strong></span>
               </div>
 
               {/* VP_TEAM_MISSIONS_SUBVIEW_V1 */}
@@ -1691,7 +1692,7 @@ const handleLogout = () => {
                       <div style={{ fontSize: 11, color: "#a7f3d0", marginTop: 1 }}>
                         {(state as { lang?: string }).lang === "en"
                           ? "Direct & Team VIP milestones · Claim rewards"
-                          : "პირდაპირი და გუნდური VIP მიზნები"}
+                          : "{vpT11(state.lang, 'missionCenterSub')}"}
                       </div>
                     </div>
                   </div>
