@@ -663,30 +663,35 @@ const handleLogout = () => {
   };
 
   const handleTestDeposit = () => {
-    const amount = Math.max(50, financeConfig.minDepositUsdt);
+    const amount = Math.max(10, financeConfig.minDepositUsdt);
     setState((prev) => ({
       ...prev,
-      balance: {
-        ...prev.balance,
-        availableUsdt: Number((prev.balance.availableUsdt + amount).toFixed(2)),
-      },
       transactions: [
         {
-          id: `tx-${Date.now()}`,
+          id: `dep-${Date.now()}`,
           type: 'deposit',
           network: prev.balance.network,
           amountUsdt: amount,
-          status: 'completed',
+          status: 'pending',
           createdAt: nowLabel(),
         },
         ...prev.transactions,
       ],
     }));
-    showToast(`+${amount.toFixed(2)} USDT`);
+    showToast(isKa ? `ინვოისი შეიქმნა (${amount.toFixed(2)} USDT) · მოლოდინში` : `Invoice created (${amount.toFixed(2)} USDT) · Pending`);
   };
 
   const handleWithdrawSubmit = (e: React.FormEvent) => {
     e.preventDefault();
+    if (!state.profile.vipLevel || state.profile.vipLevel < 1) {
+      showToast(isKa ? "გატანისთვის საჭიროა აქტიური VIP პაკეტი" : "Active VIP package required to withdraw");
+      return;
+    }
+    const trimmedAddr = withdrawAddress.trim();
+    if (!trimmedAddr) {
+      showToast(isKa ? "შეიყვანეთ გატანის მისამართი" : "Enter a withdrawal address");
+      return;
+    }
     const amount = Number(withdrawAmount);
     if (!Number.isFinite(amount) || amount < financeConfig.minWithdrawUsdt) {
       showToast(
