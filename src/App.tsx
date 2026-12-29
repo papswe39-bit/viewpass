@@ -1986,7 +1986,7 @@ const handleLogout = () => {
                       <button key={preset} type="button" className="vp-pill-btn" onClick={() => setDepositAmount(String(preset))}>{preset} USDT</button>
                     ))}
                   </div>
-                  <button type="button" className="vp-btn-primary" style={{ width: "100%" }} onClick={() => handleTestDeposit("TRC20")}>
+                  <button type="button" className="vp-btn-primary" style={{ width: "100%" }} onClick={() => handleTestDeposit()}>
                     {(state as { lang?: string }).lang === "en" ? "Generate Deposit Address" : "შევსების მისამართის გენერაცია"}
                   </button>
                   {activeDepositInvoice && (
@@ -2022,7 +2022,7 @@ const handleLogout = () => {
                   <div style={{ fontSize: 12, color: "#94a3b8", marginBottom: 10 }}>
                     {(state as { lang?: string }).lang === "en" ? `Fee: ${previewFee.toFixed(2)} USDT · Receive: ${Math.max(0, (Number(withdrawAmount) || 0) - previewFee).toFixed(2)} USDT` : `საკომისიო: ${previewFee.toFixed(2)} USDT · მიიღებს: ${Math.max(0, (Number(withdrawAmount) || 0) - previewFee).toFixed(2)} USDT`}
                   </div>
-                  <button type="button" className="vp-btn-primary" style={{ width: "100%" }} onClick={handleWithdraw}>{t.withdraw}</button>
+                  <button type="button" className="vp-btn-primary" style={{ width: "100%" }} onClick={handleWithdrawSubmit}>{t.withdraw}</button>
                 </section>
               )}
 
