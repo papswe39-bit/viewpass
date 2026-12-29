@@ -802,7 +802,7 @@ const handleLogout = () => {
       showToast(
         isKa
           ? `მოლოდინშია ბლოკჩეინის დადასტურება (${data.confirmations ?? 0} დადასტურება)`
-          : `Awaiting blockchain confirmation (${data.confirmations ?? 0} confirmations)`
+          : vpT(state.lang, 'awaitingConfirmations', 'ბლოკჩეინის დადასტურების მოლოდინში ({count} დადასტურება)', 'Awaiting blockchain confirmation ({count} confirmations)').replace('{count}', String(data.confirmations ?? 0))
       );
     } catch {
       showToast(isKa ? 'ქსელის შეცდომა სტატუსის შემოწმებისას' : 'Network error checking deposit status');
@@ -2488,7 +2488,7 @@ const handleLogout = () => {
                           cursor: "pointer",
                         }}
                       >
-                        {(state as { lang?: string }).lang === "en" ? "Confirm Deposit" : "შევსების დადასტურება"}
+                        {vpT(state.lang, 'confirmDeposit', 'შევსების დადასტურება', 'Confirm Deposit')}
                       </button>
                     </div>
                   )}
