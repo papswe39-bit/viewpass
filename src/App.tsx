@@ -527,6 +527,13 @@ function AppInner() {
   const langWrapRef = useRef<HTMLDivElement>(null);
 
   const [authSession, setAuthSession] = useState<VerifiedAuthSession | null>(loadAuthSession);
+  const [loadedListKey, setLoadedListKey] = useState<string>('');
+  const listKey = JSON.stringify([
+    authSession?.email ?? '',
+    state.profile?.id ?? '',
+    state.profile?.vipLevel ?? 1,
+    state.cycle?.cycleKey ?? '',
+  ]);
 
   const isKa = state.lang === 'ka';
   const t = COPY[state.lang] ?? COPY.en;
@@ -626,6 +633,7 @@ function AppInner() {
           videos: nextVideos,
         };
       });
+      if (!cancelled) setLoadedListKey(listKey);
     })();
 
     return () => {
@@ -1155,7 +1163,9 @@ function AppInner() {
 
   const renderVideoList = (showProgress: boolean) => (
     <div className="vp-task-list">
-      {(visibleVideos ?? []).map((video) => {
+      {loadedListKey !== listKey ? (
+  <div className="vp-task-card" style={{ opacity: 0.65, padding: 16 }}>Loading tasks...</div>
+) : (visibleVideos ?? []).map((video) => {
         const pct = Math.min(100, (video.watchedSec / video.durationSec) * 100);
         return (
           <div className={`vp-task-card ${video.confirmed ? 'is-done' : ''}`} key={video.id}>
