@@ -704,6 +704,7 @@ const handleLogout = () => {
           invoiceId: activeDepositInvoice.id,
           network: activeDepositInvoice.network,
           expectedAmountUsdt: activeDepositInvoice.amountUsdt,
+          depositAddress: state.balance.depositAddress,
         }),
       });
       const data = await resp.json().catch(() => null);
@@ -712,8 +713,13 @@ const handleLogout = () => {
         return;
       }
       if (data.status === 'confirmed' && data.txHash) {
+        const credited = typeof data.creditedUsdt === 'number' && data.creditedUsdt > 0 ? data.creditedUsdt : 0;
         setState((prev) => ({
           ...prev,
+          balance: {
+            ...prev.balance,
+            availableUsdt: Number((prev.balance.availableUsdt + credited).toFixed(2)),
+          },
           transactions: prev.transactions.map((tx) =>
             tx.id === activeDepositInvoice.id ? { ...tx, status: 'completed' } : tx
           ),
