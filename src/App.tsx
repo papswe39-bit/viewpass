@@ -150,6 +150,30 @@ const DEMO_REFERRALS: ReferralMember[] = [
   { id: 'r5', name: 'saba_d', tier: 3, vipLevel: 1, volumeUsdt: 250, bonusEarnedUsdt: 7.4, active: false },
 ];
 
+const VP_EXTRA_I18N: Record<string, Record<string, string>> = {
+  myBalance: { ru: 'Мой баланс', tr: 'Bakiyem', es: 'Mi saldo', de: 'Mein Guthaben', fr: 'Mon solde', ar: 'رصيدي', pt: 'Meu saldo', hi: 'मेरा बैलेंस' },
+  todayEarnings: { ru: 'Сегодняшний доход', tr: 'Bugünkü kazanç', es: 'Ganancias de hoy', de: 'Heutiger Ertrag', fr: 'Revenus du jour', ar: 'أرباح اليوم', pt: 'Ganhos de hoje', hi: 'आज की कमाई' },
+  totalEarnings: { ru: 'Общий доход', tr: 'Toplam kazanç', es: 'Ganancias totales', de: 'Gesamtertrag', fr: 'Revenus totaux', ar: 'إجمالي الأرباح', pt: 'Ganhos totais', hi: 'कुल कमाई' },
+  missionCenter: { ru: 'Центр миссий', tr: 'Görev merkezi', es: 'Centro de misiones', de: 'Mission-Center', fr: 'Centre de missions', ar: 'مركز المهام', pt: 'Central de missões', hi: 'मिशन सेंटर' },
+  open: { ru: 'Открыть', tr: 'Aç', es: 'Abrir', de: 'Öffnen', fr: 'Ouvrir', ar: 'فتح', pt: 'Abrir', hi: 'खोलें' },
+  back: { ru: 'Назад', tr: 'Geri', es: 'Atrás', de: 'Zurück', fr: 'Retour', ar: 'رجوع', pt: 'Voltar', hi: 'पीछे' },
+  directL1: { ru: 'Прямые (L1)', tr: 'Doğrudan (L1)', es: 'Directos (L1)', de: 'Direkt (L1)', fr: 'Directs (L1)', ar: 'مباشر (L1)', pt: 'Diretos (L1)', hi: 'सीधे (L1)' },
+  teamL1L3: { ru: 'Команда (L1–L3)', tr: 'Ekip (L1–L3)', es: 'Equipo (L1–L3)', de: 'Team (L1–L3)', fr: 'Équipe (L1–L3)', ar: 'الفريق (L1–L3)', pt: 'Equipe (L1–L3)', hi: 'टीम (L1–L3)' },
+  claimed: { ru: 'Получено', tr: 'Alındı', es: 'Reclamado', de: 'Beansprucht', fr: 'Réclamé', ar: 'تم الاستلام', pt: 'Resgatado', hi: 'दावा किया गया' },
+  claim: { ru: 'Забрать', tr: 'Talep et', es: 'Reclamar', de: 'Beanspruchen', fr: 'Réclamer', ar: 'مطالبة', pt: 'Resgatar', hi: 'प्राप्त करें' },
+  inProgress: { ru: 'В процессе', tr: 'Devam ediyor', es: 'En curso', de: 'In Bearbeitung', fr: 'En cours', ar: 'قيد التنفيذ', pt: 'Em andamento', hi: 'प्रगति में' },
+  active: { ru: 'Активен', tr: 'Aktif', es: 'Activo', de: 'Aktiv', fr: 'Actif', ar: 'نشط', pt: 'Ativo', hi: 'सक्रिय' },
+  inactive: { ru: 'Неактивен', tr: 'Pasif', es: 'Inactivo', de: 'Inaktiv', fr: 'Inactif', ar: 'غير نشط', pt: 'Inativo', hi: 'निष्क्रिय' },
+  amountUsdt: { ru: 'Сумма (USDT)', tr: 'Tutar (USDT)', es: 'Monto (USDT)', de: 'Betrag (USDT)', fr: 'Montant (USDT)', ar: 'المبلغ (USDT)', pt: 'Valor (USDT)', hi: 'राशि (USDT)' },
+  tierStatus: { ru: 'Статус уровня', tr: 'Seviye durumu', es: 'Estado de nivel', de: 'Level-Status', fr: 'Statut du niveau', ar: 'حالة المستوى', pt: 'Status do nível', hi: 'स्तर स्थिति' },
+};
+
+function vpT(lang: string, key: string, ka: string, en: string): string {
+  if (lang === 'ka') return ka;
+  if (lang === 'en') return en;
+  const map = VP_EXTRA_I18N[key];
+  return (map && map[lang]) || en;
+}
 function formatTimer(totalSec: number) {
   const safe = Math.max(0, totalSec);
   const h = String(Math.floor(safe / 3600)).padStart(2, '0');
@@ -1374,7 +1398,7 @@ const handleLogout = () => {
                   <div style={{ display: "flex", alignItems: "center", gap: 6 }}>
                     <Wallet size={16} style={{ color: "#34d399" }} />
                     <span style={{ fontSize: 13, fontWeight: 500, color: "#e2e8f0" }}>
-                      {(state as { lang?: string }).lang === "en" ? "My Balance" : "ჩემი ბალანსი"}
+                      {vpT(state.lang, 'myBalance', 'ჩემი ბალანსი', 'My Balance')}
                     </span>
                   </div>
                   <span
@@ -1506,7 +1530,7 @@ const handleLogout = () => {
                 >
                   <div style={{ flex: 1 }}>
                     <div style={{ fontSize: 11, color: "#94a3b8" }}>
-                      {(state as { lang?: string }).lang === "en" ? "Today's Earnings" : "დღევანდელი შემოსავალი"}
+                      {vpT(state.lang, 'todayEarnings', 'დღევანდელი შემოსავალი', "Today's Earnings")}
                     </div>
                     <div style={{ fontSize: 13, fontWeight: 700, color: "#ffffff", marginTop: 1 }}>
                       {hideBalance ? "•••• USDT" : `${todayEarnedUsdt.toFixed(2)} USDT`}
@@ -1515,7 +1539,7 @@ const handleLogout = () => {
                   <div style={{ width: 1, height: 22, backgroundColor: "rgba(255, 255, 255, 0.15)", margin: "0 10px" }} />
                   <div style={{ flex: 1, paddingLeft: 4 }}>
                     <div style={{ fontSize: 11, color: "#94a3b8" }}>
-                      {(state as { lang?: string }).lang === "en" ? "Total Earnings" : "ჯამური შემოსავალი"}
+                      {vpT(state.lang, 'totalEarnings', 'ჯამური შემოსავალი', 'Total Earnings')}
                     </div>
                     <div style={{ fontSize: 13, fontWeight: 700, color: "#ffffff", marginTop: 1 }}>
                       {hideBalance ? "•••• USDT" : `${totalEarnedUsdt.toFixed(2)} USDT`}
@@ -1735,7 +1759,7 @@ const handleLogout = () => {
                     </span>
                     <div>
                       <div style={{ fontSize: 14, fontWeight: 700, color: "#f0fdf4" }}>
-                        {(state as { lang?: string }).lang === "en" ? "Mission Center" : "მისიების ცენტრი"}
+                        {vpT(state.lang, 'missionCenter', 'მისიების ცენტრი', 'Mission Center')}
                       </div>
                       <div style={{ fontSize: 11, color: "#a7f3d0", marginTop: 1 }}>
                         {(state as { lang?: string }).lang === "en"
@@ -1746,7 +1770,7 @@ const handleLogout = () => {
                   </div>
                   <div style={{ display: "flex", flexDirection: "column", alignItems: "flex-end", gap: 4 }}>
                     <span style={{ fontSize: 13, fontWeight: 700, color: "#6ee7b7", whiteSpace: "nowrap" }}>
-                      {(state as { lang?: string }).lang === "en" ? "Open →" : "გახსნა →"}
+                      {vpT(state.lang, 'open', 'გახსნა', 'Open') + ' →'}
                     </span>
                     <span
                       style={{
@@ -1793,10 +1817,10 @@ const handleLogout = () => {
                         cursor: "pointer",
                       }}
                     >
-                      ← {(state as { lang?: string }).lang === "en" ? "Back" : "უკან"}
+                      ← {vpT(state.lang, 'back', 'უკან', 'Back')}
                     </button>
                     <span style={{ fontSize: 15, fontWeight: 700, color: "#f0fdf4" }}>
-                      {(state as { lang?: string }).lang === "en" ? "Mission Center" : "მისიების ცენტრი"}
+                      {vpT(state.lang, 'missionCenter', 'მისიების ცენტრი', 'Mission Center')}
                     </span>
                     <span
                       style={{
@@ -1828,7 +1852,7 @@ const handleLogout = () => {
                         color: "#ecfdf5",
                       }}
                     >
-                      {(state as { lang?: string }).lang === "en" ? "Direct (L1)" : "პირდაპირი (L1)"}
+                      {vpT(state.lang, 'directL1', 'პირდაპირი (L1)', 'Direct (L1)')}
                     </button>
                     <button
                       type="button"
@@ -1844,7 +1868,7 @@ const handleLogout = () => {
                         color: "#ecfdf5",
                       }}
                     >
-                      {(state as { lang?: string }).lang === "en" ? "Team (L1–L3)" : "გუნდური (L1–L3)"}
+                      {vpT(state.lang, 'teamL1L3', 'გუნდური (L1–L3)', 'Team (L1–L3)')}
                     </button>
                   </div>
 
@@ -1980,10 +2004,10 @@ const handleLogout = () => {
                             }}
                           >
                             {claimed
-                              ? ((state as { lang?: string }).lang === "en" ? "Claimed" : "მიღებულია")
+                              ? (vpT(state.lang, 'claimed', 'მიღებულია', 'Claimed'))
                               : done
-                              ? ((state as { lang?: string }).lang === "en" ? "Claim" : "აღება")
-                              : ((state as { lang?: string }).lang === "en" ? "In progress" : "მიმდინარეობს")}
+                              ? (vpT(state.lang, 'claim', 'აღება', 'Claim'))
+                              : (vpT(state.lang, 'inProgress', 'მიმდინარეობს', 'In progress'))}
                           </button>
                         </div>
                       </div>
@@ -2024,8 +2048,8 @@ const handleLogout = () => {
                     </div>
                     <div style={{ textAlign: 'right' }}>
                       <div className="vp-tx-amt plus">+${member.bonusEarnedUsdt.toFixed(2)}</div>
-                      <span className={`vp-status ${member.active ? (state.lang === 'ka' ? 'აქტიური' : 'Active') : (state.lang === 'ka' ? 'არააქტიური' : 'Inactive')}`}>
-                        {member.active ? (state.lang === 'ka' ? 'აქტიური' : 'Active') : (state.lang === 'ka' ? 'არააქტიური' : 'Inactive')}
+                      <span className={`vp-status ${member.active ? (vpT(state.lang, 'active', 'აქტიური', 'Active')) : (vpT(state.lang, 'inactive', 'არააქტიური', 'Inactive'))}`}>
+                        {member.active ? (vpT(state.lang, 'active', 'აქტიური', 'Active')) : (vpT(state.lang, 'inactive', 'არააქტიური', 'Inactive'))}
                       </span>
                     </div>
                   </div>
@@ -2182,7 +2206,7 @@ const handleLogout = () => {
                       <div style={{ display: "flex", alignItems: "center", gap: 7 }}>
                         <Wallet size={17} style={{ color: "#34d399" }} />
                         <span style={{ fontSize: 14, fontWeight: 600, color: "#e2e8f0" }}>
-                          {(state as { lang?: string }).lang === "en" ? "My Balance" : "ჩემი ბალანსი"}
+                          {vpT(state.lang, 'myBalance', 'ჩემი ბალანსი', 'My Balance')}
                         </span>
                       </div>
                       <span
@@ -2209,7 +2233,7 @@ const handleLogout = () => {
                     <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 10, marginBottom: 14 }}>
                       <div style={{ background: "rgba(4, 24, 18, 0.55)", border: "1px solid rgba(110, 231, 183, 0.18)", borderRadius: 12, padding: "10px 12px" }}>
                         <div style={{ fontSize: 11, color: "#94a3b8" }}>
-                          {(state as { lang?: string }).lang === "en" ? "Today's Earnings" : "დღევანდელი შემოსავალი"}
+                          {vpT(state.lang, 'todayEarnings', 'დღევანდელი შემოსავალი', "Today's Earnings")}
                         </div>
                         <div style={{ fontSize: 16, fontWeight: 700, color: "#ffffff", marginTop: 4 }}>
                           ${todayEarnedUsdt.toFixed(2)}
@@ -2217,7 +2241,7 @@ const handleLogout = () => {
                       </div>
                       <div style={{ background: "rgba(4, 24, 18, 0.55)", border: "1px solid rgba(110, 231, 183, 0.18)", borderRadius: 12, padding: "10px 12px" }}>
                         <div style={{ fontSize: 11, color: "#94a3b8" }}>
-                          {(state as { lang?: string }).lang === "en" ? "Total Earnings" : "ჯამური შემოსავალი"}
+                          {vpT(state.lang, 'totalEarnings', 'ჯამური შემოსავალი', 'Total Earnings')}
                         </div>
                         <div style={{ fontSize: 16, fontWeight: 700, color: "#ffffff", marginTop: 4 }}>
                           ${totalEarnedUsdt.toFixed(2)}
@@ -2303,7 +2327,7 @@ const handleLogout = () => {
                           cursor: "pointer",
                         }}
                       >
-                        ← {(state as { lang?: string }).lang === "en" ? "Back" : "უკან"}
+                        ← {vpT(state.lang, 'back', 'უკან', 'Back')}
                       </button>
                       <h3 style={{ margin: 0, fontSize: 18, fontWeight: 700, color: "#f0fdf4" }}>{t.deposit}</h3>
                     </div>
@@ -2325,7 +2349,7 @@ const handleLogout = () => {
 
                   <div style={{ display: "flex", flexDirection: "column", gap: 6 }}>
                     <label style={{ fontSize: 13, fontWeight: 600, color: "#e2e8f0" }}>
-                      {(state as { lang?: string }).lang === "en" ? "Amount (USDT)" : "თანხა (USDT)"}
+                      {vpT(state.lang, 'amountUsdt', 'თანხა (USDT)', 'Amount (USDT)')}
                     </label>
                     <div style={{ position: "relative", display: "flex", alignItems: "center" }}>
                       <input
@@ -2478,7 +2502,7 @@ const handleLogout = () => {
                         cursor: "pointer",
                       }}
                     >
-                      ← {(state as { lang?: string }).lang === "en" ? "Back" : "უკან"}
+                      ← {vpT(state.lang, 'back', 'უკან', 'Back')}
                     </button>
                     <h3 style={{ margin: 0, fontSize: 18, fontWeight: 700, color: "#f0fdf4" }}>{t.withdraw}</h3>
                   </div>
@@ -2629,7 +2653,7 @@ const handleLogout = () => {
 
               <div className="vp-profile-kpis">
                 <div className="vp-stat-box">
-                  <div className="vp-stat-label">{state.lang === 'ka' ? 'დონის სტატუსი' : 'Tier status'}</div>
+                  <div className="vp-stat-label">{vpT(state.lang, 'tierStatus', 'დონის სტატუსი', 'Tier status')}</div>
                   <div className="vp-stat-value"><span style={{ display: "inline-flex", alignItems: "center", gap: 6 }}><Crown size={15} color="#34d399" />VIP {state.profile.vipLevel}</span></div>
                 </div>
                 <div className="vp-stat-box">
