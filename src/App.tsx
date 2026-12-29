@@ -1,27 +1,7 @@
 import { upsertRemoteDailyCycle } from './lib/dailyCycleSync';
 import { supabase } from './lib/supabase';
 import { useEffect, useRef, useState } from 'react';
-import {
-  ArrowDownLeft,
-  ArrowLeft,
-  ArrowRight,
-  ArrowUpRight,
-  Bell,
-  CheckCircle2,
-  ChevronDown,
-  Copy,
-  Crown,
-  Home,
-  LogOut,
-  Menu,
-  Pause,
-  Play,
-  ShieldCheck,
-  User,
-  Users,
-  Wallet,
-  X,
-} from 'lucide-react';
+import { ArrowDownLeft, ArrowLeft, ArrowRight, ArrowUpRight, Bell, CheckCircle2, ChevronDown, Copy, Crown, Home, LogOut, Menu, Pause, Play, ShieldCheck, User, Users, Wallet, Eye, EyeOff, X } from 'lucide-react';
 import heroBanner from './assets/hero.png';
 import { COPY, LANG_OPTIONS } from './i18n';
 import {
@@ -1339,60 +1319,175 @@ const handleLogout = () => {
                 <img src={heroBanner} alt={t.brand} />
               </div>
 
-              <section className="vp-card vp-balance-card vp-mobile-only-balance">
-                <div className="vp-balance-top">
-                 <span className="vp-network-pill">{(state as { lang?: string }).lang === "en" ? "My Balance" : "ჩემი ბალანსი"}</span>
-                <span
-                  style={{
-                    background: "rgba(212, 175, 55, 0.14)",
-                    border: "1px solid rgba(212, 175, 55, 0.35)",
-                    color: "#f3d27a",
-                    borderRadius: 999,
-                    padding: "4px 10px",
-                    fontSize: 12,
-                    fontWeight: 700,
-                  }}
-                >
-                  VIP {(state as { vipLevel?: number; profile?: { vipLevel?: number } }).vipLevel ?? (state as { profile?: { vipLevel?: number } }).profile?.vipLevel ?? 1}
-                </span>
-
-                  <span className="vp-tether-badge">
-                    <span className="vp-tether-mark">T</span>
-                    USDT
+              <section
+                className="vp-card vp-balance-card vp-mobile-only-balance"
+                style={{
+                  background:
+                    "radial-gradient(circle at 82% 28%, rgba(16, 185, 129, 0.24), rgba(6, 38, 29, 0.94) 56%, rgba(8, 17, 14, 0.98) 100%)",
+                  border: "1px solid rgba(52, 211, 153, 0.24)",
+                  boxShadow: "0 14px 32px rgba(0, 0, 0, 0.42)",
+                }}
+              >
+                <div className="vp-balance-top" style={{ alignItems: "center" }}>
+                  <span className="vp-network-pill">
+                    {(state as { lang?: string }).lang === "en" ? "My Balance" : "ჩემი ბალანსი"}
+                  </span>
+                  <span
+                    style={{
+                      background: "rgba(212, 175, 55, 0.16)",
+                      border: "1px solid rgba(243, 210, 122, 0.42)",
+                      color: "#f3d27a",
+                      borderRadius: 999,
+                      padding: "4px 11px",
+                      fontSize: 12,
+                      fontWeight: 700,
+                      letterSpacing: 0.3,
+                    }}
+                  >
+                    VIP {(state as { vipLevel?: number; currentVip?: number; vip?: { level?: number } }).vipLevel ?? (state as { currentVip?: number }).currentVip ?? (state as { vip?: { level?: number } }).vip?.level ?? 1}
                   </span>
                 </div>
 
-                <div className="vp-balance-amount">${state.balance.availableUsdt.toFixed(2)}</div>
-                <div className="vp-balance-sub">
-                  {t.available}
+                <div
+                  style={{
+                    display: "flex",
+                    alignItems: "center",
+                    justifyContent: "space-between",
+                    gap: 12,
+                    marginTop: 10,
+                  }}
+                >
+                  <div style={{ display: "flex", alignItems: "center", gap: 10, minWidth: 0 }}>
+                    <div className="vp-balance-amount" style={{ margin: 0 }}>
+                      {hideBalance ? "$••••" : `$${state.balance.availableUsdt.toFixed(2)}`}
+                    </div>
+                    <button
+                      type="button"
+                      className="vp-eye-toggle"
+                      onClick={() => setHideBalance((v) => !v)}
+                      aria-label="Toggle balance visibility"
+                      style={{
+                        background: "rgba(255, 255, 255, 0.07)",
+                        border: "1px solid rgba(255, 255, 255, 0.14)",
+                        color: "#e2e8f0",
+                        borderRadius: 10,
+                        width: 34,
+                        height: 34,
+                        display: "inline-flex",
+                        alignItems: "center",
+                        justifyContent: "center",
+                        cursor: "pointer",
+                        flexShrink: 0,
+                      }}
+                    >
+                      {hideBalance ? <EyeOff size={16} /> : <Eye size={16} />}
+                    </button>
+                  </div>
+
+                  <div style={{ display: "flex", alignItems: "center", gap: 8, flexShrink: 0 }}>
+                    <span
+                      aria-label="USDT TRC20"
+                      title="USDT (TRC20)"
+                      style={{
+                        width: 38,
+                        height: 38,
+                        borderRadius: "50%",
+                        display: "inline-flex",
+                        alignItems: "center",
+                        justifyContent: "center",
+                        background: "radial-gradient(circle at 30% 25%, #5eead4, #0f766e 68%, #042f2e 100%)",
+                        boxShadow: "0 0 14px rgba(45, 212, 191, 0.35), inset 0 1px 1px rgba(255,255,255,0.45)",
+                      }}
+                    >
+                      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+                        <path d="M5 6.5h14v3h-5.4v2.2c3.5.2 6.1.9 6.1 1.9s-2.6 1.7-6.1 1.9V20h-3.2v-4.1c-3.5-.2-6.1-.9-6.1-1.9s2.6-1.7 6.1-1.9V9.5H5v-3Z" fill="#ecfeff" />
+                      </svg>
+                    </span>
+                    <span
+                      aria-label="USDT BEP20"
+                      title="USDT (BEP20)"
+                      style={{
+                        width: 38,
+                        height: 38,
+                        borderRadius: "50%",
+                        display: "inline-flex",
+                        alignItems: "center",
+                        justifyContent: "center",
+                        background: "radial-gradient(circle at 30% 25%, #fde68a, #d97706 70%, #451a03 100%)",
+                        boxShadow: "0 0 14px rgba(245, 158, 11, 0.35), inset 0 1px 1px rgba(255,255,255,0.5)",
+                      }}
+                    >
+                      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+                        <path d="M12 3.5 15.2 6.7 12 9.9 8.8 6.7 12 3.5Zm-6.3 6.3 3.2 3.2-3.2 3.2L2.5 13l3.2-3.2Zm12.6 0L21.5 13l-3.2 3.2-3.2-3.2 3.2-3.2ZM12 14.1l3.2 3.2L12 20.5l-3.2-3.2L12 14.1Zm0-4.1 2 2-2 2-2-2 2-2Z" fill="#fffbeb" />
+                      </svg>
+                    </span>
+                  </div>
                 </div>
 
-                <div className="vp-actions-row">
+                <div
+                  style={{
+                    display: "grid",
+                    gridTemplateColumns: "1fr 1fr",
+                    gap: 8,
+                    marginTop: 12,
+                  }}
+                >
+                  <div
+                    style={{
+                      background: "rgba(255, 255, 255, 0.05)",
+                      border: "1px solid rgba(255, 255, 255, 0.09)",
+                      borderRadius: 12,
+                      padding: "8px 10px",
+                    }}
+                  >
+                    <div style={{ fontSize: 11, color: "#94a3b8" }}>
+                      {(state as { lang?: string }).lang === "en" ? "Today's Earnings" : "დღევანდელი შემოსავალი"}
+                    </div>
+                    <div style={{ fontSize: 14, fontWeight: 700, color: "#e2e8f0", marginTop: 2 }}>
+                      {hideBalance ? "$••••" : `$${Number((state as { todayEarnedUsdt?: number }).todayEarnedUsdt ?? 0).toFixed(2)}`}
+                    </div>
+                  </div>
+                  <div
+                    style={{
+                      background: "rgba(255, 255, 255, 0.05)",
+                      border: "1px solid rgba(255, 255, 255, 0.09)",
+                      borderRadius: 12,
+                      padding: "8px 10px",
+                    }}
+                  >
+                    <div style={{ fontSize: 11, color: "#94a3b8" }}>
+                      {(state as { lang?: string }).lang === "en" ? "Total Earnings" : "ჯამური შემოსავალი"}
+                    </div>
+                    <div style={{ fontSize: 14, fontWeight: 700, color: "#e2e8f0", marginTop: 2 }}>
+                      {hideBalance ? "$••••" : `$${Number((state as { totalEarnedUsdt?: number }).totalEarnedUsdt ?? 0).toFixed(2)}`}
+                    </div>
+                  </div>
+                </div>
+
+                <div className="vp-actions-row" style={{ marginTop: 12 }}>
                   <button
                     className="vp-btn-primary"
                     onClick={() => {
+                      setBalanceSubView('deposit');
                       openScreen('balance');
                     }}
                   >
-                    <ArrowDownLeft size={16} />
-                    {t.deposit}
+                    ↓ {t.deposit}
                   </button>
                   <button
                     className="vp-btn-secondary"
                     onClick={() => {
+                      setBalanceSubView('withdraw');
                       openScreen('balance');
                     }}
                   >
-                    <ArrowUpRight size={16} />
-                    {t.withdraw}
+                    ↗ {t.withdraw}
                   </button>
                 </div>
 
-                <div className="vp-cycle-bar">
+                <div className="vp-cycle-bar" style={{ marginTop: 10 }}>
                   <span>● {t.cycleActive}</span>
-                  <span>
-                    {t.cycleRemaining}: {formatTimer(state.cycle.secondsRemaining)}
-                  </span>
+                  <span>{formatTimer(state.cycle.secondsRemaining)}</span>
                 </div>
               </section>
 
