@@ -1692,7 +1692,7 @@ const handleLogout = () => {
                       <div style={{ fontSize: 11, color: "#a7f3d0", marginTop: 1 }}>
                         {(state as { lang?: string }).lang === "en"
                           ? "Direct & Team VIP milestones · Claim rewards"
-                          : "{vpT11(state.lang, 'missionCenterSub')}"}
+                          : vpT11(state.lang, 'missionCenterSub')}
                       </div>
                     </div>
                   </div>
