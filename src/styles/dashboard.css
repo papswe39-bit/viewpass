@@ -2293,3 +2293,12 @@ body,
   border-color: rgba(52, 211, 153, 0.28) !important;
   box-shadow: 0 14px 36px rgba(0, 0, 0, 0.55), inset 0 1px 0 rgba(167, 243, 208, 0.12) !important;
 }
+
+/* VP_BALANCE_SCREEN_CARD_OVERRIDE */
+.vp-card.vp-balance-card.vp-balance-screen-card {
+  background-color: #07281f !important;
+  background-image:
+    radial-gradient(circle at 26% 12%, rgba(52, 211, 153, 0.24), transparent 60%),
+    linear-gradient(155deg, rgba(16, 185, 129, 0.28) 0%, rgba(5, 120, 87, 0.36) 52%, rgba(4, 29, 22, 0.94) 100%) !important;
+  border-color: rgba(110, 231, 183, 0.34) !important;
+}
