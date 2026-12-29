@@ -2624,11 +2624,7 @@ const handleLogout = () => {
                 <span className="vp-tether-badge">
                   <ShieldCheck size={14} />
                   {t.verifiedAccount}
-                  {/* VP_PROFILE_EMAIL_ID_V1 */}
-                  <div style={{ fontSize: 12, color: "#a7f3d0", opacity: 0.85, marginTop: 2 }}>
-                    ID: {(state.profile as { id?: string } | undefined)?.id || "VP-10482"}
-                  </div>
-                </span>
+</span>
               </div>
 
               <div className="vp-profile-kpis">
