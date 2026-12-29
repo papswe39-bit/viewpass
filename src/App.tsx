@@ -169,9 +169,10 @@ function mapSupabaseRowsToVideoTasks(
   for (const item of mapped) {
     if (!byId.has(item.id)) byId.set(item.id, item);
   }
-  return Array.from(byId.values()).sort(
+  const sorted = Array.from(byId.values()).sort(
     (a, b) => (Number(a.slotIndex) || 0) - (Number(b.slotIndex) || 0)
   );
+  return sorted.map((item, i) => ({ ...item, slotIndex: i + 1 }));
 }
 
 type ScreenView = NavTab | 'team';
