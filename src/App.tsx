@@ -1883,50 +1883,51 @@ const handleLogout = () => {
               <section
                 {balanceSubView === "overview" && (
                   <>
-                  className="vp-card vp-balance-card vp-balance-screen-card"
-                  style={{
-                  <section className="vp-card">
-                  <div className="vp-chips">
-                  {(['all', 'deposit', 'withdrawal', 'reward'] as const).map((key) => (
-                  <button
-                  key={key}
-                  className={`vp-chip ${txFilter === key ? 'active' : ''}`}
-                  onClick={() => setTxFilter(key)}
-                  >
-                  {key === 'all' ? t.allTx : t.txType[key]}
-                  </button>
-                  ))}
-                  </div>
-                  {filteredTx.map((tx) => (
-                  <div className="vp-tx-item" key={tx.id}>
-                  <div className="vp-tx-left">
-                  <div className={`vp-tx-icon ${tx.type}`}>
-                  {tx.type === 'deposit' ? (
-                  <ArrowDownLeft size={16} />
-                  ) : tx.type === 'withdrawal' ? (
-                  <ArrowUpRight size={16} />
-                  ) : (
-                  <Crown size={15} />
-                  )}
-                  </div>
-                  <div>
-                  <div style={{ fontWeight: 600, fontSize: '0.86rem' }}>{t.txType[tx.type]}</div>
-                  <div className="vp-task-meta">
-                  {tx.network} · {tx.createdAt}
-                  </div>
-                  </div>
-                  </div>
-                  <div style={{ textAlign: 'right' }}>
-                  <div className={`vp-tx-amt ${tx.type === 'withdrawal' ? 'minus' : 'plus'}`}>
-                  {tx.type === 'withdrawal' ? '-' : '+'}${tx.amountUsdt.toFixed(2)}
-                  </div>
-                  <span className={`vp-status ${tx.status}`}>{t.txStatus[tx.status]}</span>
-                  </div>
-                  </div>
-                  ))}
-                  </section>
+                    className="vp-card vp-balance-card vp-balance-screen-card"
+                    style={{
+                    <section className="vp-card">
+                    <div className="vp-chips">
+                    {(['all', 'deposit', 'withdrawal', 'reward'] as const).map((key) => (
+                    <button
+                    key={key}
+                    className={`vp-chip ${txFilter === key ? 'active' : ''}`}
+                    onClick={() => setTxFilter(key)}
+                    >
+                    {key === 'all' ? t.allTx : t.txType[key]}
+                    </button>
+                    ))}
+                    </div>
+                    {filteredTx.map((tx) => (
+                    <div className="vp-tx-item" key={tx.id}>
+                    <div className="vp-tx-left">
+                    <div className={`vp-tx-icon ${tx.type}`}>
+                    {tx.type === 'deposit' ? (
+                    <ArrowDownLeft size={16} />
+                    ) : tx.type === 'withdrawal' ? (
+                    <ArrowUpRight size={16} />
+                    ) : (
+                    <Crown size={15} />
+                    )}
+                    </div>
+                    <div>
+                    <div style={{ fontWeight: 600, fontSize: '0.86rem' }}>{t.txType[tx.type]}</div>
+                    <div className="vp-task-meta">
+                    {tx.network} · {tx.createdAt}
+                    </div>
+                    </div>
+                    </div>
+                    <div style={{ textAlign: 'right' }}>
+                    <div className={`vp-tx-amt ${tx.type === 'withdrawal' ? 'minus' : 'plus'}`}>
+                    {tx.type === 'withdrawal' ? '-' : '+'}${tx.amountUsdt.toFixed(2)}
+                    </div>
+                    <span className={`vp-status ${tx.status}`}>{t.txStatus[tx.status]}</span>
+                    </div>
+                    </div>
+                    ))}
+                    </section>
                   </>
                 )}
+
                 {balanceSubView === "deposit" && (
                   <section className="vp-card vp-subview-card">
                     <div className="vp-subview-head">
