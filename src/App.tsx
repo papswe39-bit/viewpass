@@ -729,43 +729,34 @@ function AppInner() {
   }, [langMenuOpen]);
 
   useEffect(() => {
-    const id = window.setInterval(() => {
+    const updateTimer = () => {
+      const now = new Date();
+      const next = new Date(now.getTime());
+      next.setUTCHours(24, 0, 0, 0);
+
+      const secondsRemaining = Math.max(
+        1,
+        Math.ceil((next.getTime() - now.getTime()) / 1000)
+      );
+
       setState((prev) => {
-        const todayKey = getTodayCycleKey();
-        const nextQuota = prev.cycle.quota > 0 ? prev.cycle.quota : (VIP_DAILY_VIDEO_QUOTA[prev.profile.vipLevel] ?? 2);
-        const cycleChanged = prev.cycle.cycleKey !== todayKey;
-        const quotaMismatch = !Array.isArray(prev.videos) || prev.videos.length !== nextQuota;
-        if (!cycleChanged && !quotaMismatch && prev.cycle.secondsRemaining <= 1) {
-          return {
-            ...prev,
-            cycle: {
-              ...prev.cycle,
-              secondsRemaining: getSecondsUntilNextMidnight(),
-            },
-          };
+        if (prev.cycle.secondsRemaining === secondsRemaining) {
+          return prev;
         }
-        if (cycleChanged && !prev.activeVideoModalId) {
-          return {
-            ...prev,
-            cycle: {
-              ...prev.cycle,
-              cycleKey: todayKey,
-              quota: nextQuota,
-              secondsRemaining: getSecondsUntilNextMidnight(),
-              completedCount: 0,
-            },
-            videos: buildRotatingVideosForCycle(nextQuota, todayKey),
-          };
-        }
+
         return {
           ...prev,
           cycle: {
             ...prev.cycle,
-            secondsRemaining: prev.cycle.secondsRemaining - 1,
+            secondsRemaining,
           },
         };
       });
-    }, 1000);
+    };
+
+    updateTimer();
+
+    const id = window.setInterval(updateTimer, 1000);
     return () => window.clearInterval(id);
   }, []);
 
