@@ -25,7 +25,8 @@ function buildEmbedUrl(youtubeId: string, autoplay: boolean): string {
     rel: '0',
     modestbranding: '1',
   });
-  return `https://www.youtube-nocookie.com/embed/${youtubeId}?${params.toString()}`;
+  const origin = typeof window !== "undefined" && window.location && window.location.origin ? "&origin=" + encodeURIComponent(window.location.origin) : "";
+  return "https://www.youtube-nocookie.com/embed/" + youtubeId + "?" + params.toString() + origin;
 }
 
 const POOL_SEED: Array<{
@@ -87,9 +88,10 @@ export function extractYouTubeId(input?: string): string | null {
 
 export function getVideoEmbedCandidates(video: DailyVideoTask): string[] {
   const picked = pickDailyVideoItem(video.cycleKey, video.slotIndex);
-  const primary = picked.youtubeId || extractYouTubeId(video.videoUrl);
+  const fromDb = extractYouTubeId(video.videoUrl);
+  const primary = fromDb || picked.youtubeId;
   return Array.from(
-    new Set([primary, ...(picked.fallbackIds ?? []), ...SAFE_EMBED_IDS].filter(Boolean) as string[])
+    new Set([primary, picked.youtubeId, ...(picked.fallbackIds ?? []), ...SAFE_EMBED_IDS].filter(Boolean) as string[])
   );
 }
 
@@ -102,6 +104,6 @@ export function resolveVideoEmbedUrl(video: DailyVideoTask, autoplay = false, so
 
 export function resolveVideoThumbnail(video: DailyVideoTask): string {
   const picked = pickDailyVideoItem(video.cycleKey, video.slotIndex);
-  const ytId = picked.youtubeId || extractYouTubeId(video.videoUrl) || SAFE_EMBED_IDS[0];
-  return `https://i.ytimg.com/vi/${ytId}/hqdefault.jpg`;
+  const ytId = extractYouTubeId(video.videoUrl) || picked.youtubeId || SAFE_EMBED_IDS[0];
+  return "https://i.ytimg.com/vi/" + ytId + "/hqdefault.jpg";
 }
