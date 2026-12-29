@@ -1618,42 +1618,29 @@ const handleLogout = () => {
                 <span className="vp-status completed">L1–L3</span>
               </div>
 
-              <div className="vp-team-tier-grid">
-                <div className="vp-team-tier-col">
-                  <span className="vp-tier-badge-label">
-                    <span className="vp-tier-dot l1" />
-                    Level 1
-                  </span>
-                  <span className="vp-tier-count">{t.membersCount(tierCounts[1])}</span>
-                  <div className="vp-tier-rates">
-                    <span className="vp-rate-pill gold">Dep 7%</span>
-                    <span className="vp-rate-pill emerald">Daily 8%</span>
+              <div style={{ display: "grid", gridTemplateColumns: "repeat(3, minmax(0, 1fr))", gap: 8, marginTop: 10 }}>
+                {[
+                  { label: "Level 1", count: tierCounts[1], sub: "Direct L1" },
+                  { label: "Level 2", count: tierCounts[2], sub: "Team L2" },
+                  { label: "Level 3", count: tierCounts[3], sub: "Team L3" },
+                ].map((col) => (
+                  <div
+                    key={col.label}
+                    style={{
+                      background: "rgba(4, 24, 18, 0.82)",
+                      border: "1px solid rgba(110, 231, 183, 0.24)",
+                      borderRadius: 14,
+                      padding: "10px 10px",
+                      display: "flex",
+                      flexDirection: "column",
+                      gap: 3,
+                    }}
+                  >
+                    <span style={{ fontSize: 11, color: "#6ee7b7", fontWeight: 700 }}>● {col.label}</span>
+                    <strong style={{ fontSize: 15, color: "#f8fafc" }}>{t.membersCount(col.count)}</strong>
+                    <span style={{ fontSize: 10, color: "#94a3b8" }}>{col.sub}</span>
                   </div>
-                </div>
-
-                <div className="vp-team-tier-col">
-                  <span className="vp-tier-badge-label">
-                    <span className="vp-tier-dot l2" />
-                    Level 2
-                  </span>
-                  <span className="vp-tier-count">{t.membersCount(tierCounts[2])}</span>
-                  <div className="vp-tier-rates">
-                    <span className="vp-rate-pill gold">Dep 3%</span>
-                    <span className="vp-rate-pill emerald">Daily 4%</span>
-                  </div>
-                </div>
-
-                <div className="vp-team-tier-col">
-                  <span className="vp-tier-badge-label">
-                    <span className="vp-tier-dot l3" />
-                    Level 3
-                  </span>
-                  <span className="vp-tier-count">{t.membersCount(tierCounts[3])}</span>
-                  <div className="vp-tier-rates">
-                    <span className="vp-rate-pill muted">Dep —</span>
-                    <span className="vp-rate-pill emerald">Daily 2%</span>
-                  </div>
-                </div>
+                ))}
               </div>
 <div className="vp-team-invite-bar">
   <div className="vp-team-invite-meta">
@@ -1675,97 +1662,41 @@ const handleLogout = () => {
     <span>Copy</span>
   </button>
 </div>
-              <div className="vp-team-totals-row">
-                <div className="vp-team-total-box">
-                  <span>{t.totalLabel}</span>
-                  <strong>{DEMO_REFERRALS.length}</strong>
+              <div style={{ display: "grid", gridTemplateColumns: "repeat(3, minmax(0, 1fr))", gap: 8, marginTop: 10 }}>
+                <div style={{ background: "rgba(4,24,18,0.78)", border: "1px solid rgba(110,231,183,0.2)", borderRadius: 12, padding: "10px 12px" }}>
+                  <div style={{ fontSize: 11, color: "#94a3b8" }}>{t.totalLabel}</div>
+                  <strong style={{ fontSize: 16, color: "#f8fafc" }}>{DEMO_REFERRALS.length}</strong>
                 </div>
-                <div className="vp-team-total-box">
-                  <span>{t.volumeLabel}</span>
-                  <strong>$1,840</strong>
+                <div style={{ background: "rgba(4,24,18,0.78)", border: "1px solid rgba(110,231,183,0.2)", borderRadius: 12, padding: "10px 12px" }}>
+                  <div style={{ fontSize: 11, color: "#94a3b8" }}>{t.volumeLabel}</div>
+                  <strong style={{ fontSize: 16, color: "#f8fafc" }}>$1,840</strong>
                 </div>
-                <div className="vp-team-total-box">
-                  <span>{t.bonusLabel}</span>
-                  <strong className="gold-val">+$94.50</strong>
-                </div>
-              </div>
-
-              <div className="vp-bonus-cards">
-                <div className="vp-bonus-card deposit">
-                  <div className="vp-bonus-head">
-                    <span className="vp-bonus-title">{t.depositBonusRule}</span>
-                  </div>
-                  <div className="vp-bonus-pills">
-                    <div className="vp-bonus-pill">
-                      <span>L1</span>
-                      <strong>7%</strong>
-                    </div>
-                    <div className="vp-bonus-pill">
-                      <span>L2</span>
-                      <strong>3%</strong>
-                    </div>
-                    <div className="vp-bonus-pill">
-                      <span>L3</span>
-                      <strong>—</strong>
-                    </div>
-                  </div>
-                </div>
-
-                <div className="vp-bonus-card daily">
-                  <div className="vp-bonus-head">
-                    <span className="vp-bonus-title">{t.dailyCommissionRule}</span>
-                  </div>
-                  <div className="vp-bonus-pills">
-                    <div className="vp-bonus-pill">
-                      <span>L1</span>
-                      <strong>8%</strong>
-                    </div>
-                    <div className="vp-bonus-pill">
-                      <span>L2</span>
-                      <strong>4%</strong>
-                    </div>
-                    <div className="vp-bonus-pill">
-                      <span>L3</span>
-                      <strong>2%</strong>
-                    </div>
-                  </div>
+                <div style={{ background: "rgba(4,24,18,0.78)", border: "1px solid rgba(110,231,183,0.2)", borderRadius: 12, padding: "10px 12px" }}>
+                  <div style={{ fontSize: 11, color: "#94a3b8" }}>{t.bonusLabel}</div>
+                  <strong style={{ fontSize: 16, color: "#34d399" }}>+$94.50</strong>
                 </div>
               </div>
 
-              <div className="vp-team-tabs">
-                {(['all', 1, 2, 3] as const).map((tier) => (
-                  <button
-                    key={String(tier)}
-                    className={`vp-chip ${teamTierFilter === tier ? 'active' : ''}`}
-                    onClick={() => setTeamTierFilter(tier)}
-                  >
-                    {tier === 'all' ? t.allTx : `L${tier}`}
-                  </button>
-                ))}
+              <div
+                style={{
+                  background: "rgba(4, 24, 18, 0.78)",
+                  border: "1px solid rgba(110, 231, 183, 0.22)",
+                  borderRadius: 12,
+                  padding: "9px 12px",
+                  marginTop: 10,
+                  marginBottom: 10,
+                  fontSize: 12,
+                  color: "#a7f3d0",
+                  display: "flex",
+                  flexWrap: "wrap",
+                  justifyContent: "space-between",
+                  gap: 6,
+                }}
+              >
+                <span>Deposit: <strong style={{ color: "#ecfdf5" }}>L1 7% · L2 3%</strong></span>
+                <span style={{ opacity: 0.45 }}>|</span>
+                <span>Daily: <strong style={{ color: "#ecfdf5" }}>L1 8% · L2 4% · L3 2%</strong></span>
               </div>
-
-              <div className="vp-ref-list">
-                {visibleReferrals.map((member) => (
-                  <div className="vp-ref-row" key={member.id}>
-                    <div>
-                      <div className="vp-ref-name">@{member.name}</div>
-                      <div className="vp-ref-meta">
-                        L{member.tier} · VIP {member.vipLevel} · ${member.volumeUsdt}
-                      </div>
-                    </div>
-                    <div style={{ textAlign: 'right' }}>
-                      <div className="vp-tx-amt plus">+${member.bonusEarnedUsdt.toFixed(2)}</div>
-                      <span className={`vp-status ${member.active ? 'completed' : 'pending'}`}>
-                        {member.active ? t.enabled : t.disabled}
-                      </span>
-                    </div>
-                  </div>
-                ))}
-              </div>
-
-              
-            
-
 
               {/* VP_TEAM_MISSIONS_SUBVIEW_V1 */}
               {teamSubView === "overview" && (
@@ -2062,6 +1993,45 @@ const handleLogout = () => {
                 </section>
               )}
               {/* VP_TEAM_MISSIONS_SUBVIEW_V1_END */}
+
+              
+
+              <div className="vp-team-tabs">
+                {(['all', 1, 2, 3] as const).map((tier) => (
+                  <button
+                    key={String(tier)}
+                    className={`vp-chip ${teamTierFilter === tier ? 'active' : ''}`}
+                    onClick={() => setTeamTierFilter(tier)}
+                  >
+                    {tier === 'all' ? t.allTx : `L${tier}`}
+                  </button>
+                ))}
+              </div>
+
+              <div className="vp-ref-list">
+                {visibleReferrals.map((member) => (
+                  <div className="vp-ref-row" key={member.id}>
+                    <div>
+                      <div className="vp-ref-name">@{member.name}</div>
+                      <div className="vp-ref-meta">
+                        L{member.tier} · VIP {member.vipLevel} · ${member.volumeUsdt}
+                      </div>
+                    </div>
+                    <div style={{ textAlign: 'right' }}>
+                      <div className="vp-tx-amt plus">+${member.bonusEarnedUsdt.toFixed(2)}</div>
+                      <span className={`vp-status ${member.active ? 'completed' : 'pending'}`}>
+                        {member.active ? t.enabled : t.disabled}
+                      </span>
+                    </div>
+                  </div>
+                ))}
+              </div>
+
+              
+            
+
+
+              
 </section>
           )}
 
