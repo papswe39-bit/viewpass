@@ -151,6 +151,7 @@ const DEMO_REFERRALS: ReferralMember[] = [
 ];
 
 const VP_EXTRA_I18N: Record<string, Record<string, string>> = {
+  whitelistOk: { ru: 'Адрес белого списка для вывода сохранён.', tr: 'Çekim whitelist adresi güncellendi.', es: 'Dirección de whitelist para retiro actualizada.', de: 'Whitelist-Adresse für Auszahlungen aktualisiert.', fr: 'Adresse whitelist de retrait mise à jour.', ar: 'تم تحديث عنوان القائمة البيضاء للسحب.', pt: 'Endereço da whitelist de saque atualizado.', hi: 'निकासी व्हाइटलिस्ट पता अपडेट किया गया।' },
   myBalance: { ru: 'Мой баланс', tr: 'Bakiyem', es: 'Mi saldo', de: 'Mein Guthaben', fr: 'Mon solde', ar: 'رصيدي', pt: 'Meu saldo', hi: 'मेरा बैलेंस' },
   todayEarnings: { ru: 'Сегодняшний доход', tr: 'Bugünkü kazanç', es: 'Ganancias de hoy', de: 'Heutiger Ertrag', fr: 'Revenus du jour', ar: 'أرباح اليوم', pt: 'Ganhos de hoje', hi: 'आज की कमाई' },
   totalEarnings: { ru: 'Общий доход', tr: 'Toplam kazanç', es: 'Ganancias totales', de: 'Gesamtertrag', fr: 'Revenus totaux', ar: 'إجمالي الأرباح', pt: 'Ganhos totais', hi: 'कुल कमाई' },
@@ -392,7 +393,7 @@ export default function App() {
     confirmPass: t.confirmPass,
     changePass: t.changePass,
     twoFaUpdated: isKa ? '2FA სტატუსი განახლდა.' : '2FA status updated.',
-    whitelistOk: isKa ? 'გატანის whitelist მისამართი შენახულია.' : 'Withdrawal whitelist address updated.',
+    whitelistOk: vpT(state.lang, 'whitelistOk', 'გატანის whitelist მისამართი შენახულია.', 'Withdrawal whitelist address updated.'),
     passShort: isKa
       ? 'მიმდინარე პაროლი სავალდებულოა; ახალი — მინ. 6 სიმბოლო.'
       : 'Current password required; new password min 6 chars.',
