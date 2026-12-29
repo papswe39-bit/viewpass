@@ -10,7 +10,10 @@ export interface RemoteDailyCycleRecord {
   updatedAt: string;
 }
 
-export async function fetchRemoteDailyCycle(userId: string): Promise<RemoteDailyCycleRecord | null> {
+export async function fetchRemoteDailyCycle(
+  userId: string,
+  expectedCycleKey?: string
+): Promise<RemoteDailyCycleRecord | null> {
   const { data, error } = await supabase
     .from('user_daily_cycles')
     .select('cycle_key, vip_level, quota, completed_count, videos_json, updated_at')
@@ -19,8 +22,13 @@ export async function fetchRemoteDailyCycle(userId: string): Promise<RemoteDaily
 
   if (error || !data) return null;
 
+  const cycleKey = String(data.cycle_key ?? '');
+  if (expectedCycleKey && cycleKey !== expectedCycleKey) {
+    return null;
+  }
+
   return {
-    cycleKey: String(data.cycle_key),
+    cycleKey,
     vipLevel: Number(data.vip_level ?? 1),
     quota: Number(data.quota ?? 2),
     completedCount: Number(data.completed_count ?? 0),
