@@ -1323,7 +1323,7 @@ const handleLogout = () => {
                 className="vp-card vp-balance-card vp-mobile-only-balance"
                 style={{
                   background:
-                    "radial-gradient(circle at 82% 28%, rgba(16, 185, 129, 0.24), rgba(6, 38, 29, 0.94) 56%, rgba(8, 17, 14, 0.98) 100%)",
+                    "radial-gradient(circle at 75% 15%, rgba(16, 185, 129, 0.14), rgba(5, 29, 22, 0.96) 58%, rgba(6, 13, 11, 0.99) 100%)",
                   border: "1px solid rgba(52, 211, 153, 0.24)",
                   boxShadow: "0 14px 32px rgba(0, 0, 0, 0.42)",
                 }}
