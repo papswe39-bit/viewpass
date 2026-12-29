@@ -12,9 +12,10 @@ export interface VideoCatalogItem {
 }
 
 const SAFE_EMBED_IDS = [
-  'aqz-KE-bpKQ',
-  'M7lc1UVf-VE',
-  'jNQXAC9IVRw',
+  'ysz5S6PUM-U',
+  'LXb3EKWsInQ',
+  '3JZ_D3ELwOQ',
+  'kJQP7kiw5Fk',
 ];
 
 function buildEmbedUrl(youtubeId: string, autoplay: boolean): string {
@@ -24,9 +25,13 @@ function buildEmbedUrl(youtubeId: string, autoplay: boolean): string {
     playsinline: '1',
     rel: '0',
     modestbranding: '1',
+    enablejsapi: '1',
   });
-  const origin = typeof window !== "undefined" && window.location && window.location.origin ? "&origin=" + encodeURIComponent(window.location.origin) : "";
-  return "https://www.youtube.com/embed/" + youtubeId + "?" + params.toString() + origin;
+  const origin =
+    typeof window !== "undefined" && window.location && window.location.origin
+      ? "&origin=" + encodeURIComponent(window.location.origin)
+      : "";
+  return "https://www.youtube-nocookie.com/embed/" + youtubeId + "?" + params.toString() + origin;
 }
 
 const POOL_SEED: Array<{
@@ -39,11 +44,11 @@ const POOL_SEED: Array<{
   { id: 'vid-smart-contract', titleKey: 'smartContract', defaultTitle: 'Task #1', youtubeId: 'aqz-KE-bpKQ', durationSec: 20 },
   { id: 'vid-web3-security', titleKey: 'web3Security', defaultTitle: 'Task #2', youtubeId: 'M7lc1UVf-VE', durationSec: 20 },
   { id: 'vid-liquidity', titleKey: 'liquidity', defaultTitle: 'Task #3', youtubeId: 'jNQXAC9IVRw', durationSec: 20 },
-  { id: 'vid-stability', titleKey: 'stability', defaultTitle: 'Task #4', youtubeId: 'aqz-KE-bpKQ', durationSec: 20 },
-  { id: 'vid-cross-chain', titleKey: 'crossChain', defaultTitle: 'Task #5', youtubeId: 'M7lc1UVf-VE', durationSec: 20 },
-  { id: 'vid-audit', titleKey: 'audit', defaultTitle: 'Task #6', youtubeId: 'jNQXAC9IVRw', durationSec: 20 },
-  { id: 'vid-oracle', titleKey: 'oracles', defaultTitle: 'Task #7', youtubeId: 'aqz-KE-bpKQ', durationSec: 20 },
-  { id: 'vid-fees', titleKey: 'fees', defaultTitle: 'Task #8', youtubeId: 'M7lc1UVf-VE', durationSec: 20 },
+  { id: 'vid-stability', titleKey: 'stability', defaultTitle: 'Task #4', youtubeId: 'ysz5S6PUM-U', durationSec: 20 },
+  { id: 'vid-cross-chain', titleKey: 'crossChain', defaultTitle: 'Task #5', youtubeId: 'dQw4w9WgXcQ', durationSec: 20 },
+  { id: 'vid-audit', titleKey: 'audit', defaultTitle: 'Task #6', youtubeId: 'LXb3EKWsInQ', durationSec: 20 },
+  { id: 'vid-oracle', titleKey: 'oracles', defaultTitle: 'Task #7', youtubeId: '3JZ_D3ELwOQ', durationSec: 20 },
+  { id: 'vid-fees', titleKey: 'fees', defaultTitle: 'Task #8', youtubeId: 'kJQP7kiw5Fk', durationSec: 20 },
 ];
 
 export const DAILY_VIDEO_POOL: VideoCatalogItem[] = POOL_SEED.map((item, idx) => {
@@ -57,7 +62,7 @@ export const DAILY_VIDEO_POOL: VideoCatalogItem[] = POOL_SEED.map((item, idx) =>
     defaultTitle: item.defaultTitle,
     durationSec: item.durationSec ?? 20,
     youtubeId: item.youtubeId,
-    videoUrl: buildEmbedUrl(item.youtubeId, false),
+    videoUrl: `https://www.youtube.com/watch?v=${item.youtubeId}`,
     fallbackIds: Array.from(new Set(fallbacks)),
   };
 });
