@@ -744,7 +744,7 @@ function AppInner() {
             },
           };
         }
-        if (cycleChanged || quotaMismatch) {
+        if (cycleChanged && !prev.activeVideoModalId) {
           return {
             ...prev,
             cycle: {
@@ -1113,7 +1113,7 @@ function AppInner() {
                 src={resolveVideoThumbnail(video)}
                 alt={getVideoTitle(video)}
                 loading="eager"
-                decoding="sync"
+                decoding="async"
                 style={{ position: 'absolute', inset: 0, width: '100%', height: '100%', objectFit: 'cover', pointerEvents: 'none' }}
               />
               <div style={{ position: 'absolute', inset: 0, background: 'linear-gradient(180deg, rgba(10, 16, 13, 0.16), rgba(10, 16, 13, 0.58))', pointerEvents: 'none' }} />
@@ -1138,8 +1138,12 @@ function AppInner() {
             </div>
 
             <button
+              type="button"
               className={`vp-pill-btn ${video.confirmed ? 'done' : ''}`}
-              onClick={() => openVideoModal(video.id)}
+              onClick={(e) => {
+                e.stopPropagation();
+                openVideoModal(video.id);
+              }}
               disabled={video.confirmed}
             >
               {video.confirmed ? t.completed : t.watch}
