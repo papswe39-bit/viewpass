@@ -420,7 +420,7 @@ function AppInner() {
     let todaySum = 0;
     let totalSum = 0;
 
-    for (const tx of state.transactions || []) {
+    for (const tx of (Array.isArray(state.transactions) ? state.transactions : [])) {
       const txType = String((tx as { type?: string }).type || "");
       const status = String((tx as { status?: string }).status || "completed");
       if (!earningTypes.has(txType)) continue;
@@ -488,10 +488,10 @@ function AppInner() {
 
   const isKa = state.lang === 'ka';
   const t = COPY[state.lang] ?? COPY.en;
-  const effectiveQuota = state.cycle.quota > 0 ? state.cycle.quota : (VIP_DAILY_VIDEO_QUOTA[state.profile.vipLevel] ?? 2);
+  const effectiveQuota = (state.cycle?.quota ?? 0) > 0 ? (state.cycle?.quota ?? 0) : (VIP_DAILY_VIDEO_QUOTA[(state.profile?.vipLevel ?? 1)] ?? 2);
   const currentLangMeta = LANG_OPTIONS.find((l) => l.code === state.lang) ?? LANG_OPTIONS[0];
   const currentVipPkg =
-    VIP_PACKAGES.find((p) => p.level === state.profile.vipLevel) ?? VIP_PACKAGES[0];
+    VIP_PACKAGES.find((p) => p.level === (state.profile?.vipLevel ?? 1)) ?? VIP_PACKAGES[0];
   const rewardPerVideo = Number(
     (
       currentVipPkg.perViewUsdt ??
@@ -506,7 +506,7 @@ function AppInner() {
     (async () => {
       const rows = await fetchDailyVideosFromSupabase({
         userId,
-        vipLevel: state.profile.vipLevel,
+        vipLevel: (state.profile?.vipLevel ?? 1),
         dailyQuota: effectiveQuota,
         antiRepeatDays: 7,
       });
@@ -533,7 +533,7 @@ function AppInner() {
     return () => {
       cancelled = true;
     };
-  }, [authSession?.email, state.profile?.id, state.cycle.cycleKey, state.profile.vipLevel, effectiveQuota]);
+  }, [authSession?.email, state.profile?.id, state.cycle.cycleKey, (state.profile?.vipLevel ?? 1), effectiveQuota]);
 
   const FALLBACK_VIDEO_KEYS = [
     'smartContract',
@@ -819,8 +819,8 @@ function AppInner() {
   const activateVip = (pkg: VipPackage) => {
     if (!pkg.active || pkg.comingSoon) return;
     const level = pkg.level as VipActiveLevel;
-    if (state.profile.vipLevel === level) return;
-    if (state.balance.availableUsdt < pkg.priceUsdt) {
+    if ((state.profile?.vipLevel ?? 1) === level) return;
+    if ((state.balance?.availableUsdt ?? 0) < pkg.priceUsdt) {
       showToast(t.insufficientBalance);
       return;
     }
@@ -960,7 +960,7 @@ function AppInner() {
 
   const handleWithdrawSubmit = (e: React.FormEvent) => {
     e.preventDefault();
-    if (!state.profile.vipLevel || state.profile.vipLevel < 1) {
+    if (!(state.profile?.vipLevel ?? 1) || (state.profile?.vipLevel ?? 1) < 1) {
       showToast(vpT(state.lang, 'auto_QWN0aXZl', 'გატანისთვის საჭიროა აქტიური VIP პაკეტი', 'Active VIP package required to withdraw'));
       return;
     }
@@ -982,7 +982,7 @@ function AppInner() {
     const fee = Number((amount * (financeConfig.withdrawFeePercent / 100)).toFixed(2));
     const grossWithdrawUsdt = Number((amount).toFixed(2));
 
-    if (grossWithdrawUsdt > state.balance.availableUsdt) {
+    if (grossWithdrawUsdt > (state.balance?.availableUsdt ?? 0)) {
       showToast(t.insufficientBalance);
       return;
     }
@@ -1066,7 +1066,7 @@ function AppInner() {
               className="vp-task-thumb"
               style={{ backgroundImage: `linear-gradient(180deg, rgba(10, 16, 13, 0.16), rgba(10, 16, 13, 0.58)), url(${resolveVideoThumbnail(video)})`, backgroundSize: 'cover', backgroundPosition: 'center' }}
             >
-              <span className="vp-task-thumb-tag">VIP {state.profile.vipLevel}</span>
+              <span className="vp-task-thumb-tag">VIP {(state.profile?.vipLevel ?? 1)}</span>
               <span className="vp-task-thumb-play">
                 <Play size={18} fill="currentColor" />
               </span>
@@ -1105,7 +1105,7 @@ function AppInner() {
         <>
           <div style={{ display: "flex", alignItems: "center", gap: 10 }}>
             <div className="vp-balance-amount">
-              {hideBalance ? "$••••" : `${state.balance.availableUsdt.toFixed(2)}`}
+              {hideBalance ? "$••••" : `${(state.balance?.availableUsdt ?? 0).toFixed(2)}`}
             </div>
             <button
               type="button"
@@ -1339,7 +1339,7 @@ function AppInner() {
                 className="vp-pill-btn"
                 onClick={() => {
                   const factor = 1 + financeConfig.withdrawFeePercent / 100;
-                  const maxAmt = Math.max(0, Number((state.balance.availableUsdt / factor).toFixed(2)));
+                  const maxAmt = Math.max(0, Number(((state.balance?.availableUsdt ?? 0) / factor).toFixed(2)));
                   setWithdrawAmount(maxAmt > 0 ? String(maxAmt) : '');
                 }}
               >
@@ -1360,7 +1360,7 @@ function AppInner() {
                   : `Fee: ${previewFee.toFixed(2)} USDT · Receive: ${Math.max(0, (Number(withdrawAmount) || 0)).toFixed(2)} USDT · Total debit: ${previewTotal.toFixed(2)} USDT`}
               </div>
             </div>
-            {(!state.profile.vipLevel || state.profile.vipLevel < 1) && (
+            {(!(state.profile?.vipLevel ?? 1) || (state.profile?.vipLevel ?? 1) < 1) && (
               <div className="vp-muted" style={{ fontSize: 12 }}>
                 {isKa
                   ? 'გატანისთვის საჭიროა აქტიური VIP პაკეტი.'
@@ -1477,7 +1477,7 @@ function AppInner() {
             {state.profile.handle}
           </div>
           <div style={{ fontSize: '1.05rem', fontWeight: 800 }}>
-            VIP {state.profile.vipLevel} · {state.cycle.completedCount}/{effectiveQuota}
+            VIP {(state.profile?.vipLevel ?? 1)} · {(state.cycle?.completedCount ?? 0)}/{effectiveQuota}
           </div>
 
           <div style={{ display: 'flex', flexDirection: 'column', gap: 4, marginTop: 4 }}>
@@ -1530,7 +1530,7 @@ function AppInner() {
                 <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: 14 }}>
                   <div style={{ display: "flex", alignItems: "center", gap: 7 }}>
                     <span style={{ fontSize: 32, fontWeight: 800, color: "#ffffff", lineHeight: 1 }}>
-                      {hideBalance ? "••••" : state.balance.availableUsdt.toFixed(2)}
+                      {hideBalance ? "••••" : (state.balance?.availableUsdt ?? 0).toFixed(2)}
                     </span>
                     <span style={{ fontSize: 16, fontWeight: 700, color: "#ffffff", marginLeft: 2 }}>USDT</span>
                     <button
@@ -1646,7 +1646,7 @@ function AppInner() {
 
                 <div className="vp-cycle-bar" style={{ marginTop: 10 }}>
                   <span>● {t.cycleActive}</span>
-                  <span>{formatTimer(state.cycle.secondsRemaining)}</span>
+                  <span>{formatTimer((state.cycle?.secondsRemaining ?? 0))}</span>
                 </div>
               </section>
 
@@ -1670,7 +1670,7 @@ function AppInner() {
                 <div className="vp-section-head">
                   <h2 className="vp-section-title">{t.dailyVideos}</h2>
                   <span className="vp-task-meta">
-                    {state.cycle.completedCount}/{effectiveQuota}
+                    {(state.cycle?.completedCount ?? 0)}/{effectiveQuota}
                   </span>
                 </div>
                 {renderVideoList(false)}
@@ -1686,7 +1686,7 @@ function AppInner() {
                   <div className="vp-team-cta-left">
                     <span className="vp-team-cta-title">
                       {(Array.isArray(state.transactions) ? (Array.isArray(state.transactions) ? state.transactions.length : 0) : 0) > 0
-                        ? `${t.recentTx}: ${(Array.isArray(state.transactions) ? (Array.isArray(state.transactions) ? state.transactions.length : 0) : 0)} · +${(Array.isArray(state.transactions) ? state.transactions : []).reduce((sum, tx) => sum + (tx.type === 'withdrawal' ? -tx.amountUsdt : tx.amountUsdt), 0).toFixed(2)} USDT`
+                        ? `${t.recentTx}: ${(Array.isArray(state.transactions) ? (Array.isArray(state.transactions) ? state.transactions.length : 0) : 0)} · +${(Array.isArray(state.transactions) ? state.transactions : []).reduce((sum, tx) => sum + (tx.type === 'withdrawal' ? -(Number(tx.amountUsdt) || 0) : (Number(tx.amountUsdt) || 0)), 0).toFixed(2)} USDT`
                         : t.recentTx}
                     </span>
                   </div>
@@ -2011,15 +2011,15 @@ function AppInner() {
                 <div className="vp-section-head" style={{ marginBottom: 0 }}>
                   <h2 className="vp-section-title">{t.dailyVideos}</h2>
                   <span className="vp-tether-badge" style={{ flexShrink: 0, fontSize: 10.5, padding: "4px 8px", gap: 4, whiteSpace: "nowrap" }}>
-                    {state.cycle.completedCount}/{effectiveQuota}
+                    {(state.cycle?.completedCount ?? 0)}/{effectiveQuota}
                   </span>
                 </div>
 
                 <div className="vp-progress" style={{ margin: 0 }}>
                   <div
                     style={{ width: `${
-                        state.cycle.quota > 0
-                          ? Math.min(100, (state.cycle.completedCount / state.cycle.quota) * 100)
+                        (state.cycle?.quota ?? 0) > 0
+                          ? Math.min(100, ((state.cycle?.completedCount ?? 0) / (state.cycle?.quota ?? 0)) * 100)
                           : 0
                       }%` }}
                   />
@@ -2027,11 +2027,11 @@ function AppInner() {
 
                 <div className="vp-tasks-stats">
                   <div className="vp-stat-box">
-                    <div className="vp-stat-value">VIP {state.profile.vipLevel}</div>
+                    <div className="vp-stat-value">VIP {(state.profile?.vipLevel ?? 1)}</div>
                   </div>
                   <div className="vp-stat-box">
                     <div className="vp-stat-label">{t.cycleRemaining}</div>
-                    <div className="vp-stat-value">{formatTimer(state.cycle.secondsRemaining)}</div>
+                    <div className="vp-stat-value">{formatTimer((state.cycle?.secondsRemaining ?? 0))}</div>
                   </div>
                   <div className="vp-stat-box">
                     <div className="vp-stat-label">{t.rewardLabel}</div>
@@ -2061,7 +2061,7 @@ function AppInner() {
             <section className="vp-card">
               <div className="vp-vip-grid">
                 {VIP_PACKAGES.map((pkg) => {
-                  const isCurrent = state.profile.vipLevel === pkg.level;
+                  const isCurrent = (state.profile?.vipLevel ?? 1) === pkg.level;
                   const isLocked = !pkg.active || Boolean(pkg.comingSoon);
                   return (
                     <div
@@ -2149,7 +2149,7 @@ function AppInner() {
                     </div>
                     <div style={{ display: "flex", alignItems: "baseline", gap: 8, marginBottom: 14 }}>
                       <span style={{ fontSize: 34, fontWeight: 800, color: "#ffffff", lineHeight: 1 }}>
-                        {state.balance.availableUsdt.toFixed(2)}
+                        {(state.balance?.availableUsdt ?? 0).toFixed(2)}
                       </span>
                       <span style={{ fontSize: 16, fontWeight: 700, color: "#d1fae5" }}>USDT</span>
                     </div>
@@ -2240,7 +2240,7 @@ function AppInner() {
                     <span
                       style={{ background: "rgba(16, 185, 129, 0.14)", border: "1px solid rgba(110, 231, 183, 0.32)", color: "#a7f3d0", borderRadius: 999, padding: "5px 11px", fontSize: 12, fontWeight: 600, whiteSpace: "nowrap" }}
                     >
-                      ● {state.balance.availableUsdt.toFixed(2)} USDT
+                      ● {(state.balance?.availableUsdt ?? 0).toFixed(2)} USDT
                     </span>
                   </div>
 
@@ -2366,7 +2366,7 @@ function AppInner() {
                       {vpT(state.lang, 'availBal', 'ხელმისაწვდომი ბალანსი', 'Available balance')}
                     </span>
                     <strong style={{ color: "#ffffff", fontSize: 16, fontWeight: 800 }}>
-                      {state.balance.availableUsdt.toFixed(2)} USDT
+                      {(state.balance?.availableUsdt ?? 0).toFixed(2)} USDT
                     </strong>
                   </div>
 
@@ -2401,7 +2401,7 @@ function AppInner() {
                       <button
                         type="button"
                         onClick={() => {
-                          const maxAmt = Math.max(0, Number(state.balance.availableUsdt.toFixed(2)));
+                          const maxAmt = Math.max(0, Number((state.balance?.availableUsdt ?? 0).toFixed(2)));
                           setWithdrawAmount(maxAmt > 0 ? String(maxAmt) : "");
                         }}
                         style={{ background: "rgba(16, 185, 129, 0.18)", border: "1px solid rgba(110, 231, 183, 0.38)", color: "#d1fae5", borderRadius: 10, padding: "11px 14px", fontSize: 12, fontWeight: 700, cursor: "pointer", whiteSpace: "nowrap" }}
@@ -2460,17 +2460,17 @@ function AppInner() {
               <div className="vp-profile-kpis">
                 <div className="vp-stat-box">
                   <div className="vp-stat-label">{vpT(state.lang, 'tierStatus', 'დონის სტატუსი', 'Tier status')}</div>
-                  <div className="vp-stat-value"><span style={{ display: "inline-flex", alignItems: "center", gap: 6 }}><Crown size={15} color="#34d399" />VIP {state.profile.vipLevel}</span></div>
+                  <div className="vp-stat-value"><span style={{ display: "inline-flex", alignItems: "center", gap: 6 }}><Crown size={15} color="#34d399" />VIP {(state.profile?.vipLevel ?? 1)}</span></div>
                 </div>
                 <div className="vp-stat-box">
                   <div className="vp-stat-label">{t.completedToday}</div>
                   <div className="vp-stat-value gold">
-                    {state.cycle.completedCount}/{effectiveQuota}
+                    {(state.cycle?.completedCount ?? 0)}/{effectiveQuota}
                   </div>
                 </div>
                 <div className="vp-stat-box">
                   <div className="vp-stat-label">{t.available}</div>
-                  <div className="vp-stat-value">${state.balance.availableUsdt.toFixed(0)}</div>
+                  <div className="vp-stat-value">${(state.balance?.availableUsdt ?? 0).toFixed(0)}</div>
                 </div>
               </div>
 
@@ -2661,14 +2661,14 @@ function AppInner() {
               </span>
             </div>
 
-            <div className="vp-balance-amount">${state.balance.availableUsdt.toFixed(2)}</div>
+            <div className="vp-balance-amount">${(state.balance?.availableUsdt ?? 0).toFixed(2)}</div>
             <div className="vp-balance-sub">
               {t.available}
             </div>
 
             <div className="vp-cycle-bar">
               <span>● {t.cycleActive}</span>
-              <span>{formatTimer(state.cycle.secondsRemaining)}</span>
+              <span>{formatTimer((state.cycle?.secondsRemaining ?? 0))}</span>
             </div>
 
             {renderBalanceControls(false)}
@@ -2720,7 +2720,7 @@ function AppInner() {
               <div>
                 <div className="vp-drawer-title">{t.drawerTitle}</div>
                 <div className="vp-drawer-sub">
-                  VIP {state.profile.vipLevel} · ${state.balance.availableUsdt.toFixed(2)}
+                  VIP {(state.profile?.vipLevel ?? 1)} · ${(state.balance?.availableUsdt ?? 0).toFixed(2)}
                 </div>
               </div>
               <button
