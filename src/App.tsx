@@ -135,24 +135,26 @@ function buildRotatingVideosForCycle(quota: number, cycleKey: string): DailyVide
 }
 
 function mapSupabaseRowsToVideoTasks(
-  rows: DailyVideoTaskRow[],
-  prevVideos: DailyVideoTask[]
+  rows: DailyVideoTaskRow[] | null | undefined,
+  prevVideos: DailyVideoTask[] | null | undefined
 ): DailyVideoTask[] {
-  const prevById = new Map(prevVideos.map((v) => [v.id, v]));
+  const safePrev = Array.isArray(prevVideos) ? prevVideos : [];
+  if (!Array.isArray(rows) || rows.length === 0) return safePrev;
+  const prevById = new Map(safePrev.map((v) => [v.id, v]));
 
   return rows.map((row, idx) => {
     const prev = prevById.get(row.video_id);
     const confirmed = Boolean(row.confirmed_at) || Boolean(prev?.confirmed);
-    const watchedSec = Math.max(row.watched_sec ?? 0, prev?.watchedSec ?? 0);
+    const watchedSec = Math.max(Number(row.watched_sec ?? 0) || 0, Number(prev?.watchedSec ?? 0) || 0);
 
     return {
       ...(prev ?? {}),
       id: row.video_id,
-      slotIndex: (row.slot_index ?? idx) + 1,
+      slotIndex: (Number(row.slot_index ?? idx) || idx) + 1,
       titleKey: row.title_key,
-      title: row.fallback_title,
-      videoUrl: row.playback_url,
-      durationSec: row.duration_sec || 30,
+      title: row.fallback_title || prev?.title || "Video",
+      videoUrl: row.playback_url || prev?.videoUrl || "",
+      durationSec: Number(row.duration_sec) || Number(prev?.durationSec) || 30,
       watchedSec,
       confirmed,
       confirmedAt: row.confirmed_at ?? prev?.confirmedAt,
@@ -318,7 +320,7 @@ function loadInitialState(): PlatformState {
       transactions:
         Array.isArray(parsed.transactions) && parsed.transactions.length > 0
           ? parsed.transactions
-          : INITIAL_STATE.transactions,
+          : (Array.isArray(INITIAL_STATE.transactions) ? INITIAL_STATE.transactions : []),
     };
   } catch {
     return {
@@ -982,10 +984,11 @@ export default function App() {
       ? Number((parsedWithdrawPreview + previewFee).toFixed(2))
       : 0;
 
+  const safeTx = Array.isArray(state.transactions) ? state.transactions : [];
   const filteredTx =
     txFilter === 'all'
-      ? state.transactions
-      : state.transactions.filter((tx) => tx.type === txFilter);
+      ? safeTx
+      : safeTx.filter((tx) => tx.type === txFilter);
 
   const visibleReferrals =
     teamTierFilter === 'all'
@@ -1006,7 +1009,7 @@ export default function App() {
     { id: 'profile', label: t.nav.profile, Icon: User },
   ];
 
-  const visibleVideos = state.videos.filter((v) => {
+  const visibleVideos = (Array.isArray(state.videos) ? state.videos : []).filter((v) => {
     if (taskFilter === 'pending') return !v.confirmed;
     if (taskFilter === 'done') return v.confirmed;
     return true;
@@ -1014,7 +1017,7 @@ export default function App() {
 
   const renderVideoList = (showProgress: boolean) => (
     <div className="vp-task-list">
-      {visibleVideos.map((video) => {
+      {(visibleVideos ?? []).map((video) => {
         const pct = Math.min(100, (video.watchedSec / video.durationSec) * 100);
         return (
           <div className={`vp-task-card ${video.confirmed ? 'is-done' : ''}`} key={video.id}>
@@ -2149,7 +2152,7 @@ export default function App() {
                         </button>
                       ))}
                     </div>
-                    {filteredTx.map((tx) => (
+                    {(filteredTx ?? []).map((tx) => (
                       <div className="vp-tx-item" key={tx.id}>
                         <div className="vp-tx-left">
                           <div className={`vp-tx-icon ${tx.type}`}>
