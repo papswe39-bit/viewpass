@@ -2183,7 +2183,7 @@ const handleLogout = () => {
                     style={{ background: "rgba(15, 23, 42, 0.45)", border: "1px solid rgba(148, 163, 184, 0.2)", borderRadius: 12, padding: "10px 12px", fontSize: 12, color: "#cbd5e1", lineHeight: 1.45 }}
                   >
                     {(state as { lang?: string }).lang === "en"
-                      ? "Unique address is generated after entering amount · No manual hash required"
+                      ? "Unique address is generated after entering amount"
                       : vpT(state.lang, 'depositNoHash', 'უნიკალური მისამართი გენერირდება თანხის შემდეგ', 'Unique address is generated after amount')}
                   </div>
 
