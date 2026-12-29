@@ -41,9 +41,9 @@ const POOL_SEED: Array<{
   youtubeId: string;
   durationSec?: number;
 }> = [
-  { id: 'vid-smart-contract', titleKey: 'smartContract', defaultTitle: 'Task #1', youtubeId: 'aqz-KE-bpKQ', durationSec: 20 },
-  { id: 'vid-web3-security', titleKey: 'web3Security', defaultTitle: 'Task #2', youtubeId: 'M7lc1UVf-VE', durationSec: 20 },
-  { id: 'vid-liquidity', titleKey: 'liquidity', defaultTitle: 'Task #3', youtubeId: 'jNQXAC9IVRw', durationSec: 20 },
+  { id: 'vid-smart-contract', titleKey: 'smartContract', defaultTitle: 'Task #1', youtubeId: 'ysz5S6PUM-U', durationSec: 20 },
+  { id: 'vid-web3-security', titleKey: 'web3Security', defaultTitle: 'Task #2', youtubeId: 'LXb3EKWsInQ', durationSec: 20 },
+  { id: 'vid-liquidity', titleKey: 'liquidity', defaultTitle: 'Task #3', youtubeId: '3JZ_D3ELwOQ', durationSec: 20 },
   { id: 'vid-stability', titleKey: 'stability', defaultTitle: 'Task #4', youtubeId: 'ysz5S6PUM-U', durationSec: 20 },
   { id: 'vid-cross-chain', titleKey: 'crossChain', defaultTitle: 'Task #5', youtubeId: 'dQw4w9WgXcQ', durationSec: 20 },
   { id: 'vid-audit', titleKey: 'audit', defaultTitle: 'Task #6', youtubeId: 'LXb3EKWsInQ', durationSec: 20 },
