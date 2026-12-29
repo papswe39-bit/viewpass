@@ -1396,8 +1396,6 @@ const handleLogout = () => {
                 </div>
               </section>
 
-              <section className="vp-card">
-              </section>
 
               <button
                 type="button"
