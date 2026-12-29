@@ -354,7 +354,47 @@ async function syncDailyCycleNow(payload: {
   }
 }
 
-export default function App() {
+
+import type { ErrorInfo, ReactNode } from "react";
+import { Component } from "react";
+
+class AppErrorBoundary extends Component<
+  { children: ReactNode },
+  { error: Error | null }
+> {
+  constructor(props: { children: ReactNode }) {
+    super(props);
+    this.state = { error: null };
+  }
+  static getDerivedStateFromError(error: Error) {
+    return { error };
+  }
+  componentDidCatch(error: Error, info: ErrorInfo) {
+    console.error("AppErrorBoundary caught:", error, info);
+  }
+  render() {
+    if (this.state.error) {
+      return (
+        <div style={{ padding: 24, color: "#fca5a5", background: "#0b1411", minHeight: "100vh", fontFamily: "monospace" }}>
+          <h3>Render Error</h3>
+          <pre style={{ whiteSpace: "pre-wrap" }}>{this.state.error.message}</pre>
+          <button
+            type="button"
+            onClick={() => {
+              try { localStorage.removeItem("vp_viewpass_state_v2"); } catch {}
+              location.reload();
+            }}
+          >
+            Reset State & Reload
+          </button>
+        </div>
+      );
+    }
+    return this.props.children;
+  }
+}
+
+function AppInner() {
   const [state, setState] = useState<PlatformState>(loadInitialState);
   const [hideBalance, setHideBalance] = useState(false);
   const [financeConfig] = useState<FinanceConfig>(loadFinanceConfig);
@@ -705,7 +745,7 @@ export default function App() {
     return () => window.clearInterval(id);
   }, [state.activeVideoModalId, videoPlaying]);
 
-  const activeVideo = state.videos.find((v) => v.id === state.activeVideoModalId) ?? null;
+  const activeVideo = (Array.isArray(state.videos) ? state.videos : []).find((v) => v.id === state.activeVideoModalId) ?? null;
 
   const openScreen = (next: ScreenView) => {
     setLangMenuOpen(false);
@@ -1644,8 +1684,8 @@ export default function App() {
                 >
                   <div className="vp-team-cta-left">
                     <span className="vp-team-cta-title">
-                      {state.transactions.length > 0
-                        ? `${t.recentTx}: ${state.transactions.length} · +${state.transactions.reduce((sum, tx) => sum + (tx.type === 'withdrawal' ? -tx.amountUsdt : tx.amountUsdt), 0).toFixed(2)} USDT`
+                      {(Array.isArray(state.transactions) ? state.transactions.length : 0) > 0
+                        ? `${t.recentTx}: ${(Array.isArray(state.transactions) ? state.transactions.length : 0)} · +${(Array.isArray(state.transactions) ? state.transactions : []).reduce((sum, tx) => sum + (tx.type === 'withdrawal' ? -tx.amountUsdt : tx.amountUsdt), 0).toFixed(2)} USDT`
                         : t.recentTx}
                     </span>
                   </div>
@@ -2816,5 +2856,13 @@ export default function App() {
 
       {toast && <div className="vp-toast">{toast}</div>}
     </div>
+  );
+}
+
+export default function App() {
+  return (
+    <AppErrorBoundary>
+      <AppInner />
+    </AppErrorBoundary>
   );
 }
