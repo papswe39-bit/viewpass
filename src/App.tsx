@@ -169,10 +169,22 @@ function mapSupabaseRowsToVideoTasks(
   for (const item of mapped) {
     if (!byId.has(item.id)) byId.set(item.id, item);
   }
-  const sorted = Array.from(byId.values()).sort(
-    (a, b) => (Number(a.slotIndex) || 0) - (Number(b.slotIndex) || 0)
-  );
-  return sorted.map((item, i) => ({ ...item, slotIndex: i + 1 }));
+  const prevOrder = new Map(safePrev.map((v, i) => [v.id, i]));
+  const sorted = Array.from(byId.values()).sort((a, b) => {
+    const ia = prevOrder.has(a.id) ? prevOrder.get(a.id)! : Number.MAX_SAFE_INTEGER;
+    const ib = prevOrder.has(b.id) ? prevOrder.get(b.id)! : Number.MAX_SAFE_INTEGER;
+    if (ia !== ib) return ia - ib;
+    return (Number(a.slotIndex) || 0) - (Number(b.slotIndex) || 0);
+  });
+  return sorted.map((item, i) => {
+    const prev = prevById.get(item.id);
+    return {
+      ...item,
+      slotIndex: i + 1,
+      title: item.title || prev?.title || "Video",
+      videoUrl: item.videoUrl || prev?.videoUrl || "",
+    };
+  });
 }
 
 type ScreenView = NavTab | 'team';
@@ -577,6 +589,26 @@ function AppInner() {
           });
         if (
           sameVideos &&
+          prev.cycle.cycleKey === nextCycleKey &&
+          prev.cycle.quota === rows.length &&
+          prev.cycle.completedCount === completedCount
+        ) {
+          return prev;
+        }
+        const sameIdsAndProgress =
+          prevList.length === nextVideos.length &&
+          prevList.every((v, i) => {
+            const n = nextVideos[i];
+            return (
+              n &&
+              v.id === n.id &&
+              v.confirmed === n.confirmed &&
+              v.watchedSec === n.watchedSec &&
+              v.durationSec === n.durationSec
+            );
+          });
+        if (
+          sameIdsAndProgress &&
           prev.cycle.cycleKey === nextCycleKey &&
           prev.cycle.quota === rows.length &&
           prev.cycle.completedCount === completedCount
