@@ -248,6 +248,34 @@ export default function App() {
   const [embedFallbackIdx, setEmbedFallbackIdx] = useState(0);
   const [taskFilter, setTaskFilter] = useState<'all' | 'pending' | 'done'>('all');
     const [balanceSubView, setBalanceSubView] = useState<'overview' | 'deposit' | 'withdraw'>('overview');
+
+  const { todayEarnedUsdt, totalEarnedUsdt } = useMemo(() => {
+    const todayUtc = new Date().toISOString().slice(0, 10);
+    const earningTypes = new Set(["reward", "referral", "commission"]);
+    let todaySum = 0;
+    let totalSum = 0;
+
+    for (const tx of state.transactions || []) {
+      const txType = String((tx as { type?: string }).type || "");
+      const status = String((tx as { status?: string }).status || "completed");
+      if (!earningTypes.has(txType)) continue;
+      if (status === "failed" || status === "cancelled" || status === "pending") continue;
+
+      const amt = Number((tx as { amountUsdt?: number }).amountUsdt ?? 0);
+      if (!Number.isFinite(amt) || amt <= 0) continue;
+
+      totalSum += amt;
+      const createdAt = String((tx as { createdAt?: string }).createdAt || "");
+      if (createdAt.startsWith(todayUtc)) {
+        todaySum += amt;
+      }
+    }
+
+    return {
+      todayEarnedUsdt: Number(todaySum.toFixed(2)),
+      totalEarnedUsdt: Number(totalSum.toFixed(2)),
+    };
+  }, [state.transactions]);
   const [txFilter, setTxFilter] = useState<'all' | TransactionType>('all');
   const [teamTierFilter, setTeamTierFilter] = useState<'all' | ReferralTier>('all');
   const [withdrawAmount, setWithdrawAmount] = useState('');
@@ -1470,7 +1498,7 @@ const handleLogout = () => {
                       {(state as { lang?: string }).lang === "en" ? "Today's Earnings" : "დღევანდელი შემოსავალი"}
                     </div>
                     <div style={{ fontSize: 13, fontWeight: 700, color: "#ffffff", marginTop: 1 }}>
-                      {hideBalance ? "•••• USDT" : `${Number((state as { todayEarnedUsdt?: number }).todayEarnedUsdt ?? 0).toFixed(2)} USDT`}
+                      {hideBalance ? "•••• USDT" : `${todayEarnedUsdt.toFixed(2)} USDT`}
                     </div>
                   </div>
                   <div style={{ width: 1, height: 22, backgroundColor: "rgba(255, 255, 255, 0.15)", margin: "0 10px" }} />
@@ -1479,7 +1507,7 @@ const handleLogout = () => {
                       {(state as { lang?: string }).lang === "en" ? "Total Earnings" : "ჯამური შემოსავალი"}
                     </div>
                     <div style={{ fontSize: 13, fontWeight: 700, color: "#ffffff", marginTop: 1 }}>
-                      {hideBalance ? "•••• USDT" : `${Number((state as { totalEarnedUsdt?: number }).totalEarnedUsdt ?? 0).toFixed(2)} USDT`}
+                      {hideBalance ? "•••• USDT" : `${totalEarnedUsdt.toFixed(2)} USDT`}
                     </div>
                   </div>
                 </div>
@@ -1905,7 +1933,7 @@ const handleLogout = () => {
                       {(state as { lang?: string }).lang === "en" ? "Today's Earnings" : "დღევანდელი შემოსავალი"}
                     </div>
                     <div style={{ fontSize: 16, fontWeight: 700, color: "#ffffff", marginTop: 4 }}>
-                      ${Number((state as { todayEarnedUsdt?: number }).todayEarnedUsdt ?? 0).toFixed(2)}
+                      ${todayEarnedUsdt.toFixed(2)}
                     </div>
                   </div>
                   <div
@@ -1920,7 +1948,7 @@ const handleLogout = () => {
                       {(state as { lang?: string }).lang === "en" ? "Total Earnings" : "ჯამური შემოსავალი"}
                     </div>
                     <div style={{ fontSize: 16, fontWeight: 700, color: "#ffffff", marginTop: 4 }}>
-                      ${Number((state as { totalEarnedUsdt?: number }).totalEarnedUsdt ?? 0).toFixed(2)}
+                      ${totalEarnedUsdt.toFixed(2)}
                     </div>
                   </div>
                 </div>
