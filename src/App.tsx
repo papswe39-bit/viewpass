@@ -529,14 +529,37 @@ function AppInner() {
       if (cancelled || !rows || rows.length === 0) return;
 
       setState((prev) => {
+        if (prev.activeVideoModalId) return prev;
         const prevList = Array.isArray(prev.videos) ? prev.videos : [];
         const nextVideos = mapSupabaseRowsToVideoTasks(rows, prevList);
         const completedCount = nextVideos.filter((v) => v.confirmed).length;
+        const nextCycleKey = rows[0].utc_day_key || prev.cycle.cycleKey;
+        const sameVideos =
+          prevList.length === nextVideos.length &&
+          prevList.every((v, i) => {
+            const n = nextVideos[i];
+            return (
+              n &&
+              v.id === n.id &&
+              (v.videoUrl || '') === (n.videoUrl || '') &&
+              v.confirmed === n.confirmed &&
+              v.watchedSec === n.watchedSec &&
+              v.durationSec === n.durationSec
+            );
+          });
+        if (
+          sameVideos &&
+          prev.cycle.cycleKey === nextCycleKey &&
+          prev.cycle.quota === rows.length &&
+          prev.cycle.completedCount === completedCount
+        ) {
+          return prev;
+        }
         return {
           ...prev,
           cycle: {
             ...prev.cycle,
-            cycleKey: rows[0].utc_day_key || prev.cycle.cycleKey,
+            cycleKey: nextCycleKey,
             quota: rows.length,
             completedCount,
           },
