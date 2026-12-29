@@ -1424,7 +1424,7 @@ const handleLogout = () => {
               </section>
 
               <section className="vp-card">
-                {state.transactions.slice(0, 3).map((tx) => (
+                {state.transactions.slice(0, 2).map((tx) => (
                   <div className="vp-tx-row" key={tx.id}>
                     <div>
                       <div style={{ fontWeight: 600 }}>{t.txType[tx.type]}</div>
@@ -1997,30 +1997,7 @@ const handleLogout = () => {
               </div>
             </section>
           )}
-        
-        <section className="vp-balance-overview-section" style={{ marginTop: 14, background: "rgba(12, 26, 20, 0.9)", border: "1px solid rgba(255,255,255,0.08)", borderRadius: 16, padding: 14 }}>
-          <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", marginBottom: 8 }}>
-            <span style={{ fontWeight: 700, color: "#f1f5f9", fontSize: 14 }}>ბალანსის მიმოხილვა</span>
-            <span style={{ fontSize: 12, color: "#eab308", fontWeight: 600 }}>ყველა →</span>
-          </div>
-          {Array.isArray((state as { transactions?: unknown[] }).transactions) && (state as { transactions: Array<{ id?: string; title?: string; amount?: number; createdAt?: string }> }).transactions.length > 0 ? (
-            <div style={{ display: "grid", gap: 8 }}>
-              {(state as { transactions: Array<{ id?: string; title?: string; amount?: number; createdAt?: string }> }).transactions.slice(0, 3).map((tx, idx) => (
-                <div key={tx.id ?? idx} style={{ display: "flex", justifyContent: "space-between", alignItems: "center", padding: "8px 10px", borderRadius: 12, background: "rgba(255,255,255,0.03)" }}>
-                  <div>
-                    <div style={{ fontSize: 13, color: "#e2e8f0", fontWeight: 600 }}>{tx.title ?? "ტრანზაქცია"}</div>
-                    {tx.createdAt ? <div style={{ fontSize: 11, color: "#94a3b8" }}>{tx.createdAt}</div> : null}
-                  </div>
-                  <div style={{ fontSize: 13, fontWeight: 700, color: "#22c55e" }}>
-                    {typeof tx.amount === "number" ? `${tx.amount >= 0 ? "+" : ""}${tx.amount.toFixed(2)} USDT` : ""}
-                  </div>
-                </div>
-              ))}
-            </div>
-          ) : (
-            <div style={{ fontSize: 13, color: "#94a3b8", padding: "8px 2px" }}>აქტივობა ჯერ არ არის</div>
-          )}
-        </section>
+        
       </main>
 
         <aside className="vp-desktop-rail">
