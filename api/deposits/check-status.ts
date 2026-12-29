@@ -1,10 +1,45 @@
 ﻿import type { VercelRequest, VercelResponse } from '@vercel/node';
+import { createClient } from '@supabase/supabase-js';
 
 interface CheckDepositBody {
   invoiceId?: string;
   network?: 'TRC20' | 'BEP20';
   expectedAmountUsdt?: number;
   depositAddress?: string;
+  userEmail?: string;
+}
+
+const BSC_USDT_CONTRACT = '0x55d398326f99059fF775485246999027B3197955';
+const TRANSFER_TOPIC0 =
+  '0xddf252ad1be2c89b69c2b068fc378daa952ba7f163c4a11628f55a4df523b3ef';
+const MIN_BSC_CONFIRMATIONS = 3;
+const BSC_LOOKBACK_BLOCKS = 2000n;
+
+function isEvmAddress(addr: string | undefined): addr is string {
+  return typeof addr === 'string' && /^0x[a-fA-F0-9]{40}$/.test(addr);
+}
+
+function padTopicAddress(addr: string): string {
+  return '0x' + addr.toLowerCase().replace(/^0x/, '').padStart(64, '0');
+}
+
+async function rpcCall<T>(url: string, method: string, params: unknown[]): Promise<T> {
+  const resp = await fetch(url, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ jsonrpc: '2.0', id: 1, method, params }),
+  });
+  if (!resp.ok) {
+    throw new Error(`RPC HTTP ${resp.status}`);
+  }
+  const json = (await resp.json()) as { result?: T; error?: { message?: string } };
+  if (json.error) {
+    throw new Error(json.error.message || 'RPC error');
+  }
+  if (json.result === undefined) {
+    throw new Error('Missing RPC result');
+  }
+  return json.result;
 }
 
 export default async function handler(req: VercelRequest, res: VercelResponse) {
@@ -12,7 +47,8 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
     return res.status(405).json({ error: 'Method not allowed' });
   }
 
-  const { invoiceId, network, expectedAmountUsdt, depositAddress } = (req.body ?? {}) as CheckDepositBody;
+  const { invoiceId, network, expectedAmountUsdt, depositAddress, userEmail } =
+    (req.body ?? {}) as CheckDepositBody;
 
   if (
     !invoiceId ||
@@ -29,11 +65,10 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
       ? process.env.GETBLOCK_TRON_RPC_URL
       : process.env.GETBLOCK_BSC_RPC_URL;
 
-  const hasSupabaseService = Boolean(
-    process.env.SUPABASE_URL && process.env.SUPABASE_SERVICE_ROLE_KEY
-  );
+  const supabaseUrl = process.env.SUPABASE_URL;
+  const serviceRoleKey = process.env.SUPABASE_SERVICE_ROLE_KEY;
 
-  if (!rpcUrl || !hasSupabaseService) {
+  if (!rpcUrl || !supabaseUrl || !serviceRoleKey) {
     return res.status(200).json({
       invoiceId,
       network,
@@ -48,18 +83,115 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
     });
   }
 
-  // Next step:
-  // 1) Query confirmed USDT transfers for `depositAddress` via `rpcUrl`
-  // 2) Upsert `tx_hash` in Supabase with unique constraint (idempotency)
-  // 3) Atomically increment `available_usdt` only on first confirmation
-  return res.status(200).json({
-    invoiceId,
-    network,
-    depositAddress: depositAddress ?? null,
-    status: 'pending',
-    confirmations: 0,
-    txHash: null,
-    creditedUsdt: 0,
-    message: 'No confirmed matching transfer found yet.',
-  });
+  if (network === 'TRC20') {
+    return res.status(200).json({
+      invoiceId,
+      network,
+      depositAddress: depositAddress ?? null,
+      status: 'pending',
+      confirmations: 0,
+      txHash: null,
+      creditedUsdt: 0,
+      message: 'TRC20 verification pending integration.',
+    });
+  }
+
+  if (!isEvmAddress(depositAddress)) {
+    return res.status(400).json({ error: 'Valid BEP20 depositAddress is required' });
+  }
+
+  try {
+    const latestHex = await rpcCall<string>(rpcUrl, 'eth_blockNumber', []);
+    const latestBlock = BigInt(latestHex);
+    const fromBlock =
+      latestBlock > BSC_LOOKBACK_BLOCKS ? latestBlock - BSC_LOOKBACK_BLOCKS : 0n;
+
+    interface LogEntry {
+      transactionHash: string;
+      blockNumber: string;
+      data: string;
+    }
+
+    const logs = await rpcCall<LogEntry[]>(rpcUrl, 'eth_getLogs', [
+      {
+        address: BSC_USDT_CONTRACT,
+        topics: [TRANSFER_TOPIC0, null, padTopicAddress(depositAddress)],
+        fromBlock: '0x' + fromBlock.toString(16),
+        toBlock: 'latest',
+      },
+    ]);
+
+    const expectedRaw = BigInt(Math.round(expectedAmountUsdt * 1e18));
+    const minRaw = (expectedRaw * 99n) / 100n;
+
+    let matchedLog: LogEntry | null = null;
+    let confirmations = 0;
+
+    for (let i = logs.length - 1; i >= 0; i--) {
+      const entry = logs[i];
+      const amountRaw = BigInt(entry.data || '0x0');
+      const txBlock = BigInt(entry.blockNumber || '0x0');
+      const confs = Number(latestBlock - txBlock + 1n);
+      if (amountRaw >= minRaw && confs >= MIN_BSC_CONFIRMATIONS) {
+        matchedLog = entry;
+        confirmations = confs;
+        break;
+      }
+    }
+
+    if (!matchedLog) {
+      return res.status(200).json({
+        invoiceId,
+        network,
+        depositAddress,
+        status: 'pending',
+        confirmations: 0,
+        txHash: null,
+        creditedUsdt: 0,
+        message: 'No confirmed matching BEP20 USDT transfer found yet.',
+      });
+    }
+
+    const amountUsdt = Number((Number(BigInt(matchedLog.data)) / 1e18).toFixed(2));
+    const resolvedEmail =
+      typeof userEmail === 'string' && userEmail.trim().length > 0
+        ? userEmail.trim().toLowerCase()
+        : `invoice:${invoiceId}`;
+
+    const supabaseAdmin = createClient(supabaseUrl, serviceRoleKey, {
+      auth: { persistSession: false, autoRefreshToken: false },
+    });
+
+    const { data: rpcRows, error: rpcError } = await supabaseAdmin.rpc(
+      'credit_deposit_idempotent',
+      {
+        p_invoice_id: invoiceId,
+        p_user_email: resolvedEmail,
+        p_network: network,
+        p_deposit_address: depositAddress.toLowerCase(),
+        p_tx_hash: matchedLog.transactionHash,
+        p_amount_usdt: amountUsdt,
+      }
+    );
+
+    if (rpcError) {
+      return res.status(500).json({ error: rpcError.message });
+    }
+
+    const row = Array.isArray(rpcRows) ? rpcRows[0] : rpcRows;
+    return res.status(200).json({
+      invoiceId,
+      network,
+      depositAddress,
+      status: 'confirmed',
+      confirmations,
+      txHash: matchedLog.transactionHash,
+      creditedUsdt: row?.already_credited ? 0 : amountUsdt,
+      alreadyCredited: Boolean(row?.already_credited),
+      availableUsdt: row?.available_usdt ?? null,
+    });
+  } catch (err) {
+    const message = err instanceof Error ? err.message : 'RPC verification failed';
+    return res.status(502).json({ error: message });
+  }
 }
