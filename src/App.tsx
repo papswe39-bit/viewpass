@@ -2024,8 +2024,8 @@ const handleLogout = () => {
                     </div>
                     <div style={{ textAlign: 'right' }}>
                       <div className="vp-tx-amt plus">+${member.bonusEarnedUsdt.toFixed(2)}</div>
-                      <span className={`vp-status ${member.active ? 'completed' : 'pending'}`}>
-                        {member.active ? t.enabled : t.disabled}
+                      <span className={`vp-status ${member.active ? (state.lang === 'ka' ? 'აქტიური' : 'Active') : (state.lang === 'ka' ? 'არააქტიური' : 'Inactive')}`}>
+                        {member.active ? (state.lang === 'ka' ? 'აქტიური' : 'Active') : (state.lang === 'ka' ? 'არააქტიური' : 'Inactive')}
                       </span>
                     </div>
                   </div>
