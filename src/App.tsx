@@ -125,7 +125,7 @@ function buildRotatingVideosForCycle(quota: number, cycleKey: string): DailyVide
       slotIndex,
       titleKey: item.titleKey,
       title: item.defaultTitle,
-      durationSec: item.durationSec,
+      durationSec: Math.min(20, Number(item.durationSec) || 20),
       videoUrl: item.videoUrl,
       watchedSec: 0,
       confirmed: false,
@@ -644,6 +644,54 @@ function AppInner() {
       cancelled = true;
     };
   }, [authSession?.email, state.profile?.id, state.cycle.cycleKey, (state.profile?.vipLevel ?? 1), effectiveQuota]);
+
+  useEffect(() => {
+    const checkRollover = () => {
+      const nowKey = getTodayCycleKey();
+      setState((prev) => {
+        if (prev.cycle.cycleKey === nowKey) return prev;
+        if (prev.activeVideoModalId) return prev;
+        const quota = Math.max(1, Number(prev.cycle.quota || effectiveQuota || 2));
+        const nextVideos = buildRotatingVideosForCycle(quota, nowKey).map((v) => ({
+          ...v,
+          durationSec: Math.min(20, Number(v.durationSec) || 20),
+          watchedSec: 0,
+          confirmed: false,
+          confirmedAt: undefined,
+        }));
+        const uid = state.profile?.id || state.profile?.id;
+        if (uid) {
+          void upsertRemoteDailyCycle(uid, {
+            cycleKey: nowKey,
+            vipLevel: Number(state.profile?.vipLevel ?? 1),
+            quota,
+            completedCount: 0,
+            videos: nextVideos,
+          });
+        }
+        return {
+          ...prev,
+          cycle: {
+            ...prev.cycle,
+            cycleKey: nowKey,
+            quota,
+            completedCount: 0,
+          },
+          videos: nextVideos,
+        };
+      });
+    };
+
+    const timer = window.setInterval(checkRollover, 60000);
+    const onFocus = () => checkRollover();
+    window.addEventListener("focus", onFocus);
+    document.addEventListener("visibilitychange", onFocus);
+    return () => {
+      window.clearInterval(timer);
+      window.removeEventListener("focus", onFocus);
+      document.removeEventListener("visibilitychange", onFocus);
+    };
+  }, [state.profile?.id, state.profile?.id, state.profile?.vipLevel, effectiveQuota]);
 
   const FALLBACK_VIDEO_KEYS = [
     'smartContract',
