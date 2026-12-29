@@ -1424,20 +1424,23 @@ const handleLogout = () => {
               </section>
 
               <section className="vp-card">
-                {state.transactions.slice(0, 2).map((tx) => (
-                  <div className="vp-tx-row" key={tx.id}>
-                    <div>
-                      <div style={{ fontWeight: 600 }}>{t.txType[tx.type]}</div>
-                      <div className="vp-task-meta">{tx.network}</div>
-                    </div>
-                    <div style={{ textAlign: 'right' }}>
-                      <div style={{ fontWeight: 700 }}>
-                        {tx.type === 'withdrawal' ? '-' : '+'}${tx.amountUsdt.toFixed(2)}
-                      </div>
-                      <span className={`vp-status ${tx.status}`}>{t.txStatus[tx.status]}</span>
-                    </div>
+                <button
+                  type="button"
+                  className="vp-team-cta-card"
+                  onClick={() => openScreen('balance')}
+                  style={{ width: '100%' }}
+                >
+                  <div className="vp-team-cta-left">
+                    <span className="vp-team-cta-title">
+                      {state.transactions.length > 0
+                        ? `${t.recentTx}: ${state.transactions.length} · +${state.transactions.reduce((sum, tx) => sum + (tx.type === 'withdrawal' ? -tx.amountUsdt : tx.amountUsdt), 0).toFixed(2)} USDT`
+                        : t.recentTx}
+                    </span>
                   </div>
-                ))}
+                  <span className="vp-team-cta-arrow">
+                    'ყველა' <ArrowRight size={16} />
+                  </span>
+                </button>
               </section>
             </>
           )}
