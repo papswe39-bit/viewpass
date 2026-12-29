@@ -159,7 +159,7 @@ function mapSupabaseRowsToVideoTasks(
       titleKey: row.title_key || prev?.titleKey || "",
       title: (row.fallback_title && row.fallback_title.trim()) || "Video",
       videoUrl: (row.playback_url && row.playback_url.trim()) || "",
-      durationSec: Number(row.duration_sec) || Number(prev?.durationSec) || 30,
+      durationSec: Math.min(20, Number(row.duration_sec) || Number(prev?.durationSec) || 20),
       watchedSec,
       confirmed,
       confirmedAt: row.confirmed_at ?? prev?.confirmedAt,
