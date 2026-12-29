@@ -2072,7 +2072,7 @@ const handleLogout = () => {
                   </div>
                   <div className="vp-stat-box">
                     <div className="vp-stat-label">{t.rewardLabel}</div>
-                    <div className="vp-stat-value gold">+${rewardPerVideo.toFixed(2)}</div>
+                    <div className="vp-stat-value">+${rewardPerVideo.toFixed(2)}</div>
                   </div>
                 </div>
 
@@ -2613,11 +2613,13 @@ const handleLogout = () => {
               <div className="vp-profile-head">
                 <div className="vp-profile-identity">
                   <div className="vp-avatar">
-                    {state.profile.handle.replace(/^@/, '').slice(0, 2).toUpperCase()}
+                    {((state.profile as { email?: string }).email || state.profile.handle || 'VP').replace(/^@/, '').slice(0, 2).toUpperCase()}
                   </div>
                   <div style={{ minWidth: 0 }}>
-                    <div className="vp-profile-handle">{state.profile.handle}</div>
-                    <div className="vp-profile-id">{state.profile.id}</div>
+                    <div className="vp-profile-handle" style={{ overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>
+                      {(state.profile as { email?: string }).email || state.profile.handle}
+                    </div>
+                    <div className="vp-profile-id">ID: {state.profile.id}</div>
                   </div>
                 </div>
 
@@ -2629,6 +2631,7 @@ const handleLogout = () => {
 
               <div className="vp-profile-kpis">
                 <div className="vp-stat-box">
+                  <div className="vp-stat-label">{state.lang === 'ka' ? 'დონის სტატუსი' : 'Tier status'}</div>
                   <div className="vp-stat-value"><span style={{ display: "inline-flex", alignItems: "center", gap: 6 }}><Crown size={15} color="#34d399" />VIP {state.profile.vipLevel}</span></div>
                 </div>
                 <div className="vp-stat-box">
