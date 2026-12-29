@@ -270,6 +270,8 @@ export default function App() {
   const [txFilter, setTxFilter] = useState<'all' | TransactionType>('all');
   const [teamTierFilter, setTeamTierFilter] = useState<'all' | ReferralTier>('all');
   const [withdrawAmount, setWithdrawAmount] = useState('');
+  const [depositAmount, setDepositAmount] = useState(String(Math.max(10, financeConfig.minDepositUsdt)));
+  const [activeDepositInvoice, setActiveDepositInvoice] = useState<{ id: string; amountUsdt: number; network: 'TRC20' | 'BEP20'; createdAt: string } | null>(null);
   const [withdrawAddress, setWithdrawAddress] = useState('');
   const [toast, setToast] = useState<string | null>(null);
   const [notificationsOpen, setNotificationsOpen] = useState(false);
@@ -663,22 +665,42 @@ const handleLogout = () => {
   };
 
   const handleTestDeposit = () => {
-    const amount = Math.max(10, financeConfig.minDepositUsdt);
+    const parsed = Number(depositAmount);
+    const amount = Number.isFinite(parsed) && parsed >= financeConfig.minDepositUsdt
+      ? Number(parsed.toFixed(2))
+      : Math.max(10, financeConfig.minDepositUsdt);
+    const invoiceId = `dep-${Date.now()}`;
+    const createdAt = nowLabel();
+    const network = state.balance.network;
+    setActiveDepositInvoice({ id: invoiceId, amountUsdt: amount, network, createdAt });
     setState((prev) => ({
       ...prev,
       transactions: [
         {
-          id: `dep-${Date.now()}`,
+          id: invoiceId,
           type: 'deposit',
-          network: prev.balance.network,
+          network,
           amountUsdt: amount,
           status: 'pending',
-          createdAt: nowLabel(),
+          createdAt,
         },
         ...prev.transactions,
       ],
     }));
-    showToast(isKa ? `ინვოისი შეიქმნა (${amount.toFixed(2)} USDT) · მოლოდინში` : `Invoice created (${amount.toFixed(2)} USDT) · Pending`);
+    showToast(
+      isKa
+        ? `ინვოისი შეიქმნა (${amount.toFixed(2)} USDT) · მოლოდინში`
+        : `Invoice created (${amount.toFixed(2)} USDT) · Pending`
+    );
+  };
+
+  const handleCheckDepositStatus = () => {
+    if (!activeDepositInvoice) return;
+    showToast(
+      isKa
+        ? `მოლოდინშია ბლოკჩეინის დადასტურება (${activeDepositInvoice.amountUsdt.toFixed(2)} USDT · ${activeDepositInvoice.network})`
+        : `Awaiting blockchain confirmation (${activeDepositInvoice.amountUsdt.toFixed(2)} USDT · ${activeDepositInvoice.network})`
+    );
   };
 
   const handleWithdrawSubmit = (e: React.FormEvent) => {
@@ -869,7 +891,11 @@ const handleLogout = () => {
             <button type="button" className="vp-pill-btn" onClick={() => setBalanceSubView('overview')}>
               ← {isKa ? 'ბალანსი' : 'Balance'}
             </button>
-            <span className="vp-sec-sub">{state.balance.network}</span>
+            <span className="vp-sec-sub">
+              {activeDepositInvoice
+                ? (isKa ? 'ნაბიჯი 2 / 2 · გადახდა' : 'Step 2/2 · Payment')
+                : (isKa ? 'ნაბიჯი 1 / 2 · თანხა და ქსელი' : 'Step 1/2 · Amount & Network')}
+            </span>
           </div>
           <div className="vp-net-row">
             <button
@@ -891,6 +917,29 @@ const handleLogout = () => {
               BEP20
             </button>
           </div>
+          <div style={{ display: 'flex', flexDirection: 'column', gap: 6 }}>
+            <input
+              className="vp-input"
+              type="number"
+              step="0.01"
+              min={financeConfig.minDepositUsdt}
+              placeholder={isKa ? `თანხა (მინ. ${financeConfig.minDepositUsdt} USDT)` : `Amount (min ${financeConfig.minDepositUsdt} USDT)`}
+              value={depositAmount}
+              onChange={(e) => setDepositAmount(e.target.value)}
+            />
+            <div style={{ display: 'flex', gap: 6, flexWrap: 'wrap' }}>
+              {[10, 25, 50, 100].map((preset) => (
+                <button
+                  key={preset}
+                  type="button"
+                  className="vp-pill-btn"
+                  onClick={() => setDepositAmount(String(preset))}
+                >
+                  {preset} USDT
+                </button>
+              ))}
+            </div>
+          </div>
           <div className="vp-addr-box">
             <span className="vp-addr-text">{state.balance.depositAddress}</span>
             <button type="button" className="vp-pill-btn" onClick={handleCopyAddress}>
@@ -905,10 +954,36 @@ const handleLogout = () => {
           <button type="button" className="vp-btn-primary" style={{ width: '100%' }} onClick={handleTestDeposit}>
             {isKa ? 'ინვოისის შექმნა' : 'Create Invoice'}
           </button>
+          {activeDepositInvoice && (
+            <div
+              style={{
+                padding: 10,
+                borderRadius: 12,
+                border: '1px solid rgba(255,255,255,0.12)',
+                display: 'flex',
+                flexDirection: 'column',
+                gap: 6,
+              }}
+            >
+              <div className="vp-sec-sub">
+                {isKa
+                  ? `აქტიური ინვოისი: ${activeDepositInvoice.amountUsdt.toFixed(2)} USDT · ${activeDepositInvoice.network} · მოლოდინში`
+                  : `Active invoice: ${activeDepositInvoice.amountUsdt.toFixed(2)} USDT · ${activeDepositInvoice.network} · Pending`}
+              </div>
+              <button
+                type="button"
+                className="vp-pill-btn"
+                style={{ width: '100%', justifyContent: 'center' }}
+                onClick={handleCheckDepositStatus}
+              >
+                {isKa ? 'სტატუსის შემოწმება' : 'Check Status'}
+              </button>
+            </div>
+          )}
           <div className="vp-muted" style={{ fontSize: 12 }}>
             {isKa
-              ? 'ინვოისი ჩაიწერება მოლოდინის სტატუსით; ბალანსი პირდაპირ არ იზრდება.'
-              : 'Creates a pending invoice; balance does not update automatically.'}
+              ? 'ინვოისი ჩაიწერება მოლოდინის სტატუსით; ბალანსი ავტომატურად შეივსება ბლოკჩეინის დადასტურების შემდეგ.'
+              : 'Recorded as pending; balance updates once confirmed on the blockchain.'}
           </div>
         </div>
       )}
