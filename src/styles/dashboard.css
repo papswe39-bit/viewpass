@@ -2302,3 +2302,10 @@ body,
     linear-gradient(155deg, rgba(16, 185, 129, 0.28) 0%, rgba(5, 120, 87, 0.36) 52%, rgba(4, 29, 22, 0.94) 100%) !important;
   border-color: rgba(110, 231, 183, 0.34) !important;
 }
+
+
+/* Compact verified badge & email fit in Profile header */
+.vp-profile-head { gap: 8px; }
+.vp-profile-identity { min-width: 0; flex: 1; }
+.vp-profile-handle { font-size: 12px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.vp-tether-badge { flex-shrink: 0; font-size: 10.5px; padding: 4px 8px; white-space: nowrap; }

@@ -2045,7 +2045,7 @@ const handleLogout = () => {
               <div className="vp-tasks-hero">
                 <div className="vp-section-head" style={{ marginBottom: 0 }}>
                   <h2 className="vp-section-title">{t.dailyVideos}</h2>
-                  <span className="vp-tether-badge">
+                  <span className="vp-tether-badge" style={{ flexShrink: 0, fontSize: 10.5, padding: "4px 8px", gap: 4, whiteSpace: "nowrap" }}>
                     {state.cycle.completedCount}/{effectiveQuota}
                   </span>
                 </div>
@@ -2616,10 +2616,8 @@ const handleLogout = () => {
                     {((state.profile as { email?: string }).email || state.profile.handle || 'VP').replace(/^@/, '').slice(0, 2).toUpperCase()}
                   </div>
                   <div style={{ minWidth: 0 }}>
-                    <div className="vp-profile-handle" style={{ overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>
-                      {(state.profile as { email?: string }).email || state.profile.handle}
-                    </div>
-                    <div className="vp-profile-id">ID: {state.profile.id}</div>
+                    <div className="vp-profile-handle" style={{ fontSize: 12, lineHeight: 1.25, overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>{(state.profile as { email?: string }).email || state.profile.handle}</div>
+                    <div className="vp-profile-id" style={{ fontSize: 11, lineHeight: 1.2, marginTop: 2 }}>ID: {state.profile.id || "VP-10482"}</div>
                   </div>
                 </div>
 
