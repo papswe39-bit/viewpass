@@ -191,6 +191,8 @@ const VP_EXTRA_I18N: Record<string, Record<VpLang11, string>> = {
   copyAddress: { en: 'Copy', ru: 'Копировать', ka: 'კოპირება', tr: 'Kopyala', az: 'Kopyala', de: 'Kopieren', ar: 'نسخ', hi: 'कॉपी करें', zh: '复制', es: 'Copiar', fr: 'Copier' },
   copied: { en: 'Copied', ru: 'Скопировано', ka: 'დაკოპირდა', tr: 'Kopyalandı', az: 'Kopyalandı', de: 'Kopiert', ar: 'تم النسخ', hi: 'कॉपी हो गया', zh: '已复制', es: 'Copiado', fr: 'Copié' },
   confirmDeposit: { en: 'Confirm Deposit', ru: 'Подтвердить пополнение', ka: 'შევსების დადასტურება', tr: 'Yatırımı onayla', az: 'Depoziti təsdiqlə', de: 'Einzahlung bestätigen', ar: 'تأكيد الإيداع', hi: 'जमा की पुष्टि करें', zh: '确认充值', es: 'Confirmar depósito', fr: 'Confirmer le dépôt' },
+  invoiceCreatedPending: { en: 'Invoice created ({amt} USDT) · Pending', ru: 'Счёт создан ({amt} USDT) · Ожидание', ka: 'ინვოისი შეიქმნა ({amt} USDT) · მოლოდინში', tr: 'Fatura oluşturuldu ({amt} USDT) · Beklemede', az: 'İnvoys yaradıldı ({amt} USDT) · Gözləmədə', de: 'Rechnung erstellt ({amt} USDT) · Ausstehend', ar: 'تم إنشاء الفاتورة ({amt} USDT) · قيد الانتظار', hi: 'इनवॉइस बना ({amt} USDT) · लंबित', zh: '账单已生成 ({amt} USDT) · 待确认', es: 'Factura creada ({amt} USDT) · Pendiente', fr: 'Facture créée ({amt} USDT) · En attente' },
+  depositConfirmed: { en: 'Deposit confirmed ({amt} USDT)', ru: 'Пополнение подтверждено ({amt} USDT)', ka: 'დეპოზიტი დადასტურდა ({amt} USDT)', tr: 'Yatırım onaylandı ({amt} USDT)', az: 'Depozit təsdiqləndi ({amt} USDT)', de: 'Einzahlung bestätigt ({amt} USDT)', ar: 'تم تأكيد الإيداع ({amt} USDT)', hi: 'जमा की पुष्टि हो गई ({amt} USDT)', zh: '充值已确认 ({amt} USDT)', es: 'Depósito confirmado ({amt} USDT)', fr: 'Dépôt confirmé ({amt} USDT)' },
   awaitingConfirmations: { en: 'Awaiting blockchain confirmation ({count} confirmations)', ru: 'Ожидание подтверждения блокчейна ({count} подтверждений)', ka: 'ბლოკჩეინის დადასტურების მოლოდინში ({count} დადასტურება)', tr: 'Blokzincir onayı bekleniyor ({count} onay)', az: 'Blokçeyn təsdiqi gözlənilir ({count} təsdiq)', de: 'Warte auf Blockchain-Bestätigung ({count} Bestätigungen)', ar: 'في انتظار تأكيد البلوكشين ({count} تأكيدات)', hi: 'ब्लॉकचेन पुष्टि की प्रतीक्षा ({count} पुष्टि)', zh: '等待区块链确认（{count} 次确认）', es: 'Esperando confirmación en blockchain ({count} confirmaciones)', fr: 'En attente de confirmation blockchain ({count} confirmations)' },
 };
 
@@ -342,6 +344,7 @@ export default function App() {
   const [withdrawAmount, setWithdrawAmount] = useState('');
   const [depositAmount, setDepositAmount] = useState(String(Math.max(10, financeConfig.minDepositUsdt)));
   const [activeDepositInvoice, setActiveDepositInvoice] = useState<{ id: string; amountUsdt: number; network: 'TRC20' | 'BEP20'; createdAt: string } | null>(null);
+  const [copiedDepositAddr, setCopiedDepositAddr] = useState(false);
   const [withdrawAddress, setWithdrawAddress] = useState('');
   const [toast, setToast] = useState<string | null>(null);
   const [notificationsOpen, setNotificationsOpen] = useState(false);
@@ -760,7 +763,7 @@ const handleLogout = () => {
     showToast(
       isKa
         ? `ინვოისი შეიქმნა (${amount.toFixed(2)} USDT) · მოლოდინში`
-        : `Invoice created (${amount.toFixed(2)} USDT) · Pending`
+        : `vpT(state.lang, 'invoiceCreatedPending', 'ინვოისი შეიქმნა ({amt} USDT) · მოლოდინში', 'Invoice created ({amt} USDT) · Pending').replace('{amt}', String(amount.toFixed(2)))`
     );
   };
 
@@ -802,7 +805,7 @@ const handleLogout = () => {
         showToast(
           isKa
             ? `დეპოზიტი დადასტურდა (${activeDepositInvoice.amountUsdt.toFixed(2)} USDT)`
-            : `Deposit confirmed (${activeDepositInvoice.amountUsdt.toFixed(2)} USDT)`
+            : `vpT(state.lang, 'depositConfirmed', 'დეპოზიტი დადასტურდა ({amt} USDT)', 'Deposit confirmed ({amt} USDT)').replace('{amt}', String(activeDepositInvoice.amountUsdt.toFixed(2)))`
         );
         return;
       }
@@ -921,11 +924,7 @@ const handleLogout = () => {
           <div className={`vp-task-card ${video.confirmed ? 'is-done' : ''}`} key={video.id}>
             <div
               className="vp-task-thumb"
-              style={{
-                backgroundImage: `linear-gradient(180deg, rgba(10, 16, 13, 0.16), rgba(10, 16, 13, 0.58)), url(${resolveVideoThumbnail(video)})`,
-                backgroundSize: 'cover',
-                backgroundPosition: 'center',
-              }}
+              style={{ backgroundImage: `linear-gradient(180deg, rgba(10, 16, 13, 0.16), rgba(10, 16, 13, 0.58)), url(${resolveVideoThumbnail(video)})`, backgroundSize: 'cover', backgroundPosition: 'center' }}
             >
               <span className="vp-task-thumb-tag">VIP {state.profile.vipLevel}</span>
               <span className="vp-task-thumb-play">
@@ -973,37 +972,16 @@ const handleLogout = () => {
                     className="vp-eye-toggle"
                     onClick={() => setHideBalance((v) => !v)}
                     aria-label="Toggle balance visibility"
-                    style={{
-                      background: "rgba(255,255,255,0.06)",
-                      border: "1px solid rgba(255,255,255,0.12)",
-                      color: "#cbd5e1",
-                      borderRadius: 10,
-                      width: 34,
-                      height: 34,
-                      display: "inline-flex",
-                      alignItems: "center",
-                      justifyContent: "center",
-                      cursor: "pointer",
-                    }}
+                    style={{ background: "rgba(255, 255, 255, 0.06)", border: "1px solid rgba(255, 255, 255, 0.12)", color: "#cbd5e1", borderRadius: 10, width: 34, height: 34, display: "inline-flex", alignItems: "center", justifyContent: "center", cursor: "pointer" }}
                   >
                     {hideBalance ? "●" : "◉"}
                   </button>
                 </div>
                 <div
-                  style={{
-                    display: "grid",
-                    gridTemplateColumns: "1fr 1fr",
-                    gap: 8,
-                    marginTop: 10,
-                  }}
+                  style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 8, marginTop: 10 }}
                 >
                   <div
-                    style={{
-                      background: "rgba(255,255,255,0.04)",
-                      border: "1px solid rgba(255,255,255,0.08)",
-                      borderRadius: 12,
-                      padding: "8px 10px",
-                    }}
+                    style={{ background: "rgba(255, 255, 255, 0.04)", border: "1px solid rgba(255, 255, 255, 0.08)", borderRadius: 12, padding: "8px 10px" }}
                   >
                     <div style={{ fontSize: 11, color: "#94a3b8" }}>დღევანდელი შემოსავალი</div>
                     <div style={{ fontSize: 14, fontWeight: 700, color: "#e2e8f0", marginTop: 2 }}>
@@ -1011,12 +989,7 @@ const handleLogout = () => {
                     </div>
                   </div>
                   <div
-                    style={{
-                      background: "rgba(255,255,255,0.04)",
-                      border: "1px solid rgba(255,255,255,0.08)",
-                      borderRadius: 12,
-                      padding: "8px 10px",
-                    }}
+                    style={{ background: "rgba(255, 255, 255, 0.04)", border: "1px solid rgba(255, 255, 255, 0.08)", borderRadius: 12, padding: "8px 10px" }}
                   >
                     <div style={{ fontSize: 11, color: "#94a3b8" }}>ჯამური შემოსავალი</div>
                     <div style={{ fontSize: 14, fontWeight: 700, color: "#e2e8f0", marginTop: 2 }}>
@@ -1126,20 +1099,16 @@ const handleLogout = () => {
           </button>
           {activeDepositInvoice && (
             <div
-              style={{
-                padding: 10,
-                borderRadius: 12,
-                border: '1px solid rgba(255,255,255,0.12)',
-                display: 'flex',
-                flexDirection: 'column',
-                gap: 6,
-              }}
+              style={{ padding: 10, borderRadius: 12, border: '1px solid rgba(255, 255, 255, 0.12)', display: 'flex', flexDirection: 'column', gap: 6 }}
             >
               <div className="vp-sec-sub">
                 {isKa
                   ? `აქტიური ინვოისი: ${activeDepositInvoice.amountUsdt.toFixed(2)} USDT · ${activeDepositInvoice.network} · მოლოდინში`
                   : `Active invoice: ${activeDepositInvoice.amountUsdt.toFixed(2)} USDT · ${activeDepositInvoice.network} · Pending`}
               </div>
+                      <div style={{ display: "flex", gap: 8, marginTop: 10, flexWrap: "wrap" }}>
+                        <button type="button" className="vp-pill-btn" style={{ padding: "8px 14px", fontSize: 12 }} onClick={() => { navigator.clipboard?.writeText(state.balance.depositAddress).catch(() => {}); setCopiedDepositAddr(true); setTimeout(() => setCopiedDepositAddr(false), 1800); }}>{copiedDepositAddr ? vpT(state.lang, 'copied', 'დაკოპირდა', 'Copied') : vpT(state.lang, 'copyAddress', 'კოპირება', 'Copy')}</button>
+                      </div>
               <button
                 type="button"
                 className="vp-pill-btn"
@@ -1238,14 +1207,7 @@ const handleLogout = () => {
               </button>
             </div>
             <div
-              style={{
-                padding: 10,
-                borderRadius: 12,
-                border: '1px solid rgba(255,255,255,0.12)',
-                display: 'flex',
-                flexDirection: 'column',
-                gap: 4,
-              }}
+              style={{ padding: 10, borderRadius: 12, border: '1px solid rgba(255, 255, 255, 0.12)', display: 'flex', flexDirection: 'column', gap: 4 }}
             >
               <div className="vp-sec-sub">
                 {isKa
@@ -1412,14 +1374,7 @@ const handleLogout = () => {
 
               <section
                 className="vp-card vp-balance-card vp-mobile-only-balance"
-                style={{
-                  backgroundColor: "#0b4f3d",
-                  backgroundImage: "radial-gradient(circle at 28% 12%, rgba(52, 211, 153, 0.34), transparent 62%), linear-gradient(155deg, rgba(16, 185, 129, 0.45) 0%, rgba(5, 150, 105, 0.52) 52%, rgba(6, 78, 59, 0.92) 100%)",
-                  border: "1px solid rgba(110, 231, 183, 0.45)",
-                  boxShadow: "0 14px 36px rgba(0, 0, 0, 0.42), inset 0 1px 0 rgba(255, 255, 255, 0.16)",
-                  borderRadius: 16,
-                  padding: "14px 14px 12px 14px",
-                }}
+                style={{ backgroundColor: "#0b4f3d", backgroundImage: "radial-gradient(circle at 28% 12%, rgba(52, 211, 153, 0.34), transparent 62%), linear-gradient(155deg, rgba(16, 185, 129, 0.45) 0%, rgba(5, 150, 105, 0.52) 52%, rgba(6, 78, 59, 0.92) 100%)", border: "1px solid rgba(110, 231, 183, 0.45)", boxShadow: "0 14px 36px rgba(0, 0, 0, 0.42), inset 0 1px 0 rgba(255, 255, 255, 0.16)", borderRadius: 16, padding: "14px 14px 12px 14px" }}
               >
                 {/* Top Row: Wallet + Title & VIP 1 with Crown */}
                 <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: 12 }}>
@@ -1430,19 +1385,7 @@ const handleLogout = () => {
                     </span>
                   </div>
                   <span
-                    style={{
-                      background: "rgba(212, 175, 55, 0.12)",
-                      border: "1px solid rgba(243, 210, 122, 0.35)",
-                      color: "#f3d27a",
-                      borderRadius: 999,
-                      padding: "3px 10px",
-                      fontSize: 12,
-                      fontWeight: 700,
-                      display: "inline-flex",
-                      alignItems: "center",
-                      gap: 4,
-                      letterSpacing: 0.3,
-                    }}
+                    style={{ background: "rgba(212, 175, 55, 0.12)", border: "1px solid rgba(243, 210, 122, 0.35)", color: "#f3d27a", borderRadius: 999, padding: "3px 10px", fontSize: 12, fontWeight: 700, display: "inline-flex", alignItems: "center", gap: 4, letterSpacing: 0.3 }}
                   >
                     <Crown size={11} style={{ fill: "#f3d27a" }} />
                     VIP {(state as { vipLevel?: number; currentVip?: number; vip?: { level?: number } }).vipLevel ?? (state as { currentVip?: number }).currentVip ?? (state as { vip?: { level?: number } }).vip?.level ?? 1}
@@ -1460,20 +1403,7 @@ const handleLogout = () => {
                       type="button"
                       onClick={() => setHideBalance((v) => !v)}
                       aria-label="Toggle balance visibility"
-                      style={{
-                        background: "rgba(255, 255, 255, 0.08)",
-                        border: "1px solid rgba(255, 255, 255, 0.12)",
-                        color: "#cbd5e1",
-                        borderRadius: 8,
-                        width: 30,
-                        height: 30,
-                        display: "inline-flex",
-                        alignItems: "center",
-                        justifyContent: "center",
-                        cursor: "pointer",
-                        padding: 0,
-                        marginLeft: 4,
-                      }}
+                      style={{ background: "rgba(255, 255, 255, 0.08)", border: "1px solid rgba(255, 255, 255, 0.12)", color: "#cbd5e1", borderRadius: 8, width: 30, height: 30, display: "inline-flex", alignItems: "center", justifyContent: "center", cursor: "pointer", padding: 0, marginLeft: 4 }}
                     >
                       {hideBalance ? <EyeOff size={14} /> : <Eye size={14} />}
                     </button>
@@ -1488,10 +1418,7 @@ const handleLogout = () => {
                         viewBox="0 0 36 36"
                         fill="none"
                         aria-label="USDT TRC20"
-                        style={{
-                          borderRadius: "50%",
-                          boxShadow: "0 0 10px rgba(38, 161, 123, 0.35)",
-                        }}
+                        style={{ borderRadius: "50%", boxShadow: "0 0 10px rgba(38, 161, 123, 0.35)" }}
                       >
                         <defs>
                           <radialGradient id="vpTrcGrad" cx="32%" cy="24%" r="72%">
@@ -1516,10 +1443,7 @@ const handleLogout = () => {
                         viewBox="0 0 36 36"
                         fill="none"
                         aria-label="USDT BEP20"
-                        style={{
-                          borderRadius: "50%",
-                          boxShadow: "0 0 10px rgba(240, 185, 11, 0.28)",
-                        }}
+                        style={{ borderRadius: "50%", boxShadow: "0 0 10px rgba(240, 185, 11, 0.28)" }}
                       >
                         <defs>
                           <radialGradient id="vpBepGrad" cx="32%" cy="24%" r="72%">
@@ -1548,13 +1472,7 @@ const handleLogout = () => {
 
                 {/* Earnings Row with Center Divider */}
                 <div
-                  style={{
-                    display: "flex",
-                    alignItems: "center",
-                    justifyContent: "space-between",
-                    padding: "6px 8px",
-                    marginBottom: 12,
-                  }}
+                  style={{ display: "flex", alignItems: "center", justifyContent: "space-between", padding: "6px 8px", marginBottom: 12 }}
                 >
                   <div style={{ flex: 1 }}>
                     <div style={{ fontSize: 11, color: "#94a3b8" }}>
@@ -1677,15 +1595,7 @@ const handleLogout = () => {
                 ].map((col) => (
                   <div
                     key={col.label}
-                    style={{
-                      background: "rgba(4, 24, 18, 0.82)",
-                      border: "1px solid rgba(110, 231, 183, 0.24)",
-                      borderRadius: 14,
-                      padding: "10px 10px",
-                      display: "flex",
-                      flexDirection: "column",
-                      gap: 3,
-                    }}
+                    style={{ background: "rgba(4, 24, 18, 0.82)", border: "1px solid rgba(110, 231, 183, 0.24)", borderRadius: 14, padding: "10px 10px", display: "flex", flexDirection: "column", gap: 3 }}
                   >
                     <span style={{ fontSize: 11, color: "#6ee7b7", fontWeight: 700 }}>● {col.label}</span>
                     <strong style={{ fontSize: 15, color: "#f8fafc" }}>{t.membersCount(col.count)}</strong>
@@ -1714,35 +1624,22 @@ const handleLogout = () => {
   </button>
 </div>
               <div style={{ display: "grid", gridTemplateColumns: "repeat(3, minmax(0, 1fr))", gap: 8, marginTop: 10 }}>
-                <div style={{ background: "rgba(4,24,18,0.78)", border: "1px solid rgba(110,231,183,0.2)", borderRadius: 12, padding: "10px 12px" }}>
+                <div style={{ background: "rgba(4, 24, 18, 0.78)", border: "1px solid rgba(110, 231, 183, 0.2)", borderRadius: 12, padding: "10px 12px" }}>
                   <div style={{ fontSize: 11, color: "#94a3b8" }}>{t.totalLabel}</div>
                   <strong style={{ fontSize: 16, color: "#f8fafc" }}>{DEMO_REFERRALS.length}</strong>
                 </div>
-                <div style={{ background: "rgba(4,24,18,0.78)", border: "1px solid rgba(110,231,183,0.2)", borderRadius: 12, padding: "10px 12px" }}>
+                <div style={{ background: "rgba(4, 24, 18, 0.78)", border: "1px solid rgba(110, 231, 183, 0.2)", borderRadius: 12, padding: "10px 12px" }}>
                   <div style={{ fontSize: 11, color: "#94a3b8" }}>{t.volumeLabel}</div>
                   <strong style={{ fontSize: 16, color: "#f8fafc" }}>$1,840</strong>
                 </div>
-                <div style={{ background: "rgba(4,24,18,0.78)", border: "1px solid rgba(110,231,183,0.2)", borderRadius: 12, padding: "10px 12px" }}>
+                <div style={{ background: "rgba(4, 24, 18, 0.78)", border: "1px solid rgba(110, 231, 183, 0.2)", borderRadius: 12, padding: "10px 12px" }}>
                   <div style={{ fontSize: 11, color: "#94a3b8" }}>{t.bonusLabel}</div>
                   <strong style={{ fontSize: 16, color: "#34d399" }}>+$94.50</strong>
                 </div>
               </div>
 
               <div
-                style={{
-                  background: "rgba(4, 24, 18, 0.78)",
-                  border: "1px solid rgba(110, 231, 183, 0.22)",
-                  borderRadius: 12,
-                  padding: "9px 12px",
-                  marginTop: 10,
-                  marginBottom: 10,
-                  fontSize: 12,
-                  color: "#a7f3d0",
-                  display: "flex",
-                  flexWrap: "wrap",
-                  justifyContent: "space-between",
-                  gap: 6,
-                }}
+                style={{ background: "rgba(4, 24, 18, 0.78)", border: "1px solid rgba(110, 231, 183, 0.22)", borderRadius: 12, padding: "9px 12px", marginTop: 10, marginBottom: 10, fontSize: 12, color: "#a7f3d0", display: "flex", flexWrap: "wrap", justifyContent: "space-between", gap: 6 }}
               >
                 <span>Deposit: <strong style={{ color: "#ecfdf5" }}>L1 7% · L2 3%</strong></span>
                 <span style={{ opacity: 0.45 }}>|</span>
@@ -1753,34 +1650,11 @@ const handleLogout = () => {
               {teamSubView === "overview" && (
                 <section
                   onClick={() => setTeamSubView("missions")}
-                  style={{
-                    marginTop: 10,
-                    marginBottom: 10,
-                    background: "linear-gradient(155deg, rgba(16, 185, 129, 0.18) 0%, rgba(5, 46, 36, 0.88) 60%, rgba(4, 22, 17, 0.98) 100%)",
-                    border: "1px solid rgba(110, 231, 183, 0.34)",
-                    borderRadius: 16,
-                    padding: "12px 14px",
-                    display: "flex",
-                    alignItems: "center",
-                    justifyContent: "space-between",
-                    gap: 10,
-                    cursor: "pointer",
-                  }}
+                  style={{ marginTop: 10, marginBottom: 10, background: "linear-gradient(155deg, rgba(16, 185, 129, 0.18) 0%, rgba(5, 46, 36, 0.88) 60%, rgba(4, 22, 17, 0.98) 100%)", border: "1px solid rgba(110, 231, 183, 0.34)", borderRadius: 16, padding: "12px 14px", display: "flex", alignItems: "center", justifyContent: "space-between", gap: 10, cursor: "pointer" }}
                 >
                   <div style={{ display: "flex", alignItems: "center", gap: 10 }}>
                     <span
-                      style={{
-                        width: 34,
-                        height: 34,
-                        borderRadius: 10,
-                        display: "grid",
-                        placeItems: "center",
-                        background: "rgba(16, 185, 129, 0.2)",
-                        border: "1px solid rgba(110, 231, 183, 0.35)",
-                        color: "#6ee7b7",
-                        fontSize: 15,
-                        fontWeight: 800,
-                      }}
+                      style={{ width: 34, height: 34, borderRadius: 10, display: "grid", placeItems: "center", background: "rgba(16, 185, 129, 0.2)", border: "1px solid rgba(110, 231, 183, 0.35)", color: "#6ee7b7", fontSize: 15, fontWeight: 800 }}
                     >
                       ◎
                     </span>
@@ -1800,15 +1674,7 @@ const handleLogout = () => {
                       {vpT(state.lang, 'open', 'გახსნა', 'Open') + ' →'}
                     </span>
                     <span
-                      style={{
-                        background: "rgba(16, 185, 129, 0.16)",
-                        border: "1px solid rgba(110, 231, 183, 0.32)",
-                        color: "#a7f3d0",
-                        borderRadius: 999,
-                        padding: "1px 8px",
-                        fontSize: 10,
-                        fontWeight: 700,
-                      }}
+                      style={{ background: "rgba(16, 185, 129, 0.16)", border: "1px solid rgba(110, 231, 183, 0.32)", color: "#a7f3d0", borderRadius: 999, padding: "1px 8px", fontSize: 10, fontWeight: 700 }}
                     >
                       +USDT
                     </span>
@@ -1818,31 +1684,13 @@ const handleLogout = () => {
 
               {teamSubView === "missions" && (
                 <section
-                  style={{
-                    marginTop: 10,
-                    background: "linear-gradient(160deg, rgba(16, 185, 129, 0.15) 0%, rgba(5, 46, 36, 0.9) 55%, rgba(4, 22, 17, 0.98) 100%)",
-                    border: "1px solid rgba(110, 231, 183, 0.32)",
-                    borderRadius: 18,
-                    padding: 16,
-                    display: "flex",
-                    flexDirection: "column",
-                    gap: 12,
-                  }}
+                  style={{ marginTop: 10, background: "linear-gradient(160deg, rgba(16, 185, 129, 0.15) 0%, rgba(5, 46, 36, 0.9) 55%, rgba(4, 22, 17, 0.98) 100%)", border: "1px solid rgba(110, 231, 183, 0.32)", borderRadius: 18, padding: 16, display: "flex", flexDirection: "column", gap: 12 }}
                 >
                   <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", gap: 8 }}>
                     <button
                       type="button"
                       onClick={() => setTeamSubView("overview")}
-                      style={{
-                        background: "rgba(16, 185, 129, 0.16)",
-                        border: "1px solid rgba(110, 231, 183, 0.36)",
-                        color: "#d1fae5",
-                        borderRadius: 999,
-                        padding: "6px 12px",
-                        fontSize: 12,
-                        fontWeight: 700,
-                        cursor: "pointer",
-                      }}
+                      style={{ background: "rgba(16, 185, 129, 0.16)", border: "1px solid rgba(110, 231, 183, 0.36)", color: "#d1fae5", borderRadius: 999, padding: "6px 12px", fontSize: 12, fontWeight: 700, cursor: "pointer" }}
                     >
                       ← {vpT(state.lang, 'back', 'უკან', 'Back')}
                     </button>
@@ -1850,15 +1698,7 @@ const handleLogout = () => {
                       {vpT(state.lang, 'missionCenter', 'მისიების ცენტრი', 'Mission Center')}
                     </span>
                     <span
-                      style={{
-                        background: "rgba(16, 185, 129, 0.16)",
-                        border: "1px solid rgba(110, 231, 183, 0.32)",
-                        color: "#a7f3d0",
-                        borderRadius: 999,
-                        padding: "4px 10px",
-                        fontSize: 11,
-                        fontWeight: 700,
-                      }}
+                      style={{ background: "rgba(16, 185, 129, 0.16)", border: "1px solid rgba(110, 231, 183, 0.32)", color: "#a7f3d0", borderRadius: 999, padding: "4px 10px", fontSize: 11, fontWeight: 700 }}
                     >
                       L1–L3
                     </span>
@@ -1868,32 +1708,14 @@ const handleLogout = () => {
                     <button
                       type="button"
                       onClick={() => setMissionTab("direct")}
-                      style={{
-                        padding: "9px 10px",
-                        borderRadius: 999,
-                        fontSize: 12,
-                        fontWeight: 700,
-                        cursor: "pointer",
-                        border: missionTab === "direct" ? "1px solid #34d399" : "1px solid rgba(110,231,183,0.22)",
-                        background: missionTab === "direct" ? "rgba(16,185,129,0.28)" : "rgba(4,24,18,0.7)",
-                        color: "#ecfdf5",
-                      }}
+                      style={{ padding: "9px 10px", borderRadius: 999, fontSize: 12, fontWeight: 700, cursor: "pointer", border: missionTab === "direct" ? "1px solid #34d399" : "1px solid rgba(110, 231, 183, 0.22)", background: missionTab === "direct" ? "rgba(16, 185, 129, 0.28)" : "rgba(4, 24, 18, 0.7)", color: "#ecfdf5" }}
                     >
                       {vpT(state.lang, 'directL1', 'პირდაპირი (L1)', 'Direct (L1)')}
                     </button>
                     <button
                       type="button"
                       onClick={() => setMissionTab("team")}
-                      style={{
-                        padding: "9px 10px",
-                        borderRadius: 999,
-                        fontSize: 12,
-                        fontWeight: 700,
-                        cursor: "pointer",
-                        border: missionTab === "team" ? "1px solid #34d399" : "1px solid rgba(110,231,183,0.22)",
-                        background: missionTab === "team" ? "rgba(16,185,129,0.28)" : "rgba(4,24,18,0.7)",
-                        color: "#ecfdf5",
-                      }}
+                      style={{ padding: "9px 10px", borderRadius: 999, fontSize: 12, fontWeight: 700, cursor: "pointer", border: missionTab === "team" ? "1px solid #34d399" : "1px solid rgba(110, 231, 183, 0.22)", background: missionTab === "team" ? "rgba(16, 185, 129, 0.28)" : "rgba(4, 24, 18, 0.7)", color: "#ecfdf5" }}
                     >
                       {vpT(state.lang, 'teamL1L3', 'გუნდური (L1–L3)', 'Team (L1–L3)')}
                     </button>
@@ -1952,15 +1774,7 @@ const handleLogout = () => {
                     return (
                       <div
                         key={m.id}
-                        style={{
-                          background: "rgba(4, 24, 18, 0.78)",
-                          border: "1px solid rgba(110, 231, 183, 0.22)",
-                          borderRadius: 14,
-                          padding: 12,
-                          display: "flex",
-                          flexDirection: "column",
-                          gap: 8,
-                        }}
+                        style={{ background: "rgba(4, 24, 18, 0.78)", border: "1px solid rgba(110, 231, 183, 0.22)", borderRadius: 14, padding: 12, display: "flex", flexDirection: "column", gap: 8 }}
                       >
                         <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", gap: 8 }}>
                           <div style={{ fontSize: 13, fontWeight: 700, color: "#f8fafc" }}>
@@ -1973,22 +1787,13 @@ const handleLogout = () => {
                                   : `${m.target} VIP აქტივაცია (L1–L3)`)}
                           </div>
                           <span
-                            style={{
-                              background: "rgba(16, 185, 129, 0.16)",
-                              border: "1px solid rgba(110, 231, 183, 0.34)",
-                              color: "#a7f3d0",
-                              borderRadius: 999,
-                              padding: "3px 10px",
-                              fontSize: 12,
-                              fontWeight: 700,
-                              whiteSpace: "nowrap",
-                            }}
+                            style={{ background: "rgba(16, 185, 129, 0.16)", border: "1px solid rgba(110, 231, 183, 0.34)", color: "#a7f3d0", borderRadius: 999, padding: "3px 10px", fontSize: 12, fontWeight: 700, whiteSpace: "nowrap" }}
                           >
                             +${m.reward} USDT
                           </span>
                         </div>
 
-                        <div style={{ height: 6, borderRadius: 999, background: "rgba(148,163,184,0.18)", overflow: "hidden" }}>
+                        <div style={{ height: 6, borderRadius: 999, background: "rgba(148, 163, 184, 0.18)", overflow: "hidden" }}>
                           <div style={{ width: `${pct}%`, height: "100%", background: "#34d399", borderRadius: 999 }} />
                         </div>
 
@@ -2011,24 +1816,15 @@ const handleLogout = () => {
                                 return next;
                               });
                             }}
-                            style={{
-                              borderRadius: 999,
-                              padding: "5px 12px",
-                              fontSize: 12,
-                              fontWeight: 700,
-                              cursor: done && !claimed ? "pointer" : "default",
-                              border: claimed
-                                ? "1px solid rgba(52,211,153,0.4)"
+                            style={{ borderRadius: 999, padding: "5px 12px", fontSize: 12, fontWeight: 700, cursor: done && !claimed ? "pointer" : "default", border: claimed
+                                ? "1px solid rgba(52, 211, 153, 0.4)"
                                 : done
                                 ? "1px solid #34d399"
-                                : "1px solid rgba(148,163,184,0.25)",
-                              background: claimed
-                                ? "rgba(16,185,129,0.2)"
+                                : "1px solid rgba(148, 163, 184, 0.25)", background: claimed
+                                ? "rgba(16, 185, 129, 0.2)"
                                 : done
                                 ? "#10b981"
-                                : "rgba(15,23,42,0.5)",
-                              color: claimed ? "#a7f3d0" : done ? "#041d16" : "#94a3b8",
-                            }}
+                                : "rgba(15, 23, 42, 0.5)", color: claimed ? "#a7f3d0" : done ? "#041d16" : "#94a3b8" }}
                           >
                             {claimed
                               ? (vpT(state.lang, 'claimed', 'მიღებულია', 'Claimed'))
@@ -2103,13 +1899,11 @@ const handleLogout = () => {
 
                 <div className="vp-progress" style={{ margin: 0 }}>
                   <div
-                    style={{
-                      width: `${
+                    style={{ width: `${
                         state.cycle.quota > 0
                           ? Math.min(100, (state.cycle.completedCount / state.cycle.quota) * 100)
                           : 0
-                      }%`,
-                    }}
+                      }%` }}
                   />
                 </div>
 
@@ -2219,15 +2013,8 @@ const handleLogout = () => {
                 <>
                   <section
                     className="vp-card vp-balance-card vp-balance-screen-card"
-                    style={{
-                      backgroundColor: "#07281f",
-                      backgroundImage:
-                        "radial-gradient(circle at 26% 12%, rgba(52, 211, 153, 0.24), transparent 60%), linear-gradient(155deg, rgba(16, 185, 129, 0.28) 0%, rgba(5, 120, 87, 0.36) 52%, rgba(4, 29, 22, 0.94) 100%)",
-                      border: "1px solid rgba(110, 231, 183, 0.34)",
-                      boxShadow: "0 14px 36px rgba(0, 0, 0, 0.48), inset 0 1px 0 rgba(255, 255, 255, 0.12)",
-                      borderRadius: 16,
-                      padding: "16px",
-                    }}
+                    style={{ backgroundColor: "#07281f", backgroundImage:
+                        "radial-gradient(circle at 26% 12%, rgba(52, 211, 153, 0.24), transparent 60%), linear-gradient(155deg, rgba(16, 185, 129, 0.28) 0%, rgba(5, 120, 87, 0.36) 52%, rgba(4, 29, 22, 0.94) 100%)", border: "1px solid rgba(110, 231, 183, 0.34)", boxShadow: "0 14px 36px rgba(0, 0, 0, 0.48), inset 0 1px 0 rgba(255, 255, 255, 0.12)", borderRadius: 16, padding: "16px" }}
                   >
                     <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: 12 }}>
                       <div style={{ display: "flex", alignItems: "center", gap: 7 }}>
@@ -2237,16 +2024,7 @@ const handleLogout = () => {
                         </span>
                       </div>
                       <span
-                        style={{
-                          background: "rgba(16, 185, 129, 0.16)",
-                          border: "1px solid rgba(110, 231, 183, 0.36)",
-                          color: "#a7f3d0",
-                          borderRadius: 999,
-                          padding: "4px 12px",
-                          fontSize: 12,
-                          fontWeight: 700,
-                          letterSpacing: 0.4,
-                        }}
+                        style={{ background: "rgba(16, 185, 129, 0.16)", border: "1px solid rgba(110, 231, 183, 0.36)", color: "#a7f3d0", borderRadius: 999, padding: "4px 12px", fontSize: 12, fontWeight: 700, letterSpacing: 0.4 }}
                       >
                         USDT
                       </span>
@@ -2328,47 +2106,21 @@ const handleLogout = () => {
 
               {balanceSubView === "deposit" && (
                 <section
-                  style={{
-                    background: "linear-gradient(160deg, rgba(16, 185, 129, 0.16) 0%, rgba(5, 46, 36, 0.85) 55%, rgba(4, 22, 17, 0.98) 100%)",
-                    border: "1px solid rgba(110, 231, 183, 0.32)",
-                    borderRadius: 18,
-                    padding: 16,
-                    display: "flex",
-                    flexDirection: "column",
-                    gap: 12,
-                  }}
+                  style={{ background: "linear-gradient(160deg, rgba(16, 185, 129, 0.16) 0%, rgba(5, 46, 36, 0.85) 55%, rgba(4, 22, 17, 0.98) 100%)", border: "1px solid rgba(110, 231, 183, 0.32)", borderRadius: 18, padding: 16, display: "flex", flexDirection: "column", gap: 12 }}
                 >
                   <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", gap: 10 }}>
                     <div style={{ display: "flex", alignItems: "center", gap: 10 }}>
                       <button
                         type="button"
                         onClick={() => setBalanceSubView("overview")}
-                        style={{
-                          background: "rgba(16, 185, 129, 0.14)",
-                          border: "1px solid rgba(110, 231, 183, 0.34)",
-                          color: "#d1fae5",
-                          borderRadius: 999,
-                          padding: "6px 12px",
-                          fontSize: 13,
-                          fontWeight: 600,
-                          cursor: "pointer",
-                        }}
+                        style={{ background: "rgba(16, 185, 129, 0.14)", border: "1px solid rgba(110, 231, 183, 0.34)", color: "#d1fae5", borderRadius: 999, padding: "6px 12px", fontSize: 13, fontWeight: 600, cursor: "pointer" }}
                       >
                         ← {vpT(state.lang, 'back', 'უკან', 'Back')}
                       </button>
                       <h3 style={{ margin: 0, fontSize: 18, fontWeight: 700, color: "#f0fdf4" }}>{t.deposit}</h3>
                     </div>
                     <span
-                      style={{
-                        background: "rgba(16, 185, 129, 0.14)",
-                        border: "1px solid rgba(110, 231, 183, 0.32)",
-                        color: "#a7f3d0",
-                        borderRadius: 999,
-                        padding: "5px 11px",
-                        fontSize: 12,
-                        fontWeight: 600,
-                        whiteSpace: "nowrap",
-                      }}
+                      style={{ background: "rgba(16, 185, 129, 0.14)", border: "1px solid rgba(110, 231, 183, 0.32)", color: "#a7f3d0", borderRadius: 999, padding: "5px 11px", fontSize: 12, fontWeight: 600, whiteSpace: "nowrap" }}
                     >
                       ● {state.balance.availableUsdt.toFixed(2)} USDT
                     </span>
@@ -2385,16 +2137,7 @@ const handleLogout = () => {
                         step="1"
                         value={depositAmount}
                         onChange={(e) => setDepositAmount(e.target.value)}
-                        style={{
-                          width: "100%",
-                          background: "rgba(4, 19, 14, 0.9)",
-                          border: "1px solid rgba(110, 231, 183, 0.28)",
-                          borderRadius: 12,
-                          color: "#ffffff",
-                          padding: "12px 58px 12px 14px",
-                          fontSize: 16,
-                          outline: "none",
-                        }}
+                        style={{ width: "100%", background: "rgba(4, 19, 14, 0.9)", border: "1px solid rgba(110, 231, 183, 0.28)", borderRadius: 12, color: "#ffffff", padding: "12px 58px 12px 14px", fontSize: 16, outline: "none" }}
                       />
                       <span style={{ position: "absolute", right: 14, color: "#94a3b8", fontSize: 13, fontWeight: 600 }}>
                         USDT
@@ -2415,17 +2158,7 @@ const handleLogout = () => {
                           key={preset}
                           type="button"
                           onClick={() => setDepositAmount(String(preset))}
-                          style={{
-                            background: active ? "rgba(16, 185, 129, 0.28)" : "rgba(4, 24, 18, 0.72)",
-                            border: active ? "1px solid #34d399" : "1px solid rgba(110, 231, 183, 0.24)",
-                            color: active ? "#ffffff" : "#d1fae5",
-                            borderRadius: 999,
-                            padding: "9px 4px",
-                            fontSize: 12,
-                            fontWeight: 600,
-                            cursor: "pointer",
-                            whiteSpace: "nowrap",
-                          }}
+                          style={{ background: active ? "rgba(16, 185, 129, 0.28)" : "rgba(4, 24, 18, 0.72)", border: active ? "1px solid #34d399" : "1px solid rgba(110, 231, 183, 0.24)", color: active ? "#ffffff" : "#d1fae5", borderRadius: 999, padding: "9px 4px", fontSize: 12, fontWeight: 600, cursor: "pointer", whiteSpace: "nowrap" }}
                         >
                           {preset} USDT
                         </button>
@@ -2447,15 +2180,7 @@ const handleLogout = () => {
                   </button>
 
                   <div
-                    style={{
-                      background: "rgba(15, 23, 42, 0.45)",
-                      border: "1px solid rgba(148, 163, 184, 0.2)",
-                      borderRadius: 12,
-                      padding: "10px 12px",
-                      fontSize: 12,
-                      color: "#cbd5e1",
-                      lineHeight: 1.45,
-                    }}
+                    style={{ background: "rgba(15, 23, 42, 0.45)", border: "1px solid rgba(148, 163, 184, 0.2)", borderRadius: 12, padding: "10px 12px", fontSize: 12, color: "#cbd5e1", lineHeight: 1.45 }}
                   >
                     {(state as { lang?: string }).lang === "en"
                       ? "Unique address is generated after entering amount · No manual hash required"
@@ -2464,15 +2189,7 @@ const handleLogout = () => {
 
                   {activeDepositInvoice && (
                     <div
-                      style={{
-                        padding: 12,
-                        borderRadius: 12,
-                        background: "rgba(16, 185, 129, 0.14)",
-                        border: "1px solid rgba(110, 231, 183, 0.34)",
-                        display: "flex",
-                        flexDirection: "column",
-                        gap: 8,
-                      }}
+                      style={{ padding: 12, borderRadius: 12, background: "rgba(16, 185, 129, 0.14)", border: "1px solid rgba(110, 231, 183, 0.34)", display: "flex", flexDirection: "column", gap: 8 }}
                     >
                       <div style={{ fontWeight: 700, color: "#ffffff", fontSize: 14 }}>
                         {activeDepositInvoice.amountUsdt.toFixed(2)} USDT · {activeDepositInvoice.network}
@@ -2483,17 +2200,7 @@ const handleLogout = () => {
                       <button
                         type="button"
                         onClick={handleCheckDepositStatus}
-                        style={{
-                          alignSelf: "flex-start",
-                          background: "rgba(16, 185, 129, 0.2)",
-                          border: "1px solid rgba(110, 231, 183, 0.4)",
-                          color: "#ecfdf5",
-                          borderRadius: 999,
-                          padding: "7px 14px",
-                          fontSize: 13,
-                          fontWeight: 600,
-                          cursor: "pointer",
-                        }}
+                        style={{ alignSelf: "flex-start", background: "rgba(16, 185, 129, 0.2)", border: "1px solid rgba(110, 231, 183, 0.4)", color: "#ecfdf5", borderRadius: 999, padding: "7px 14px", fontSize: 13, fontWeight: 600, cursor: "pointer" }}
                       >
                         {vpT(state.lang, 'confirmDeposit', 'შევსების დადასტურება', 'Confirm Deposit')}
                       </button>
@@ -2504,30 +2211,13 @@ const handleLogout = () => {
 
               {balanceSubView === "withdraw" && (
                 <section
-                  style={{
-                    background: "linear-gradient(160deg, rgba(16, 185, 129, 0.16) 0%, rgba(5, 46, 36, 0.85) 55%, rgba(4, 22, 17, 0.98) 100%)",
-                    border: "1px solid rgba(110, 231, 183, 0.32)",
-                    borderRadius: 18,
-                    padding: 16,
-                    display: "flex",
-                    flexDirection: "column",
-                    gap: 12,
-                  }}
+                  style={{ background: "linear-gradient(160deg, rgba(16, 185, 129, 0.16) 0%, rgba(5, 46, 36, 0.85) 55%, rgba(4, 22, 17, 0.98) 100%)", border: "1px solid rgba(110, 231, 183, 0.32)", borderRadius: 18, padding: 16, display: "flex", flexDirection: "column", gap: 12 }}
                 >
                   <div style={{ display: "flex", alignItems: "center", gap: 10 }}>
                     <button
                       type="button"
                       onClick={() => setBalanceSubView("overview")}
-                      style={{
-                        background: "rgba(16, 185, 129, 0.14)",
-                        border: "1px solid rgba(110, 231, 183, 0.34)",
-                        color: "#d1fae5",
-                        borderRadius: 999,
-                        padding: "6px 12px",
-                        fontSize: 13,
-                        fontWeight: 600,
-                        cursor: "pointer",
-                      }}
+                      style={{ background: "rgba(16, 185, 129, 0.14)", border: "1px solid rgba(110, 231, 183, 0.34)", color: "#d1fae5", borderRadius: 999, padding: "6px 12px", fontSize: 13, fontWeight: 600, cursor: "pointer" }}
                     >
                       ← {vpT(state.lang, 'back', 'უკან', 'Back')}
                     </button>
@@ -2535,15 +2225,7 @@ const handleLogout = () => {
                   </div>
 
                   <div
-                    style={{
-                      display: "flex",
-                      alignItems: "center",
-                      justifyContent: "space-between",
-                      background: "rgba(4, 24, 18, 0.72)",
-                      border: "1px solid rgba(110, 231, 183, 0.24)",
-                      borderRadius: 14,
-                      padding: "12px 14px",
-                    }}
+                    style={{ display: "flex", alignItems: "center", justifyContent: "space-between", background: "rgba(4, 24, 18, 0.72)", border: "1px solid rgba(110, 231, 183, 0.24)", borderRadius: 14, padding: "12px 14px" }}
                   >
                     <span style={{ display: "inline-flex", alignItems: "center", gap: 8, color: "#cbd5e1", fontSize: 14 }}>
                       <Wallet size={16} style={{ color: "#34d399" }} />
@@ -2563,16 +2245,7 @@ const handleLogout = () => {
                       value={withdrawAddress}
                       onChange={(e) => setWithdrawAddress(e.target.value)}
                       placeholder="TRC20 / BEP20 address"
-                      style={{
-                        width: "100%",
-                        background: "rgba(4, 19, 14, 0.9)",
-                        border: "1px solid rgba(110, 231, 183, 0.28)",
-                        borderRadius: 12,
-                        color: "#ffffff",
-                        padding: "12px 14px",
-                        fontSize: 15,
-                        outline: "none",
-                      }}
+                      style={{ width: "100%", background: "rgba(4, 19, 14, 0.9)", border: "1px solid rgba(110, 231, 183, 0.28)", borderRadius: 12, color: "#ffffff", padding: "12px 14px", fontSize: 15, outline: "none" }}
                     />
                   </div>
 
@@ -2589,17 +2262,7 @@ const handleLogout = () => {
                         value={withdrawAmount}
                         onChange={(e) => setWithdrawAmount(e.target.value)}
                         placeholder="0.00"
-                        style={{
-                          flex: 1,
-                          minWidth: 0,
-                          background: "rgba(4, 19, 14, 0.9)",
-                          border: "1px solid rgba(110, 231, 183, 0.28)",
-                          borderRadius: 12,
-                          color: "#ffffff",
-                          padding: "12px 14px",
-                          fontSize: 15,
-                          outline: "none",
-                        }}
+                        style={{ flex: 1, minWidth: 0, background: "rgba(4, 19, 14, 0.9)", border: "1px solid rgba(110, 231, 183, 0.28)", borderRadius: 12, color: "#ffffff", padding: "12px 14px", fontSize: 15, outline: "none" }}
                       />
                       <button
                         type="button"
@@ -2607,17 +2270,7 @@ const handleLogout = () => {
                           const maxAmt = Math.max(0, Number(state.balance.availableUsdt.toFixed(2)));
                           setWithdrawAmount(maxAmt > 0 ? String(maxAmt) : "");
                         }}
-                        style={{
-                          background: "rgba(16, 185, 129, 0.18)",
-                          border: "1px solid rgba(110, 231, 183, 0.38)",
-                          color: "#d1fae5",
-                          borderRadius: 10,
-                          padding: "11px 14px",
-                          fontSize: 12,
-                          fontWeight: 700,
-                          cursor: "pointer",
-                          whiteSpace: "nowrap",
-                        }}
+                        style={{ background: "rgba(16, 185, 129, 0.18)", border: "1px solid rgba(110, 231, 183, 0.38)", color: "#d1fae5", borderRadius: 10, padding: "11px 14px", fontSize: 12, fontWeight: 700, cursor: "pointer", whiteSpace: "nowrap" }}
                       >
                         MAX
                       </button>
@@ -2640,15 +2293,7 @@ const handleLogout = () => {
                   </button>
 
                   <div
-                    style={{
-                      background: "rgba(15, 23, 42, 0.45)",
-                      border: "1px solid rgba(148, 163, 184, 0.2)",
-                      borderRadius: 12,
-                      padding: "10px 12px",
-                      fontSize: 12,
-                      color: "#cbd5e1",
-                      lineHeight: 1.45,
-                    }}
+                    style={{ background: "rgba(15, 23, 42, 0.45)", border: "1px solid rgba(148, 163, 184, 0.2)", borderRadius: 12, padding: "10px 12px", fontSize: 12, color: "#cbd5e1", lineHeight: 1.45 }}
                   >
                     {(state as { lang?: string }).lang === "en"
                       ? `Processing time: 5-30 minutes. Minimum withdrawal: ${financeConfig.minWithdrawUsdt} USDT. Please verify your address carefully.`
@@ -3003,16 +2648,7 @@ const handleLogout = () => {
             <button
               type="button"
               className="vp-btn-danger-outline"
-              style={{
-                width: '100%',
-                marginTop: 'auto',
-                display: 'flex',
-                alignItems: 'center',
-                justifyContent: 'flex-start',
-                textAlign: 'left',
-                gap: 10,
-                paddingLeft: 14,
-              }}
+              style={{ width: '100%', marginTop: 'auto', display: 'flex', alignItems: 'center', justifyContent: 'flex-start', textAlign: 'left', gap: 10, paddingLeft: 14 }}
               onClick={handleLogout}
             >
               <LogOut size={15} />
@@ -3053,9 +2689,7 @@ const handleLogout = () => {
             </div>
             <div className="vp-progress">
               <div
-                style={{
-                  width: `${Math.min(100, (activeVideo.watchedSec / activeVideo.durationSec) * 100)}%`,
-                }}
+                style={{ width: `${Math.min(100, (activeVideo.watchedSec / activeVideo.durationSec) * 100)}%` }}
               />
             </div>
 
@@ -3078,10 +2712,7 @@ const handleLogout = () => {
 
             <button
               className="vp-btn-primary"
-              style={{
-                width: '100%',
-                opacity: activeVideo.watchedSec >= activeVideo.durationSec ? 1 : 0.5,
-              }}
+              style={{ width: '100%', opacity: activeVideo.watchedSec >= activeVideo.durationSec ? 1 : 0.5 }}
               disabled={activeVideo.watchedSec < activeVideo.durationSec}
               onClick={() => confirmVideoTask(activeVideo.id)}
             >
