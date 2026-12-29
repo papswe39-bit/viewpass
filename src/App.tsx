@@ -1881,191 +1881,136 @@ const handleLogout = () => {
           {screen === 'balance' && (
             <>
               <section
-                className="vp-card vp-balance-card vp-balance-screen-card"
-                style={{
-                  backgroundColor: "#07281f",
-                  backgroundImage:
-                    "radial-gradient(circle at 26% 12%, rgba(52, 211, 153, 0.24), transparent 60%), linear-gradient(155deg, rgba(16, 185, 129, 0.28) 0%, rgba(5, 120, 87, 0.36) 52%, rgba(4, 29, 22, 0.94) 100%)",
-                  border: "1px solid rgba(110, 231, 183, 0.34)",
-                  boxShadow: "0 14px 36px rgba(0, 0, 0, 0.48), inset 0 1px 0 rgba(255, 255, 255, 0.12)",
-                  borderRadius: 16,
-                  padding: "16px",
-                }}
-              >
-                <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: 12 }}>
-                  <div style={{ display: "flex", alignItems: "center", gap: 7 }}>
-                    <Wallet size={17} style={{ color: "#34d399" }} />
-                    <span style={{ fontSize: 14, fontWeight: 600, color: "#e2e8f0" }}>
-                      {(state as { lang?: string }).lang === "en" ? "My Balance" : "ჩემი ბალანსი"}
-                    </span>
-                  </div>
-                  <span
-                    style={{
-                      background: "rgba(16, 185, 129, 0.16)",
-                      border: "1px solid rgba(110, 231, 183, 0.36)",
-                      color: "#a7f3d0",
-                      borderRadius: 999,
-                      padding: "4px 12px",
-                      fontSize: 12,
-                      fontWeight: 700,
-                      letterSpacing: 0.4,
-                    }}
-                  >
-                    USDT
-                  </span>
-                </div>
-                <div style={{ display: "flex", alignItems: "baseline", gap: 8, marginBottom: 14 }}>
-                  <span style={{ fontSize: 34, fontWeight: 800, color: "#ffffff", lineHeight: 1 }}>
-                    {state.balance.availableUsdt.toFixed(2)}
-                  </span>
-                  <span style={{ fontSize: 16, fontWeight: 700, color: "#d1fae5" }}>USDT</span>
-                </div>
-                <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 10, marginBottom: 14 }}>
-                  <div
-                    style={{
-                      background: "rgba(4, 24, 18, 0.55)",
-                      border: "1px solid rgba(110, 231, 183, 0.18)",
-                      borderRadius: 12,
-                      padding: "10px 12px",
-                    }}
-                  >
-                    <div style={{ fontSize: 11, color: "#94a3b8" }}>
-                      {(state as { lang?: string }).lang === "en" ? "Today's Earnings" : "დღევანდელი შემოსავალი"}
-                    </div>
-                    <div style={{ fontSize: 16, fontWeight: 700, color: "#ffffff", marginTop: 4 }}>
-                      ${todayEarnedUsdt.toFixed(2)}
-                    </div>
-                  </div>
-                  <div
-                    style={{
-                      background: "rgba(4, 24, 18, 0.55)",
-                      border: "1px solid rgba(110, 231, 183, 0.18)",
-                      borderRadius: 12,
-                      padding: "10px 12px",
-                    }}
-                  >
-                    <div style={{ fontSize: 11, color: "#94a3b8" }}>
-                      {(state as { lang?: string }).lang === "en" ? "Total Earnings" : "ჯამური შემოსავალი"}
-                    </div>
-                    <div style={{ fontSize: 16, fontWeight: 700, color: "#ffffff", marginTop: 4 }}>
-                      ${totalEarnedUsdt.toFixed(2)}
-                    </div>
-                  </div>
-                </div>
-                <div className="vp-actions-row">
-                  <button
-                    type="button"
-                    className="vp-btn-primary"
-                    onClick={() => setBalanceSubView("deposit")}
-                  >
-                    ↓ {t.deposit}
-                  </button>
-                  <button
-                    type="button"
-                    className="vp-btn-secondary"
-                    onClick={() => setBalanceSubView("withdraw")}
-                  >
-                    ↗ {t.withdraw}
-                  </button>
-                </div>
-              </section>
-              {balanceSubView === "deposit" && (
-                <section className="vp-card" style={{ marginTop: 12, padding: 16, borderRadius: 16 }}>
-                  <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: 12 }}>
-                    <h3 style={{ margin: 0, fontSize: 16, fontWeight: 700 }}>{t.deposit}</h3>
-                    <button type="button" className="vp-pill-btn" onClick={() => setBalanceSubView("overview")}>
-                      ← {(state as { lang?: string }).lang === "en" ? "Back" : "უკან"}
-                    </button>
-                  </div>
-                  <label style={{ display: "block", fontSize: 12, color: "#94a3b8", marginBottom: 6 }}>
-                    {(state as { lang?: string }).lang === "en" ? "Amount (USDT)" : "თანხა (USDT)"}
-                  </label>
-                  <input type="number" min={financeConfig.minDepositUsdt} step="1" value={depositAmount} onChange={(e) => setDepositAmount(e.target.value)} className="vp-input" style={{ width: "100%", marginBottom: 10 }} />
-                  <div style={{ display: "flex", gap: 8, flexWrap: "wrap", marginBottom: 12 }}>
-                    {[10, 50, 100, 500].map((preset) => (
-                      <button key={preset} type="button" className="vp-pill-btn" onClick={() => setDepositAmount(String(preset))}>{preset} USDT</button>
-                    ))}
-                  </div>
-                  <button type="button" className="vp-btn-primary" style={{ width: "100%" }} onClick={() => handleTestDeposit()}>
-                    {(state as { lang?: string }).lang === "en" ? "Generate Deposit Address" : "შევსების მისამართის გენერაცია"}
-                  </button>
-                  {activeDepositInvoice && (
-                    <div style={{ marginTop: 12, padding: 12, borderRadius: 12, background: "rgba(16, 185, 129, 0.1)", border: "1px solid rgba(110, 231, 183, 0.28)", fontSize: 13 }}>
-                      <div style={{ fontWeight: 700, marginBottom: 4 }}>{activeDepositInvoice.amountUsdt.toFixed(2)} USDT · {activeDepositInvoice.network}</div>
-                      <div style={{ wordBreak: "break-all", color: "#a7f3d0", marginBottom: 8 }}>{state.balance.depositAddress || "TViewPassDepositAddressDemoTRC20"}</div>
-                      <button type="button" className="vp-pill-btn" onClick={handleCheckDepositStatus}>
-                        {(state as { lang?: string }).lang === "en" ? "Confirm Deposit" : "შევსების დადასტურება"}
-                      </button>
-                    </div>
-                  )}
-                </section>
-              )}
-              {balanceSubView === "withdraw" && (
-                <section className="vp-card" style={{ marginTop: 12, padding: 16, borderRadius: 16 }}>
-                  <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: 12 }}>
-                    <h3 style={{ margin: 0, fontSize: 16, fontWeight: 700 }}>{t.withdraw}</h3>
-                    <button type="button" className="vp-pill-btn" onClick={() => setBalanceSubView("overview")}>
-                      ← {(state as { lang?: string }).lang === "en" ? "Back" : "უკან"}
-                    </button>
-                  </div>
-                  <label style={{ display: "block", fontSize: 12, color: "#94a3b8", marginBottom: 6 }}>
-                    {(state as { lang?: string }).lang === "en" ? "Wallet Address" : "საფულის მისამართი"}
-                  </label>
-                  <input type="text" value={withdrawAddress} onChange={(e) => setWithdrawAddress(e.target.value)} placeholder="TRC20 / BEP20 address" className="vp-input" style={{ width: "100%", marginBottom: 10 }} />
-                  <label style={{ display: "block", fontSize: 12, color: "#94a3b8", marginBottom: 6 }}>
-                    {t.withdrawAmount} (min {financeConfig.minWithdrawUsdt} USDT)
-                  </label>
-                  <div style={{ display: "flex", gap: 8, marginBottom: 10 }}>
-                    <input type="number" min={financeConfig.minWithdrawUsdt} step="0.01" value={withdrawAmount} onChange={(e) => setWithdrawAmount(e.target.value)} className="vp-input" style={{ flex: 1 }} />
-                    <button type="button" className="vp-pill-btn" onClick={() => { const maxAmt = Math.max(0, Number(state.balance.availableUsdt.toFixed(2))); setWithdrawAmount(maxAmt > 0 ? String(maxAmt) : ""); }}>MAX</button>
-                  </div>
-                  <div style={{ fontSize: 12, color: "#94a3b8", marginBottom: 10 }}>
-                    {(state as { lang?: string }).lang === "en" ? `Fee: ${previewFee.toFixed(2)} USDT · Receive: ${Math.max(0, (Number(withdrawAmount) || 0) - previewFee).toFixed(2)} USDT` : `საკომისიო: ${previewFee.toFixed(2)} USDT · მიიღებს: ${Math.max(0, (Number(withdrawAmount) || 0) - previewFee).toFixed(2)} USDT`}
-                  </div>
-                  <button type="button" className="vp-btn-primary" style={{ width: "100%" }} onClick={handleWithdrawSubmit}>{t.withdraw}</button>
-                </section>
-              )}
-
-              <section className="vp-card">
-                <div className="vp-chips">
+                {balanceSubView === "overview" && (
+                  <>
+                  className="vp-card vp-balance-card vp-balance-screen-card"
+                  style={{
+                  <section className="vp-card">
+                  <div className="vp-chips">
                   {(['all', 'deposit', 'withdrawal', 'reward'] as const).map((key) => (
-                    <button
-                      key={key}
-                      className={`vp-chip ${txFilter === key ? 'active' : ''}`}
-                      onClick={() => setTxFilter(key)}
-                    >
-                      {key === 'all' ? t.allTx : t.txType[key]}
-                    </button>
+                  <button
+                  key={key}
+                  className={`vp-chip ${txFilter === key ? 'active' : ''}`}
+                  onClick={() => setTxFilter(key)}
+                  >
+                  {key === 'all' ? t.allTx : t.txType[key]}
+                  </button>
                   ))}
-                </div>
-                {filteredTx.map((tx) => (
-                  <div className="vp-tx-item" key={tx.id}>
-                    <div className="vp-tx-left">
-                      <div className={`vp-tx-icon ${tx.type}`}>
-                        {tx.type === 'deposit' ? (
-                          <ArrowDownLeft size={16} />
-                        ) : tx.type === 'withdrawal' ? (
-                          <ArrowUpRight size={16} />
-                        ) : (
-                          <Crown size={15} />
-                        )}
-                      </div>
-                      <div>
-                        <div style={{ fontWeight: 600, fontSize: '0.86rem' }}>{t.txType[tx.type]}</div>
-                        <div className="vp-task-meta">
-                          {tx.network} · {tx.createdAt}
-                        </div>
-                      </div>
-                    </div>
-                    <div style={{ textAlign: 'right' }}>
-                      <div className={`vp-tx-amt ${tx.type === 'withdrawal' ? 'minus' : 'plus'}`}>
-                        {tx.type === 'withdrawal' ? '-' : '+'}${tx.amountUsdt.toFixed(2)}
-                      </div>
-                      <span className={`vp-status ${tx.status}`}>{t.txStatus[tx.status]}</span>
-                    </div>
                   </div>
-                ))}
-              </section>
+                  {filteredTx.map((tx) => (
+                  <div className="vp-tx-item" key={tx.id}>
+                  <div className="vp-tx-left">
+                  <div className={`vp-tx-icon ${tx.type}`}>
+                  {tx.type === 'deposit' ? (
+                  <ArrowDownLeft size={16} />
+                  ) : tx.type === 'withdrawal' ? (
+                  <ArrowUpRight size={16} />
+                  ) : (
+                  <Crown size={15} />
+                  )}
+                  </div>
+                  <div>
+                  <div style={{ fontWeight: 600, fontSize: '0.86rem' }}>{t.txType[tx.type]}</div>
+                  <div className="vp-task-meta">
+                  {tx.network} · {tx.createdAt}
+                  </div>
+                  </div>
+                  </div>
+                  <div style={{ textAlign: 'right' }}>
+                  <div className={`vp-tx-amt ${tx.type === 'withdrawal' ? 'minus' : 'plus'}`}>
+                  {tx.type === 'withdrawal' ? '-' : '+'}${tx.amountUsdt.toFixed(2)}
+                  </div>
+                  <span className={`vp-status ${tx.status}`}>{t.txStatus[tx.status]}</span>
+                  </div>
+                  </div>
+                  ))}
+                  </section>
+                  </>
+                )}
+                {balanceSubView === "deposit" && (
+                  <section className="vp-card vp-subview-card">
+                    <div className="vp-subview-head">
+                      <div className="vp-subview-left">
+                        <button type="button" className="vp-pill-btn vp-subview-pill" onClick={() => setBalanceSubView("overview")}>
+                          ← {(state as { lang?: string }).lang === "en" ? "Back" : "უკან"}
+                        </button>
+                        <h3 className="vp-subview-title">{t.deposit}</h3>
+                      </div>
+                      <span className="vp-subview-badge">● {state.balance.availableUsdt.toFixed(2)} USDT</span>
+                    </div>
+                    <div className="vp-subview-body">
+                      <label className="vp-subview-label">
+                        {(state as { lang?: string }).lang === "en" ? "Amount (USDT)" : "თანხა (USDT)"}
+                      </label>
+                      <div className="vp-subview-input-wrap">
+                        <input type="number" min={financeConfig.minDepositUsdt} step="1" value={depositAmount} onChange={(e) => setDepositAmount(e.target.value)} className="vp-input vp-subview-input" />
+                        <span className="vp-subview-unit">USDT</span>
+                      </div>
+                      <div className="vp-subview-meta">
+                        {(state as { lang?: string }).lang === "en" ? `Minimum deposit amount: ${financeConfig.minDepositUsdt} USDT` : `მინიმალური შევსება: ${financeConfig.minDepositUsdt} USDT`}
+                      </div>
+                      <div className="vp-preset-row-4">
+                        {[10, 50, 100, 500].map((preset) => (
+                          <button key={preset} type="button" className={`vp-preset-chip ${Number(depositAmount) === preset ? "active" : ""}`} onClick={() => setDepositAmount(String(preset))}>
+                            {preset} USDT
+                          </button>
+                        ))}
+                      </div>
+                      <button type="button" className="vp-btn-primary vp-subview-cta" onClick={() => { const v = Math.max(financeConfig.minDepositUsdt, Number(depositAmount) || financeConfig.minDepositUsdt); setDepositAmount(String(v)); handleTestDeposit(); }}>
+                        {(state as { lang?: string }).lang === "en" ? "Generate Deposit Address" : "შევსების მისამართის გენერაცია"}
+                      </button>
+                      <div className="vp-subview-note">
+                        {(state as { lang?: string }).lang === "en" ? "Unique address is generated after entering amount · No manual hash required" : "უნიკალური მისამართი გენერირდება თანხის შემდეგ · Hash-ის შეყვანა საჭირო არ არის"}
+                      </div>
+                      {activeDepositInvoice && (
+                        <div className="vp-invoice-box">
+                          <div className="vp-invoice-top">{activeDepositInvoice.amountUsdt.toFixed(2)} USDT · {activeDepositInvoice.network}</div>
+                          <div className="vp-invoice-addr">{state.balance.depositAddress || "TViewPassDepositAddressDemoTRC20"}</div>
+                          <button type="button" className="vp-pill-btn vp-subview-pill" onClick={handleCheckDepositStatus}>
+                            {(state as { lang?: string }).lang === "en" ? "Confirm Deposit" : "შევსების დადასტურება"}
+                          </button>
+                        </div>
+                      )}
+                    </div>
+                  </section>
+                )}
+                {balanceSubView === "withdraw" && (
+                  <section className="vp-card vp-subview-card">
+                    <div className="vp-subview-head">
+                      <div className="vp-subview-left">
+                        <button type="button" className="vp-pill-btn vp-subview-pill" onClick={() => setBalanceSubView("overview")}>
+                          ← {(state as { lang?: string }).lang === "en" ? "Back" : "უკან"}
+                        </button>
+                        <h3 className="vp-subview-title">{t.withdraw}</h3>
+                      </div>
+                    </div>
+                    <div className="vp-subview-strip">
+                      <span className="vp-subview-strip-label"><Wallet size={16} /> {(state as { lang?: string }).lang === "en" ? "Available Balance" : "ხელმისაწვდომი ბალანსი"}</span>
+                      <strong className="vp-subview-strip-val">{state.balance.availableUsdt.toFixed(2)} USDT</strong>
+                    </div>
+                    <div className="vp-subview-body">
+                      <label className="vp-subview-label">
+                        {(state as { lang?: string }).lang === "en" ? "Wallet Address" : "საფულის მისამართი"}
+                      </label>
+                      <input type="text" value={withdrawAddress} onChange={(e) => setWithdrawAddress(e.target.value)} placeholder="TRC20 / BEP20 address" className="vp-input vp-subview-input" />
+                      <div className="vp-subview-label-row">
+                        <label className="vp-subview-label">{t.withdrawAmount}</label>
+                        <span className="vp-subview-meta">(min {financeConfig.minWithdrawUsdt} USDT)</span>
+                      </div>
+                      <div className="vp-subview-input-wrap">
+                        <input type="number" min={financeConfig.minWithdrawUsdt} step="0.01" value={withdrawAmount} onChange={(e) => setWithdrawAmount(e.target.value)} placeholder="0.00" className="vp-input vp-subview-input" />
+                        <button type="button" className="vp-max-btn" onClick={() => { const maxAmt = Math.max(0, Number(state.balance.availableUsdt.toFixed(2))); setWithdrawAmount(maxAmt > 0 ? String(maxAmt) : ""); }}>MAX</button>
+                      </div>
+                      <div className="vp-subview-summary">
+                        {(state as { lang?: string }).lang === "en" ? `Fee: ${previewFee.toFixed(2)} USDT · Receive: ${Math.max(0, (Number(withdrawAmount) || 0) - previewFee).toFixed(2)} USDT` : `საკომისიო: ${previewFee.toFixed(2)} USDT · მიიღებს: ${Math.max(0, (Number(withdrawAmount) || 0) - previewFee).toFixed(2)} USDT`}
+                      </div>
+                      <button type="button" className="vp-btn-primary vp-subview-cta" onClick={handleWithdrawSubmit}>{t.withdraw}</button>
+                      <div className="vp-subview-note">
+                        {(state as { lang?: string }).lang === "en" ? `Processing time: 5-30 minutes. Minimum withdrawal: ${financeConfig.minWithdrawUsdt} USDT. Please verify your address carefully.` : `დამუშავების დრო: 5-30 წუთი. მინიმალური გატანა: ${financeConfig.minWithdrawUsdt} USDT. გადაამოწმეთ მისამართი.`}
+                      </div>
+                    </div>
+                  </section>
+                )}
             </>
           )}
 
