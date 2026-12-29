@@ -1391,67 +1391,68 @@ const handleLogout = () => {
                   {/* Coins Area: TRC20 and BEP20 */}
                   <div style={{ display: "flex", gap: 12, alignItems: "center" }}>
                     <div style={{ display: "flex", flexDirection: "column", alignItems: "center" }}>
-                      <span
+                      <svg
+                        width="34"
+                        height="34"
+                        viewBox="0 0 36 36"
+                        fill="none"
+                        aria-label="USDT TRC20"
                         style={{
-                          width: 32,
-                          height: 32,
                           borderRadius: "50%",
-                          display: "inline-flex",
-                          alignItems: "center",
-                          justifyContent: "center",
-                          background: "radial-gradient(circle at 30% 25%, #5eead4, #0f766e 70%, #042f2e 100%)",
-                          boxShadow: "0 0 8px rgba(45, 212, 191, 0.3)",
-                          border: "1px solid rgba(255, 255, 255, 0.2)",
+                          boxShadow: "0 0 10px rgba(38, 161, 123, 0.35)",
                         }}
                       >
-                        <svg width="16" height="16" viewBox="0 0 24 24" fill="none">
-                          <path d="M5 6.5h14v3h-5.4v2.2c3.5.2 6.1.9 6.1 1.9s-2.6 1.7-6.1 1.9V20h-3.2v-4.1c-3.5-.2-6.1-.9-6.1-1.9s2.6-1.7 6.1-1.9V9.5H5v-3Z" fill="#ffffff" />
-                        </svg>
-                      </span>
+                        <defs>
+                          <radialGradient id="vpTrcGrad" cx="32%" cy="24%" r="72%">
+                            <stop offset="0%" stopColor="#5eead4" />
+                            <stop offset="62%" stopColor="#26a17b" />
+                            <stop offset="100%" stopColor="#0f5132" />
+                          </radialGradient>
+                        </defs>
+                        <circle cx="18" cy="18" r="17" fill="url(#vpTrcGrad)" stroke="rgba(255,255,255,0.22)" strokeWidth="1" />
+                        <path
+                          d="M19.75 19.65v-.02c-.12.01-.74.05-2.15.05-1.12 0-1.91-.03-2.19-.05v.03c-4.33-.19-7.56-.94-7.56-1.84s3.23-1.65 7.56-1.84v2.93c.29.02 1.1.07 2.21.07 1.33 0 1.99-.05 2.13-.07v-2.93c4.32.19 7.54.94 7.54 1.84s-3.22 1.65-7.54 1.84Zm0-4.08v-2.62h6.03V9.97H10.22v2.98h6.03v2.62c-4.9.22-8.58 1.2-8.58 2.38s3.68 2.16 8.58 2.38v8.51h3.5v-8.51c4.89-.22 8.56-1.2 8.56-2.38s-3.67-2.16-8.56-2.38Z"
+                          fill="#ffffff"
+                        />
+                      </svg>
                       <span style={{ fontSize: 9, fontWeight: 700, color: "#94a3b8", marginTop: 4 }}>TRC20</span>
                     </div>
 
-                    <div style={{ display: "flex", flexDirection: "column", alignItems: "center", position: "relative" }}>
-                      <span
+                    <div style={{ display: "flex", flexDirection: "column", alignItems: "center" }}>
+                      <svg
+                        width="34"
+                        height="34"
+                        viewBox="0 0 36 36"
+                        fill="none"
+                        aria-label="USDT BEP20"
                         style={{
-                          width: 32,
-                          height: 32,
                           borderRadius: "50%",
-                          display: "inline-flex",
-                          alignItems: "center",
-                          justifyContent: "center",
-                          background: "radial-gradient(circle at 30% 25%, #5eead4, #0f766e 70%, #042f2e 100%)",
-                          boxShadow: "0 0 8px rgba(45, 212, 191, 0.3)",
-                          border: "1px solid rgba(255, 255, 255, 0.2)",
+                          boxShadow: "0 0 10px rgba(240, 185, 11, 0.28)",
                         }}
                       >
-                        <svg width="16" height="16" viewBox="0 0 24 24" fill="none">
-                          <path d="M5 6.5h14v3h-5.4v2.2c3.5.2 6.1.9 6.1 1.9s-2.6 1.7-6.1 1.9V20h-3.2v-4.1c-3.5-.2-6.1-.9-6.1-1.9s2.6-1.7 6.1-1.9V9.5H5v-3Z" fill="#ffffff" />
-                        </svg>
-                        {/* Tiny yellow BNB badge */}
-                        <div
-                          style={{
-                            position: "absolute",
-                            bottom: 12,
-                            right: -2,
-                            width: 12,
-                            height: 12,
-                            borderRadius: "50%",
-                            background: "#f59e0b",
-                            border: "1px solid #ffffff",
-                            display: "flex",
-                            alignItems: "center",
-                            justifyContent: "center",
-                          }}
-                        >
-                          <svg width="7" height="7" viewBox="0 0 24 24" fill="#ffffff">
-                            <path d="M12 3.5 15.2 6.7 12 9.9 8.8 6.7 12 3.5Zm-6.3 6.3 3.2 3.2-3.2 3.2L2.5 13l3.2-3.2Zm12.6 0L21.5 13l-3.2 3.2-3.2-3.2 3.2-3.2ZM12 14.1l3.2 3.2L12 20.5l-3.2-3.2L12 14.1Zm0-4.1 2 2-2 2-2-2 2-2Z" />
-                          </svg>
-                        </div>
-                      </span>
+                        <defs>
+                          <radialGradient id="vpBepGrad" cx="32%" cy="24%" r="72%">
+                            <stop offset="0%" stopColor="#5eead4" />
+                            <stop offset="62%" stopColor="#26a17b" />
+                            <stop offset="100%" stopColor="#0f5132" />
+                          </radialGradient>
+                        </defs>
+                        <circle cx="18" cy="18" r="17" fill="url(#vpBepGrad)" stroke="rgba(255,255,255,0.22)" strokeWidth="1" />
+                        <path
+                          d="M19.75 19.65v-.02c-.12.01-.74.05-2.15.05-1.12 0-1.91-.03-2.19-.05v.03c-4.33-.19-7.56-.94-7.56-1.84s3.23-1.65 7.56-1.84v2.93c.29.02 1.1.07 2.21.07 1.33 0 1.99-.05 2.13-.07v-2.93c4.32.19 7.54.94 7.54 1.84s-3.22 1.65-7.54 1.84Zm0-4.08v-2.62h6.03V9.97H10.22v2.98h6.03v2.62c-4.9.22-8.58 1.2-8.58 2.38s3.68 2.16 8.58 2.38v8.51h3.5v-8.51c4.89-.22 8.56-1.2 8.56-2.38s-3.67-2.16-8.56-2.38Z"
+                          fill="#ffffff"
+                        />
+                        <circle cx="28.5" cy="27.5" r="6.3" fill="#f0b90b" stroke="#061d16" strokeWidth="1.6" />
+                        <path
+                          d="M28.5 23.6 30.8 25.9 29.5 27.2 28.5 26.2 27.5 27.2 26.2 25.9 28.5 23.6Zm-3.6 3.9 1.3-1.3 1 1-1.3 1.3-1-1Zm7.2 0 1.3 1.3-1 1-1.3-1.3 1-1ZM28.5 31.4l-2.3-2.3 1.3-1.3 1 1 1-1 1.3 1.3-2.3 2.3Zm0-4.9 1 1-1 1-1-1 1-1Z"
+                          fill="#0b1411"
+                        />
+                      </svg>
                       <span style={{ fontSize: 9, fontWeight: 700, color: "#94a3b8", marginTop: 4 }}>BEP20</span>
                     </div>
                   </div>
+
+                
                 </div>
 
                 {/* Earnings Row with Center Divider */}
