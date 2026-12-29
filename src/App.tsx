@@ -2195,8 +2195,8 @@ const handleLogout = () => {
                       <div style={{ fontWeight: 700, color: "#ffffff", fontSize: 14 }}>
                         {activeDepositInvoice.amountUsdt.toFixed(2)} USDT · {activeDepositInvoice.network}
                       </div>
-                      <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", gap: 10, flexWrap: "wrap" }}>
-                        <div style={{ wordBreak: "break-all", color: "#a7f3d0", fontSize: 13, flex: 1, minWidth: 180 }}>
+                      <div style={{ display: "flex", flexDirection: "column", gap: 8, padding: "10px 12px", borderRadius: 10, background: "rgba(4, 22, 17, 0.55)", border: "1px solid rgba(110, 231, 183, 0.22)" }}>
+                        <div style={{ wordBreak: "break-all", overflowWrap: "anywhere", color: "#ecfdf5", fontSize: 13, fontFamily: "ui-monospace, SFMono-Regular, Menlo, monospace", letterSpacing: 0.2 }}>
                           {state.balance.depositAddress || "TViewPassDepositAddressDemoTRC20"}
                         </div>
                         <button
@@ -2208,7 +2208,7 @@ const handleLogout = () => {
                             setCopiedDepositAddr(true);
                             setTimeout(() => setCopiedDepositAddr(false), 1800);
                           }}
-                          style={{ display: "inline-flex", alignItems: "center", gap: 6, padding: "7px 12px", fontSize: 12, fontWeight: 600, flexShrink: 0 }}
+                          style={{ display: "inline-flex", alignItems: "center", justifyContent: "center", gap: 6, padding: "7px 12px", fontSize: 12, fontWeight: 600, alignSelf: "flex-start" }}
                         >
                           {copiedDepositAddr ? <Check size={14} /> : <Copy size={14} />}
                           <span>{copiedDepositAddr ? vpT(state.lang, 'copied', 'დაკოპირდა', 'Copied') : vpT(state.lang, 'copyAddress', 'კოპირება', 'Copy')}</span>
