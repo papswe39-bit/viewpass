@@ -1085,10 +1085,15 @@ function AppInner() {
         const pct = Math.min(100, (video.watchedSec / video.durationSec) * 100);
         return (
           <div className={`vp-task-card ${video.confirmed ? 'is-done' : ''}`} key={video.id}>
-            <div
-              className="vp-task-thumb"
-              style={{ backgroundImage: `linear-gradient(180deg, rgba(10, 16, 13, 0.16), rgba(10, 16, 13, 0.58)), url(${(() => { const g = globalThis as unknown as { __vpThumbCache?: Map<string, string> }; if (!g.__vpThumbCache) g.__vpThumbCache = new Map(); const k = `${video.id}:${video.videoUrl || ''}`; if (!g.__vpThumbCache.has(k)) g.__vpThumbCache.set(k, resolveVideoThumbnail(video)); return g.__vpThumbCache.get(k)!; })()})`, backgroundSize: 'cover', backgroundPosition: 'center' }}
-            >
+            <div className="vp-task-thumb" style={{ position: 'relative', overflow: 'hidden' }}>
+              <img
+                src={resolveVideoThumbnail(video)}
+                alt={getVideoTitle(video)}
+                loading="eager"
+                decoding="sync"
+                style={{ position: 'absolute', inset: 0, width: '100%', height: '100%', objectFit: 'cover', pointerEvents: 'none' }}
+              />
+              <div style={{ position: 'absolute', inset: 0, background: 'linear-gradient(180deg, rgba(10, 16, 13, 0.16), rgba(10, 16, 13, 0.58))', pointerEvents: 'none' }} />
               <span className="vp-task-thumb-tag">VIP {(state.profile?.vipLevel ?? 1)}</span>
               <span className="vp-task-thumb-play">
                 <Play size={18} fill="currentColor" />
