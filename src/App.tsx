@@ -1765,55 +1765,80 @@ const handleLogout = () => {
 
               
             
-{/* VP_TEAM_MISSIONS_SUBVIEW_V1 */}
+
+
+              {/* VP_TEAM_MISSIONS_SUBVIEW_V1 */}
               {teamSubView === "overview" && (
                 <section
                   onClick={() => setTeamSubView("missions")}
                   style={{
-                    marginTop: 12,
-                    background: "linear-gradient(155deg, rgba(16, 185, 129, 0.18) 0%, rgba(5, 46, 36, 0.86) 60%, rgba(4, 22, 17, 0.98) 100%)",
+                    marginTop: 10,
+                    marginBottom: 10,
+                    background: "linear-gradient(155deg, rgba(16, 185, 129, 0.18) 0%, rgba(5, 46, 36, 0.88) 60%, rgba(4, 22, 17, 0.98) 100%)",
                     border: "1px solid rgba(110, 231, 183, 0.34)",
                     borderRadius: 16,
-                    padding: "13px 15px",
+                    padding: "12px 14px",
                     display: "flex",
                     alignItems: "center",
                     justifyContent: "space-between",
-                    gap: 12,
+                    gap: 10,
                     cursor: "pointer",
                   }}
                 >
-                  <div>
-                    <div style={{ fontSize: 15, fontWeight: 700, color: "#f0fdf4" }}>
-                      {(state as { lang?: string }).lang === "en" ? "Mission Center" : "მისიების ცენტრი"}
-                    </div>
-                    <div style={{ fontSize: 12, color: "#a7f3d0", marginTop: 2 }}>
-                      {(state as { lang?: string }).lang === "en"
-                        ? "Direct (L1) & Team (L1–L3) VIP milestones"
-                        : "პირდაპირი (L1) და გუნდური (L1–L3) VIP მიზნები"}
+                  <div style={{ display: "flex", alignItems: "center", gap: 10 }}>
+                    <span
+                      style={{
+                        width: 34,
+                        height: 34,
+                        borderRadius: 10,
+                        display: "grid",
+                        placeItems: "center",
+                        background: "rgba(16, 185, 129, 0.2)",
+                        border: "1px solid rgba(110, 231, 183, 0.35)",
+                        color: "#6ee7b7",
+                        fontSize: 15,
+                        fontWeight: 800,
+                      }}
+                    >
+                      ◎
+                    </span>
+                    <div>
+                      <div style={{ fontSize: 14, fontWeight: 700, color: "#f0fdf4" }}>
+                        {(state as { lang?: string }).lang === "en" ? "Mission Center" : "მისიების ცენტრი"}
+                      </div>
+                      <div style={{ fontSize: 11, color: "#a7f3d0", marginTop: 1 }}>
+                        {(state as { lang?: string }).lang === "en"
+                          ? "Direct & Team VIP milestones · Claim rewards"
+                          : "პირდაპირი და გუნდური VIP მიზნები"}
+                      </div>
                     </div>
                   </div>
-                  <span
-                    style={{
-                      background: "rgba(16, 185, 129, 0.22)",
-                      border: "1px solid rgba(110, 231, 183, 0.45)",
-                      color: "#ecfdf5",
-                      borderRadius: 999,
-                      padding: "6px 12px",
-                      fontSize: 12,
-                      fontWeight: 700,
-                      whiteSpace: "nowrap",
-                    }}
-                  >
-                    {(state as { lang?: string }).lang === "en" ? "Open →" : "გახსნა →"}
-                  </span>
+                  <div style={{ display: "flex", flexDirection: "column", alignItems: "flex-end", gap: 4 }}>
+                    <span style={{ fontSize: 13, fontWeight: 700, color: "#6ee7b7", whiteSpace: "nowrap" }}>
+                      {(state as { lang?: string }).lang === "en" ? "Open →" : "გახსნა →"}
+                    </span>
+                    <span
+                      style={{
+                        background: "rgba(16, 185, 129, 0.16)",
+                        border: "1px solid rgba(110, 231, 183, 0.32)",
+                        color: "#a7f3d0",
+                        borderRadius: 999,
+                        padding: "1px 8px",
+                        fontSize: 10,
+                        fontWeight: 700,
+                      }}
+                    >
+                      +USDT
+                    </span>
+                  </div>
                 </section>
               )}
 
               {teamSubView === "missions" && (
                 <section
                   style={{
-                    marginTop: 12,
-                    background: "linear-gradient(160deg, rgba(16, 185, 129, 0.15) 0%, rgba(5, 46, 36, 0.88) 55%, rgba(4, 22, 17, 0.98) 100%)",
+                    marginTop: 10,
+                    background: "linear-gradient(160deg, rgba(16, 185, 129, 0.15) 0%, rgba(5, 46, 36, 0.9) 55%, rgba(4, 22, 17, 0.98) 100%)",
                     border: "1px solid rgba(110, 231, 183, 0.32)",
                     borderRadius: 18,
                     padding: 16,
