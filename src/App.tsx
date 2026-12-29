@@ -514,6 +514,7 @@ function AppInner() {
   );
 
   useEffect(() => {
+    if (state.activeVideoModalId) return;
     let cancelled = false;
     const userId = authSession?.email || state.profile?.id || 'guest';
 
