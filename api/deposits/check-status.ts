@@ -15,12 +15,25 @@ const TRANSFER_TOPIC0 =
 const MIN_BSC_CONFIRMATIONS = 3;
 const BSC_LOOKBACK_BLOCKS = 2000n;
 
+const TRON_USDT_CONTRACT = 'TR7NHqjeKQxGTCi8q8ZY4pL8otSzgjLj6t';
+const TRON_TRANSFER_EVENT_SIG = 'Transfer(address,address,uint256)';
+const MIN_TRON_CONFIRMATIONS = 19;
+
 function isEvmAddress(addr: string | undefined): addr is string {
   return typeof addr === 'string' && /^0x[a-fA-F0-9]{40}$/.test(addr);
 }
 
+function isTronAddress(addr: string | undefined): addr is string {
+  return typeof addr === 'string' && /^T[1-9A-HJ-NP-Za-km-z]{33}$/.test(addr);
+}
+
 function padTopicAddress(addr: string): string {
   return '0x' + addr.toLowerCase().replace(/^0x/, '').padStart(64, '0');
+}
+
+function normalizeTronBaseUrl(rawUrl: string): string {
+  const trimmed = rawUrl.trim().replace(/\/+$/, '');
+  return trimmed.replace(/\/(jsonrpc|wallet|v1)$/i, '');
 }
 
 async function rpcCall<T>(url: string, method: string, params: unknown[]): Promise<T> {
@@ -40,6 +53,88 @@ async function rpcCall<T>(url: string, method: string, params: unknown[]): Promi
     throw new Error('Missing RPC result');
   }
   return json.result;
+}
+
+interface TronEventItem {
+  transaction_id?: string;
+  block_timestamp?: number;
+  event_name?: string;
+  result?: Record<string, string>;
+}
+
+async function verifyTronDeposit(
+  rpcUrl: string,
+  depositAddress: string,
+  expectedAmountUsdt: number
+): Promise<{ txHash: string; confirmations: number; amountUsdt: number } | null> {
+  const baseUrl = normalizeTronBaseUrl(rpcUrl);
+  const minTimestampMs = Date.now() - 24 * 60 * 60 * 1000;
+  const minRaw = BigInt(Math.round(expectedAmountUsdt * 1e6 * 0.99));
+
+  const eventsUrl = `${baseUrl}/v1/contracts/${TRON_USDT_CONTRACT}/events?event_name=${encodeURIComponent(
+    TRON_TRANSFER_EVENT_SIG
+  )}&only_confirmed=true&limit=50&min_block_timestamp=${minTimestampMs}`;
+
+  const eventsResp = await fetch(eventsUrl, { headers: { Accept: 'application/json' } });
+  if (!eventsResp.ok) {
+    throw new Error(`Tron events HTTP ${eventsResp.status}`);
+  }
+
+  const eventsJson = (await eventsResp.json()) as { data?: TronEventItem[] };
+  const items = Array.isArray(eventsJson.data) ? eventsJson.data : [];
+
+  const nowBlockResp = await fetch(`${baseUrl}/wallet/getnowblock`, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+  });
+  let headBlockNum = 0;
+  if (nowBlockResp.ok) {
+    const nowJson = (await nowBlockResp.json()) as {
+      block_header?: { raw_data?: { number?: number } };
+    };
+    headBlockNum = Number(nowJson.block_header?.raw_data?.number ?? 0);
+  }
+
+  for (const item of items) {
+    if (!item.transaction_id || !item.result) continue;
+    const toAddr = item.result.to ?? item.result['2'] ?? '';
+    const valueStr = item.result.value ?? item.result['3'] ?? '0';
+    if (toAddr !== depositAddress) continue;
+
+    const amountRaw = BigInt(valueStr);
+    if (amountRaw < minRaw) continue;
+
+    let confirmations = MIN_TRON_CONFIRMATIONS;
+    const txInfoResp = await fetch(`${baseUrl}/wallet/gettransactioninfobyid`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ value: item.transaction_id }),
+    });
+
+    if (txInfoResp.ok) {
+      const txInfo = (await txInfoResp.json()) as {
+        blockNumber?: number;
+        receipt?: { result?: string };
+      };
+      if (txInfo.receipt?.result && txInfo.receipt.result !== 'SUCCESS') {
+        continue;
+      }
+      if (typeof txInfo.blockNumber === 'number' && headBlockNum > 0) {
+        confirmations = Math.max(1, headBlockNum - txInfo.blockNumber + 1);
+      }
+    }
+
+    if (confirmations >= MIN_TRON_CONFIRMATIONS) {
+      const amountUsdt = Number((Number(amountRaw) / 1e6).toFixed(2));
+      return {
+        txHash: item.transaction_id,
+        confirmations,
+        amountUsdt,
+      };
+    }
+  }
+
+  return null;
 }
 
 export default async function handler(req: VercelRequest, res: VercelResponse) {
@@ -83,24 +178,69 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
     });
   }
 
-  if (network === 'TRC20') {
-    return res.status(200).json({
-      invoiceId,
-      network,
-      depositAddress: depositAddress ?? null,
-      status: 'pending',
-      confirmations: 0,
-      txHash: null,
-      creditedUsdt: 0,
-      message: 'TRC20 verification pending integration.',
-    });
-  }
+  const resolvedEmail =
+    typeof userEmail === 'string' && userEmail.trim().length > 0
+      ? userEmail.trim().toLowerCase()
+      : `invoice:${invoiceId}`;
 
-  if (!isEvmAddress(depositAddress)) {
-    return res.status(400).json({ error: 'Valid BEP20 depositAddress is required' });
-  }
+  const supabaseAdmin = createClient(supabaseUrl, serviceRoleKey, {
+    auth: { persistSession: false, autoRefreshToken: false },
+  });
 
   try {
+    if (network === 'TRC20') {
+      if (!isTronAddress(depositAddress)) {
+        return res.status(400).json({ error: 'Valid TRC20 depositAddress is required' });
+      }
+
+      const matched = await verifyTronDeposit(rpcUrl, depositAddress, expectedAmountUsdt);
+      if (!matched) {
+        return res.status(200).json({
+          invoiceId,
+          network,
+          depositAddress,
+          status: 'pending',
+          confirmations: 0,
+          txHash: null,
+          creditedUsdt: 0,
+          message: 'No confirmed matching TRC20 USDT transfer found yet.',
+        });
+      }
+
+      const { data: rpcRows, error: rpcError } = await supabaseAdmin.rpc(
+        'credit_deposit_idempotent',
+        {
+          p_invoice_id: invoiceId,
+          p_user_email: resolvedEmail,
+          p_network: network,
+          p_deposit_address: depositAddress,
+          p_tx_hash: matched.txHash,
+          p_amount_usdt: matched.amountUsdt,
+        }
+      );
+
+      if (rpcError) {
+        return res.status(500).json({ error: rpcError.message });
+      }
+
+      const row = Array.isArray(rpcRows) ? rpcRows[0] : rpcRows;
+      return res.status(200).json({
+        invoiceId,
+        network,
+        depositAddress,
+        status: 'confirmed',
+        confirmations: matched.confirmations,
+        txHash: matched.txHash,
+        creditedUsdt: row?.already_credited ? 0 : matched.amountUsdt,
+        alreadyCredited: Boolean(row?.already_credited),
+        availableUsdt: row?.available_usdt ?? null,
+      });
+    }
+
+    if (!isEvmAddress(depositAddress)) {
+      return res.status(400).json({ error: 'Valid BEP20 depositAddress is required' });
+    }
+
     const latestHex = await rpcCall<string>(rpcUrl, 'eth_blockNumber', []);
     const latestBlock = BigInt(latestHex);
     const fromBlock =
@@ -153,14 +293,6 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
     }
 
     const amountUsdt = Number((Number(BigInt(matchedLog.data)) / 1e18).toFixed(2));
-    const resolvedEmail =
-      typeof userEmail === 'string' && userEmail.trim().length > 0
-        ? userEmail.trim().toLowerCase()
-        : `invoice:${invoiceId}`;
-
-    const supabaseAdmin = createClient(supabaseUrl, serviceRoleKey, {
-      auth: { persistSession: false, autoRefreshToken: false },
-    });
 
     const { data: rpcRows, error: rpcError } = await supabaseAdmin.rpc(
       'credit_deposit_idempotent',
