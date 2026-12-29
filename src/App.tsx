@@ -136,16 +136,19 @@ function buildRotatingVideosForCycle(quota: number, cycleKey: string): DailyVide
 
 function mapSupabaseRowsToVideoTasks(
   rows: DailyVideoTaskRow[] | null | undefined,
-  prevVideos: DailyVideoTask[] | null | undefined
+  prevVideos: DailyVideoTask[] | null | undefined,
+  allowPrevMerge = true
 ): DailyVideoTask[] {
   const safePrev = Array.isArray(prevVideos) ? prevVideos : [];
   if (!Array.isArray(rows) || rows.length === 0) return safePrev;
-  const prevById = new Map(safePrev.map((v) => [v.id, v]));
+  const prevById = allowPrevMerge ? new Map(safePrev.map((v) => [v.id, v])) : new Map();
 
   const mapped = rows.map((row, idx) => {
-    const prev = prevById.get(row.video_id);
-    const confirmed = Boolean(row.confirmed_at) || Boolean(prev?.confirmed);
-    const watchedSec = Math.max(Number(row.watched_sec ?? 0) || 0, Number(prev?.watchedSec ?? 0) || 0);
+    const prev = allowPrevMerge ? prevById.get(row.video_id) : undefined;
+    const confirmed = Boolean(row.confirmed_at) || (allowPrevMerge && Boolean(prev?.confirmed));
+    const watchedSec = allowPrevMerge
+      ? Math.max(Number(row.watched_sec ?? 0) || 0, Number(prev?.watchedSec ?? 0) || 0)
+      : Number(row.watched_sec ?? 0) || 0;
 
     return {
       ...(prev ?? {}),
@@ -162,7 +165,7 @@ function mapSupabaseRowsToVideoTasks(
       durationSec: Math.min(20, Number(row.duration_sec) || Number(prev?.durationSec) || 20),
       watchedSec,
       confirmed,
-      confirmedAt: row.confirmed_at ?? prev?.confirmedAt,
+      confirmedAt: row.confirmed_at ?? (allowPrevMerge ? prev?.confirmedAt : undefined),
     } as DailyVideoTask;
   });
   const byId = new Map<string, DailyVideoTask>();
@@ -566,14 +569,15 @@ function AppInner() {
       setState((prev) => {
         if (prev.activeVideoModalId) return prev;
         const prevList = Array.isArray(prev.videos) ? prev.videos : [];
-        const rawNextVideos = mapSupabaseRowsToVideoTasks(rows, prevList).map((v) => ({
+        const nextCycleKey = rows[0].utc_day_key || prev.cycle.cycleKey;
+        const sameCycleForMerge = prev.cycle.cycleKey === nextCycleKey;
+        const rawNextVideos = mapSupabaseRowsToVideoTasks(rows, prevList, sameCycleForMerge).map((v) => ({
           ...v,
           durationSec: Math.min(20, Number(v.durationSec) || 20),
         }));
-        const nextCycleKey = rows[0].utc_day_key || prev.cycle.cycleKey;
         const prevOrder = new Map(prevList.map((v, idx) => [v.id, idx]));
         const nextVideos =
-          prev.cycle.cycleKey === nextCycleKey && prevList.length > 0
+          sameCycleForMerge && prevList.length > 0
             ? [...rawNextVideos].sort((a, b) => {
                 const ia = prevOrder.has(a.id) ? prevOrder.get(a.id)! : Number.MAX_SAFE_INTEGER;
                 const ib = prevOrder.has(b.id) ? prevOrder.get(b.id)! : Number.MAX_SAFE_INTEGER;
