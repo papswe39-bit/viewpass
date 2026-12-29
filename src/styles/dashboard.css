@@ -2334,3 +2334,40 @@ body,
 .vp-task-card .vp-pill-btn:not(.done):hover {
   filter: brightness(1.06);
 }
+
+/* === VIEWPASS_KPI_USDT_POLISH === */
+.vp-tasks-stats {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 8px;
+}
+.vp-stat-box {
+  min-width: 0;
+  padding: 10px 10px;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: 4px;
+}
+.vp-stat-label {
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.vp-stat-value {
+  white-space: nowrap;
+  font-variant-numeric: tabular-nums;
+}
+.vp-stat-value--vip,
+.vp-stat-value--reward {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: clamp(12.5px, 3.3vw, 15px);
+}
+.vp-task-reward-inline {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  white-space: nowrap;
+}

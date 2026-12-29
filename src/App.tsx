@@ -407,6 +407,29 @@ class AppErrorBoundary extends Component<
   }
 }
 
+const UsdtBadge = ({ size = 14 }: { size?: number }) => (
+  <span
+    aria-hidden="true"
+    style={{
+      width: size,
+      height: size,
+      borderRadius: "50%",
+      background: "#26a17b",
+      color: "#ffffff",
+      display: "inline-flex",
+      alignItems: "center",
+      justifyContent: "center",
+      fontSize: Math.max(9, Math.round(size * 0.68)),
+      fontWeight: 800,
+      lineHeight: 1,
+      flexShrink: 0,
+      boxShadow: "0 0 0 1px rgba(255,255,255,0.12)",
+    }}
+  >
+    ?
+  </span>
+);
+
 function AppInner() {
   const [state, setState] = useState<PlatformState>(loadInitialState);
   const [hideBalance, setHideBalance] = useState(false);
@@ -1119,7 +1142,7 @@ function AppInner() {
               <div className="vp-task-meta">
                 #{video.slotIndex} ·{' '}
                 {showProgress ? `${video.watchedSec}/${video.durationSec}s` : `${video.durationSec}s`} ·{' '}
-                {t.rewardLabel} +{rewardPerVideo.toFixed(2)} USDT
+                <span className="vp-task-reward-inline">{t.rewardLabel} <UsdtBadge size={13} /> +{rewardPerVideo.toFixed(2)} USDT</span>
               </div>
               {showProgress && (
                 <div className="vp-task-mini-bar">
@@ -2072,16 +2095,23 @@ function AppInner() {
                 </div>
 
                 <div className="vp-tasks-stats">
-                  <div className="vp-stat-box">
-                    <div className="vp-stat-value" style={{ display: 'inline-flex', alignItems: 'center', gap: 6 }}><Crown size={15} color="#facc15" />VIP {(state.profile?.vipLevel ?? 1)}</div>
+                  <div className="vp-stat-box vp-stat-box--vip">
+                    <div className="vp-stat-label">Tier</div>
+                    <div className="vp-stat-value vp-stat-value--vip">
+                      <Crown size={15} color="#facc15" />
+                      <span>VIP {(state.profile?.vipLevel ?? 1)}</span>
+                    </div>
                   </div>
                   <div className="vp-stat-box">
                     <div className="vp-stat-label">{t.cycleRemaining}</div>
                     <div className="vp-stat-value">{formatTimer((state.cycle?.secondsRemaining ?? 0))}</div>
                   </div>
-                  <div className="vp-stat-box">
+                  <div className="vp-stat-box vp-stat-box--reward">
                     <div className="vp-stat-label">{t.rewardLabel}</div>
-                    <div className="vp-stat-value">+{rewardPerVideo.toFixed(2)} USDT</div>
+                    <div className="vp-stat-value vp-stat-value--reward">
+                      <UsdtBadge size={15} />
+                      <span>+{rewardPerVideo.toFixed(2)} USDT</span>
+                    </div>
                   </div>
                 </div>
 
