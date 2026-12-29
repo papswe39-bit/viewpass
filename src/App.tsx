@@ -2830,6 +2830,7 @@ function AppInner() {
                 key={`${activeVideo.id}-${embedFallbackIdx}`}
                 src={resolveVideoEmbedUrl(activeVideo, videoPlaying, embedFallbackIdx)} data-src={resolveVideoEmbedUrl(activeVideo, videoPlaying, embedFallbackIdx)} onError={() => setEmbedFallbackIdx((i) => i + 1)}
                 title={getVideoTitle(activeVideo)}
+                referrerPolicy="strict-origin-when-cross-origin"
                 allow="autoplay; encrypted-media; picture-in-picture"
                 allowFullScreen
                 style={{ width: '100%', aspectRatio: '16 / 9', border: 0, borderRadius: 12 }}

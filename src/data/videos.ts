@@ -26,7 +26,7 @@ function buildEmbedUrl(youtubeId: string, autoplay: boolean): string {
     modestbranding: '1',
   });
   const origin = typeof window !== "undefined" && window.location && window.location.origin ? "&origin=" + encodeURIComponent(window.location.origin) : "";
-  return "https://www.youtube-nocookie.com/embed/" + youtubeId + "?" + params.toString() + origin;
+  return "https://www.youtube.com/embed/" + youtubeId + "?" + params.toString() + origin;
 }
 
 const POOL_SEED: Array<{
