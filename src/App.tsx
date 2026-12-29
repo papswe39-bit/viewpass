@@ -1119,7 +1119,7 @@ function AppInner() {
               <div className="vp-task-meta">
                 #{video.slotIndex} ·{' '}
                 {showProgress ? `${video.watchedSec}/${video.durationSec}s` : `${video.durationSec}s`} ·{' '}
-                {t.rewardLabel} +${rewardPerVideo.toFixed(2)}
+                {t.rewardLabel} +{rewardPerVideo.toFixed(2)} USDT
               </div>
               {showProgress && (
                 <div className="vp-task-mini-bar">
@@ -2073,7 +2073,7 @@ function AppInner() {
 
                 <div className="vp-tasks-stats">
                   <div className="vp-stat-box">
-                    <div className="vp-stat-value">VIP {(state.profile?.vipLevel ?? 1)}</div>
+                    <div className="vp-stat-value" style={{ display: 'inline-flex', alignItems: 'center', gap: 6 }}><Crown size={15} color="#facc15" />VIP {(state.profile?.vipLevel ?? 1)}</div>
                   </div>
                   <div className="vp-stat-box">
                     <div className="vp-stat-label">{t.cycleRemaining}</div>
@@ -2081,7 +2081,7 @@ function AppInner() {
                   </div>
                   <div className="vp-stat-box">
                     <div className="vp-stat-label">{t.rewardLabel}</div>
-                    <div className="vp-stat-value">+${rewardPerVideo.toFixed(2)}</div>
+                    <div className="vp-stat-value">+{rewardPerVideo.toFixed(2)} USDT</div>
                   </div>
                 </div>
 
