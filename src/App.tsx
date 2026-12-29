@@ -1,7 +1,11 @@
 import { upsertRemoteDailyCycle } from './lib/dailyCycleSync';
 import { vpT11 } from "./i18n/viewpass11";
-import { supabase } from './lib/supabase';
-import {useEffect, useRef, useState, useMemo } from 'react';
+import {
+  supabase,
+  fetchDailyVideosFromSupabase,
+  type DailyVideoTaskRow,
+} from './lib/supabase';
+import { useEffect, useRef, useState, useMemo } from 'react';
 import { ArrowDownLeft, ArrowLeft, ArrowRight, ArrowUpRight, Bell, CheckCircle2, ChevronDown, Copy, Crown, Home, LogOut, Menu, Pause, Play, ShieldCheck, User, Users, Wallet, Eye, EyeOff, X, Check } from 'lucide-react';
 import heroBanner from './assets/hero.png';
 import { COPY, LANG_OPTIONS } from './i18n';
@@ -130,6 +134,32 @@ function buildRotatingVideosForCycle(quota: number, cycleKey: string): DailyVide
   });
 }
 
+function mapSupabaseRowsToVideoTasks(
+  rows: DailyVideoTaskRow[],
+  prevVideos: DailyVideoTask[]
+): DailyVideoTask[] {
+  const prevById = new Map(prevVideos.map((v) => [v.id, v]));
+
+  return rows.map((row, idx) => {
+    const prev = prevById.get(row.video_id);
+    const confirmed = Boolean(row.confirmed_at) || Boolean(prev?.confirmed);
+    const watchedSec = Math.max(row.watched_sec ?? 0, prev?.watchedSec ?? 0);
+
+    return {
+      ...(prev ?? {}),
+      id: row.video_id,
+      slotIndex: (row.slot_index ?? idx) + 1,
+      titleKey: row.title_key,
+      title: row.fallback_title,
+      videoUrl: row.playback_url,
+      durationSec: row.duration_sec || 30,
+      watchedSec,
+      confirmed,
+      confirmedAt: row.confirmed_at ?? prev?.confirmedAt,
+    } as DailyVideoTask;
+  });
+}
+
 type ScreenView = NavTab | 'team';
 type ReferralTier = 1 | 2 | 3;
 
@@ -231,6 +261,7 @@ function vpMissionTitle(lang: string, title: string): string {
   out = out.replace(/\(L1[-\u2013]L3\)/g, code === 'ru' ? '(L1\u2013L3)' : '(L1\u2013L3)');
   return out;
 }
+
 function formatTimer(totalSec: number) {
   const safe = Math.max(0, totalSec);
   const h = String(Math.floor(safe / 3600)).padStart(2, '0');
@@ -249,7 +280,10 @@ function loadInitialState(): PlatformState {
   const todayKey = getTodayCycleKey();
   try {
     const raw = window.localStorage.getItem(STORAGE_KEY);
-    if (!raw) { return { ...INITIAL_STATE, lang: 'en' as Lang,
+    if (!raw) {
+      return {
+        ...INITIAL_STATE,
+        lang: 'en' as Lang,
         cycle: { ...INITIAL_STATE.cycle, cycleKey: todayKey },
         videos: buildRotatingVideosForCycle(INITIAL_STATE.cycle.quota, todayKey),
       };
@@ -295,7 +329,6 @@ function loadInitialState(): PlatformState {
   }
 }
 
-
 async function syncDailyCycleNow(payload: {
   cycleKey: string;
   vipLevel: number;
@@ -328,7 +361,7 @@ export default function App() {
   const [videoPlaying, setVideoPlaying] = useState(true);
   const [embedFallbackIdx, setEmbedFallbackIdx] = useState(0);
   const [taskFilter, setTaskFilter] = useState<'all' | 'pending' | 'done'>('all');
-    const [balanceSubView, setBalanceSubView] = useState<'overview' | 'deposit' | 'withdraw'>('overview');
+  const [balanceSubView, setBalanceSubView] = useState<'overview' | 'deposit' | 'withdraw'>('overview');
   const [teamSubView, setTeamSubView] = useState<"overview" | "missions">("overview");
   const [missionTab, setMissionTab] = useState<"direct" | "team">("direct");
   const [claimedMissions, setClaimedMissions] = useState<Record<string, boolean>>(() => {
@@ -366,6 +399,7 @@ export default function App() {
       totalEarnedUsdt: Number(totalSum.toFixed(2)),
     };
   }, [state.transactions]);
+
   const [txFilter, setTxFilter] = useState<'all' | TransactionType>('all');
   const [teamTierFilter, setTeamTierFilter] = useState<'all' | ReferralTier>('all');
   const [withdrawAmount, setWithdrawAmount] = useState('');
@@ -408,7 +442,7 @@ export default function App() {
   const [securityNotice, setSecurityNotice] = useState<{ ok: boolean; text: string } | null>(null);
   const langWrapRef = useRef<HTMLDivElement>(null);
 
- const [authSession, setAuthSession] = useState<VerifiedAuthSession | null>(loadAuthSession);
+  const [authSession, setAuthSession] = useState<VerifiedAuthSession | null>(loadAuthSession);
 
   const isKa = state.lang === 'ka';
   const t = COPY[state.lang] ?? COPY.en;
@@ -422,6 +456,41 @@ export default function App() {
       currentVipPkg.dailyEarningsUsdt / Math.max(1, currentVipPkg.dailyVideos)
     ).toFixed(2)
   );
+
+  useEffect(() => {
+    let cancelled = false;
+    const userId = authSession?.email || state.profile?.id || 'guest';
+
+    (async () => {
+      const rows = await fetchDailyVideosFromSupabase({
+        userId,
+        vipLevel: state.profile.vipLevel,
+        dailyQuota: effectiveQuota,
+        antiRepeatDays: 7,
+      });
+
+      if (cancelled || !rows || rows.length === 0) return;
+
+      setState((prev) => {
+        const nextVideos = mapSupabaseRowsToVideoTasks(rows, prev.videos);
+        const completedCount = nextVideos.filter((v) => v.confirmed).length;
+        return {
+          ...prev,
+          cycle: {
+            ...prev.cycle,
+            cycleKey: rows[0].utc_day_key || prev.cycle.cycleKey,
+            quota: rows.length,
+            completedCount,
+          },
+          videos: nextVideos,
+        };
+      });
+    })();
+
+    return () => {
+      cancelled = true;
+    };
+  }, [authSession?.email, state.profile?.id, state.cycle.cycleKey, state.profile.vipLevel, effectiveQuota]);
 
   const FALLBACK_VIDEO_KEYS = [
     'smartContract',
@@ -514,7 +583,7 @@ export default function App() {
     setSecurityNotice({ ok: true, text: secText.passOk });
   };
 
-const handleLogout = () => {
+  const handleLogout = () => {
     try {
       window.localStorage.removeItem(SESSION_KEY);
       window.localStorage.removeItem('vp_demo_auth');
@@ -537,7 +606,6 @@ const handleLogout = () => {
     }
   }, [state]);
 
-  
   const syncCycleOnReturn = () => {
     if (document.visibilityState === "hidden") return;
     const todayKey = getTodayCycleKey();
@@ -648,16 +716,17 @@ const handleLogout = () => {
     }));
   };
 
-  const selectLang = (lang: Lang) => { try { window.localStorage.setItem('vp_lang_manual', '1'); } catch {}
+  const selectLang = (lang: Lang) => {
+    try { window.localStorage.setItem('vp_lang_manual', '1'); } catch {}
     setState((prev) => ({ ...prev, lang }));
     setLangMenuOpen(false);
   };
 
   const openVideoModal = (videoId: string) => {
-  setEmbedFallbackIdx(0);
-  setVideoPlaying(true);
-  setState((prev) => ({ ...prev, activeVideoModalId: videoId }));
-};
+    setEmbedFallbackIdx(0);
+    setVideoPlaying(true);
+    setState((prev) => ({ ...prev, activeVideoModalId: videoId }));
+  };
 
   const confirmVideoTask = (videoId: string) => {
     const reward = rewardPerVideo;
@@ -943,7 +1012,7 @@ const handleLogout = () => {
     return true;
   });
 
- const renderVideoList = (showProgress: boolean) => (
+  const renderVideoList = (showProgress: boolean) => (
     <div className="vp-task-list">
       {visibleVideos.map((video) => {
         const pct = Math.min(100, (video.watchedSec / video.durationSec) * 100);
@@ -991,39 +1060,39 @@ const handleLogout = () => {
       {showAmount && (
         <>
           <div style={{ display: "flex", alignItems: "center", gap: 10 }}>
-                  <div className="vp-balance-amount">
-                    {hideBalance ? "$••••" : `${state.balance.availableUsdt.toFixed(2)}`}
-                  </div>
-                  <button
-                    type="button"
-                    className="vp-eye-toggle"
-                    onClick={() => setHideBalance((v) => !v)}
-                    aria-label="Toggle balance visibility"
-                    style={{ background: "rgba(255, 255, 255, 0.06)", border: "1px solid rgba(255, 255, 255, 0.12)", color: "#cbd5e1", borderRadius: 10, width: 34, height: 34, display: "inline-flex", alignItems: "center", justifyContent: "center", cursor: "pointer" }}
-                  >
-                    {hideBalance ? "●" : "◉"}
-                  </button>
-                </div>
-                <div
-                  style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 8, marginTop: 10 }}
-                >
-                  <div
-                    style={{ background: "rgba(255, 255, 255, 0.04)", border: "1px solid rgba(255, 255, 255, 0.08)", borderRadius: 12, padding: "8px 10px" }}
-                  >
-                    <div style={{ fontSize: 11, color: "#94a3b8" }}>{vpT11(state.lang, "dailyEarnings")}</div>
-                    <div style={{ fontSize: 14, fontWeight: 700, color: "#e2e8f0", marginTop: 2 }}>
-                      {hideBalance ? "$••••" : "$0.00"}
-                    </div>
-                  </div>
-                  <div
-                    style={{ background: "rgba(255, 255, 255, 0.04)", border: "1px solid rgba(255, 255, 255, 0.08)", borderRadius: 12, padding: "8px 10px" }}
-                  >
-                    <div style={{ fontSize: 11, color: "#94a3b8" }}>ჯამური შემოსავალი</div>
-                    <div style={{ fontSize: 14, fontWeight: 700, color: "#e2e8f0", marginTop: 2 }}>
-                      {hideBalance ? "$••••" : "$0.00"}
-                    </div>
-                  </div>
-                </div>
+            <div className="vp-balance-amount">
+              {hideBalance ? "$••••" : `${state.balance.availableUsdt.toFixed(2)}`}
+            </div>
+            <button
+              type="button"
+              className="vp-eye-toggle"
+              onClick={() => setHideBalance((v) => !v)}
+              aria-label="Toggle balance visibility"
+              style={{ background: "rgba(255, 255, 255, 0.06)", border: "1px solid rgba(255, 255, 255, 0.12)", color: "#cbd5e1", borderRadius: 10, width: 34, height: 34, display: "inline-flex", alignItems: "center", justifyContent: "center", cursor: "pointer" }}
+            >
+              {hideBalance ? "●" : "◉"}
+            </button>
+          </div>
+          <div
+            style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 8, marginTop: 10 }}
+          >
+            <div
+              style={{ background: "rgba(255, 255, 255, 0.04)", border: "1px solid rgba(255, 255, 255, 0.08)", borderRadius: 12, padding: "8px 10px" }}
+            >
+              <div style={{ fontSize: 11, color: "#94a3b8" }}>{vpT11(state.lang, "dailyEarnings")}</div>
+              <div style={{ fontSize: 14, fontWeight: 700, color: "#e2e8f0", marginTop: 2 }}>
+                {hideBalance ? "$••••" : "$0.00"}
+              </div>
+            </div>
+            <div
+              style={{ background: "rgba(255, 255, 255, 0.04)", border: "1px solid rgba(255, 255, 255, 0.08)", borderRadius: 12, padding: "8px 10px" }}
+            >
+              <div style={{ fontSize: 11, color: "#94a3b8" }}>ჯამური შემოსავალი</div>
+              <div style={{ fontSize: 14, fontWeight: 700, color: "#e2e8f0", marginTop: 2 }}>
+                {hideBalance ? "$••••" : "$0.00"}
+              </div>
+            </div>
+          </div>
           <div className="vp-balance-sub">
             {t.available}
           </div>
@@ -1133,9 +1202,9 @@ const handleLogout = () => {
                   ? `აქტიური ინვოისი: ${activeDepositInvoice.amountUsdt.toFixed(2)} USDT · ${activeDepositInvoice.network} · მოლოდინში`
                   : `Active invoice: ${activeDepositInvoice.amountUsdt.toFixed(2)} USDT · ${activeDepositInvoice.network} · Pending`}
               </div>
-                      <div style={{ display: "flex", gap: 8, marginTop: 10, flexWrap: "wrap" }}>
-                        <button type="button" className="vp-pill-btn" style={{ padding: "8px 14px", fontSize: 12 }} onClick={() => { navigator.clipboard?.writeText(state.balance.depositAddress).catch(() => {}); setCopiedDepositAddr(true); setTimeout(() => setCopiedDepositAddr(false), 1800); }}>{copiedDepositAddr ? vpT(state.lang, 'copied', 'დაკოპირდა', 'Copied') : vpT(state.lang, 'copyAddress', 'კოპირება', 'Copy')}</button>
-                      </div>
+              <div style={{ display: "flex", gap: 8, marginTop: 10, flexWrap: "wrap" }}>
+                <button type="button" className="vp-pill-btn" style={{ padding: "8px 14px", fontSize: 12 }} onClick={() => { navigator.clipboard?.writeText(state.balance.depositAddress).catch(() => {}); setCopiedDepositAddr(true); setTimeout(() => setCopiedDepositAddr(false), 1800); }}>{copiedDepositAddr ? vpT(state.lang, 'copied', 'დაკოპირდა', 'Copied') : vpT(state.lang, 'copyAddress', 'კოპირება', 'Copy')}</button>
+              </div>
               <button
                 type="button"
                 className="vp-pill-btn"
@@ -1263,19 +1332,18 @@ const handleLogout = () => {
     </>
   );
 
-
- if (!authSession) {
+  if (!authSession) {
     return (
       <AuthScreen
         lang={state.lang}
         onLangChange={selectLang}
-       onAuthenticated={({ email, sessionToken, verifiedAt }) => {
-  if (!sessionToken) return;
-  const nextSession: VerifiedAuthSession = {
-    email,
-    sessionToken,
-    verifiedAt: verifiedAt ?? Date.now(),
-  };
+        onAuthenticated={({ email, sessionToken, verifiedAt }) => {
+          if (!sessionToken) return;
+          const nextSession: VerifiedAuthSession = {
+            email,
+            sessionToken,
+            verifiedAt: verifiedAt ?? Date.now(),
+          };
           try {
             window.localStorage.setItem(SESSION_KEY, JSON.stringify(nextSession));
             window.localStorage.removeItem('vp_demo_auth');
@@ -1386,10 +1454,7 @@ const handleLogout = () => {
               <Users size={18} />
               <span>{t.myTeam}</span>
             </button>
-          
-              
-</div>
-
+          </div>
         </aside>
 
         <main className="vp-main">
@@ -1403,7 +1468,6 @@ const handleLogout = () => {
                 className="vp-card vp-balance-card vp-mobile-only-balance"
                 style={{ backgroundColor: "#0b4f3d", backgroundImage: "radial-gradient(circle at 28% 12%, rgba(52, 211, 153, 0.34), transparent 62%), linear-gradient(155deg, rgba(16, 185, 129, 0.45) 0%, rgba(5, 150, 105, 0.52) 52%, rgba(6, 78, 59, 0.92) 100%)", border: "1px solid rgba(110, 231, 183, 0.45)", boxShadow: "0 14px 36px rgba(0, 0, 0, 0.42), inset 0 1px 0 rgba(255, 255, 255, 0.16)", borderRadius: 16, padding: "14px 14px 12px 14px" }}
               >
-                {/* Top Row: Wallet + Title & VIP 1 with Crown */}
                 <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: 12 }}>
                   <div style={{ display: "flex", alignItems: "center", gap: 6 }}>
                     <Wallet size={16} style={{ color: "#34d399" }} />
@@ -1419,7 +1483,6 @@ const handleLogout = () => {
                   </span>
                 </div>
 
-                {/* Main Balance Row */}
                 <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: 14 }}>
                   <div style={{ display: "flex", alignItems: "center", gap: 7 }}>
                     <span style={{ fontSize: 32, fontWeight: 800, color: "#ffffff", lineHeight: 1 }}>
@@ -1436,7 +1499,6 @@ const handleLogout = () => {
                     </button>
                   </div>
 
-                  {/* Coins Area: TRC20 and BEP20 */}
                   <div style={{ display: "flex", gap: 12, alignItems: "center" }}>
                     <div style={{ display: "flex", flexDirection: "column", alignItems: "center" }}>
                       <svg
@@ -1493,11 +1555,8 @@ const handleLogout = () => {
                       <span style={{ fontSize: 9, fontWeight: 700, color: "#94a3b8", marginTop: 4 }}>BEP20</span>
                     </div>
                   </div>
-
-                
                 </div>
 
-                {/* Earnings Row with Center Divider */}
                 <div
                   style={{ display: "flex", alignItems: "center", justifyContent: "space-between", padding: "6px 8px", marginBottom: 12 }}
                 >
@@ -1520,7 +1579,6 @@ const handleLogout = () => {
                   </div>
                 </div>
 
-                {/* Action Buttons */}
                 <div className="vp-actions-row" style={{ marginTop: 8 }}>
                   <button
                     className="vp-btn-primary"
@@ -1542,13 +1600,11 @@ const handleLogout = () => {
                   </button>
                 </div>
 
-                {/* Bottom Cycle Status */}
                 <div className="vp-cycle-bar" style={{ marginTop: 10 }}>
                   <span>● {t.cycleActive}</span>
                   <span>{formatTimer(state.cycle.secondsRemaining)}</span>
                 </div>
               </section>
-
 
               <button
                 type="button"
@@ -1590,8 +1646,7 @@ const handleLogout = () => {
                         : t.recentTx}
                     </span>
                   </div>
-                  <span className="vp-team-cta-arrow">{vpT(state.lang, 'all', 'ყველა', 'All')}<ArrowRight size={16} />
-                  </span>
+                  <span className="vp-team-cta-arrow">{vpT(state.lang, 'all', 'ყველა', 'All')}<ArrowRight size={16} /></span>
                 </button>
               </section>
             </>
@@ -1630,26 +1685,28 @@ const handleLogout = () => {
                   </div>
                 ))}
               </div>
-<div className="vp-team-invite-bar">
-  <div className="vp-team-invite-meta">
-    <span className="vp-team-invite-label">Invite Link</span>
-    <span className="vp-team-code">
-      {`${window.location.origin}/?ref=${state.profile.referralCode || 'VIEWPASS'}`}
-    </span>
-  </div>
-  <button
-    type="button"
-    className="vp-invite-copy-btn"
-    onClick={handleCopyReferral}
-    aria-label="Copy invite link"
-  >
-    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-      <rect x="9" y="9" width="13" height="13" rx="2" ry="2" />
-      <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1" />
-    </svg>
-    <span>Copy</span>
-  </button>
-</div>
+
+              <div className="vp-team-invite-bar">
+                <div className="vp-team-invite-meta">
+                  <span className="vp-team-invite-label">Invite Link</span>
+                  <span className="vp-team-code">
+                    {`${window.location.origin}/?ref=${state.profile.referralCode || 'VIEWPASS'}`}
+                  </span>
+                </div>
+                <button
+                  type="button"
+                  className="vp-invite-copy-btn"
+                  onClick={handleCopyReferral}
+                  aria-label="Copy invite link"
+                >
+                  <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                    <rect x="9" y="9" width="13" height="13" rx="2" ry="2" />
+                    <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1" />
+                  </svg>
+                  <span>Copy</span>
+                </button>
+              </div>
+
               <div style={{ display: "grid", gridTemplateColumns: "repeat(3, minmax(0, 1fr))", gap: 8, marginTop: 10 }}>
                 <div style={{ background: "rgba(4, 24, 18, 0.78)", border: "1px solid rgba(110, 231, 183, 0.2)", borderRadius: 12, padding: "10px 12px" }}>
                   <div style={{ fontSize: 11, color: "#94a3b8" }}>{t.totalLabel}</div>
@@ -1673,7 +1730,6 @@ const handleLogout = () => {
                 <span>{vpT11(state.lang, 'dailyLabel')}: <strong style={{ color: "#ecfdf5" }}>L1 8% · L2 4% · L3 2%</strong></span>
               </div>
 
-              {/* VP_TEAM_MISSIONS_SUBVIEW_V1 */}
               {teamSubView === "overview" && (
                 <section
                   onClick={() => setTeamSubView("missions")}
@@ -1832,11 +1888,11 @@ const handleLogout = () => {
                             onClick={() => {
                               setClaimedMissions((prev) => {
                                 if (prev[m.id]) return prev;
-                              const next = { ...prev, [m.id]: true };
-                              try {
-                                const cur = Number(localStorage.getItem("vp_mission_bonus_total_v1") || "0") || 0;
-                                localStorage.setItem("vp_mission_bonus_total_v1", String(Number((cur + m.reward).toFixed(2))));
-                              } catch {}
+                                const next = { ...prev, [m.id]: true };
+                                try {
+                                  const cur = Number(localStorage.getItem("vp_mission_bonus_total_v1") || "0") || 0;
+                                  localStorage.setItem("vp_mission_bonus_total_v1", String(Number((cur + m.reward).toFixed(2))));
+                                } catch {}
                                 try {
                                   localStorage.setItem("vp_claimed_missions_v1", JSON.stringify(next));
                                 } catch {}
@@ -1871,9 +1927,6 @@ const handleLogout = () => {
                   </div>
                 </section>
               )}
-              {/* VP_TEAM_MISSIONS_SUBVIEW_V1_END */}
-
-              
 
               <div className="vp-team-tabs">
                 {(['all', 1, 2, 3] as const).map((tier) => (
@@ -1905,13 +1958,7 @@ const handleLogout = () => {
                   </div>
                 ))}
               </div>
-
-              
-            
-
-
-              
-</section>
+            </section>
           )}
 
           {screen === 'tasks' && (
@@ -2363,7 +2410,7 @@ const handleLogout = () => {
                 <span className="vp-tether-badge">
                   <ShieldCheck size={14} />
                   {t.verifiedAccount}
-</span>
+                </span>
               </div>
 
               <div className="vp-profile-kpis">
@@ -2384,7 +2431,6 @@ const handleLogout = () => {
               </div>
 
               <div className="vp-profile-rows">
-
                 <div className="vp-profile-row">
                   <div>
                     <div className="vp-task-meta" style={{ marginTop: 0 }}>
@@ -2559,8 +2605,7 @@ const handleLogout = () => {
               </div>
             </section>
           )}
-        
-      </main>
+        </main>
 
         <aside className="vp-desktop-rail">
           <section className="vp-card vp-balance-card">
@@ -2721,14 +2766,14 @@ const handleLogout = () => {
 
             <div className="vp-task-meta">{t.videoModalHint}</div>
             <div className="vp-video-frame">
-             <iframe
-  key={`${activeVideo.id}-${videoPlaying ? 'play' : 'pause'}-${embedFallbackIdx}`}
-  src={resolveVideoEmbedUrl(activeVideo, videoPlaying, embedFallbackIdx)}
-  title={getVideoTitle(activeVideo)}
-  allow="autoplay; encrypted-media; picture-in-picture"
-  allowFullScreen
-  style={{ width: '100%', aspectRatio: '16 / 9', border: 0, borderRadius: 12 }}
-/>
+              <iframe
+                key={`${activeVideo.id}-${videoPlaying ? 'play' : 'pause'}-${embedFallbackIdx}`}
+                src={resolveVideoEmbedUrl(activeVideo, videoPlaying, embedFallbackIdx)}
+                title={getVideoTitle(activeVideo)}
+                allow="autoplay; encrypted-media; picture-in-picture"
+                allowFullScreen
+                style={{ width: '100%', aspectRatio: '16 / 9', border: 0, borderRadius: 12 }}
+              />
             </div>
             <div className="vp-progress">
               <div
@@ -2745,12 +2790,12 @@ const handleLogout = () => {
                 {videoPlaying ? t.pause : t.play}
               </button>
               <button
-  type="button"
-  className="vp-pill-btn"
-  onClick={() => setEmbedFallbackIdx((i) => i + 1)}
->
-  ↻ Next source
-</button>
+                type="button"
+                className="vp-pill-btn"
+                onClick={() => setEmbedFallbackIdx((i) => i + 1)}
+              >
+                ↻ Next source
+              </button>
             </div>
 
             <button
