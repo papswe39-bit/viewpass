@@ -763,7 +763,7 @@ const handleLogout = () => {
     showToast(
       isKa
         ? `ინვოისი შეიქმნა (${amount.toFixed(2)} USDT) · მოლოდინში`
-        : `vpT(state.lang, 'invoiceCreatedPending', 'ინვოისი შეიქმნა ({amt} USDT) · მოლოდინში', 'Invoice created ({amt} USDT) · Pending').replace('{amt}', String(amount.toFixed(2)))`
+        : `{vpT(state.lang, 'invoiceCreatedPending', 'ინვოისი შეიქმნა ({amt} USDT) · მოლოდინში', 'Invoice created ({amt} USDT) · Pending').replace('{amt}', String(amount.toFixed(2)))}`
     );
   };
 
