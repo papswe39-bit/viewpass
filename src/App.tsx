@@ -1087,7 +1087,7 @@ function AppInner() {
           <div className={`vp-task-card ${video.confirmed ? 'is-done' : ''}`} key={video.id}>
             <div
               className="vp-task-thumb"
-              style={{ backgroundImage: `linear-gradient(180deg, rgba(10, 16, 13, 0.16), rgba(10, 16, 13, 0.58)), url(${resolveVideoThumbnail(video)})`, backgroundSize: 'cover', backgroundPosition: 'center' }}
+              style={{ backgroundImage: `linear-gradient(180deg, rgba(10, 16, 13, 0.16), rgba(10, 16, 13, 0.58)), url(${(() => { const g = globalThis as unknown as { __vpThumbCache?: Map<string, string> }; if (!g.__vpThumbCache) g.__vpThumbCache = new Map(); const k = `${video.id}:${video.videoUrl || ''}`; if (!g.__vpThumbCache.has(k)) g.__vpThumbCache.set(k, resolveVideoThumbnail(video)); return g.__vpThumbCache.get(k)!; })()})`, backgroundSize: 'cover', backgroundPosition: 'center' }}
             >
               <span className="vp-task-thumb-tag">VIP {(state.profile?.vipLevel ?? 1)}</span>
               <span className="vp-task-thumb-play">
