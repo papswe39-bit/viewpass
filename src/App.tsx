@@ -2629,7 +2629,7 @@ const handleLogout = () => {
 
               <div className="vp-profile-kpis">
                 <div className="vp-stat-box">
-                  <div className="vp-stat-value">VIP {state.profile.vipLevel}</div>
+                  <div className="vp-stat-value"><span style={{ display: "inline-flex", alignItems: "center", gap: 6 }}><Crown size={15} color="#34d399" />VIP {state.profile.vipLevel}</span></div>
                 </div>
                 <div className="vp-stat-box">
                   <div className="vp-stat-label">{t.completedToday}</div>
