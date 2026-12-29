@@ -1852,15 +1852,94 @@ const handleLogout = () => {
 
           {screen === 'balance' && (
             <>
-              <section className="vp-card vp-balance-card">
-                <div className="vp-balance-top">
-                  <span className="vp-network-pill">{state.balance.network}</span>
-                  <span className="vp-tether-badge">
-                    <span className="vp-tether-mark">T</span>
+              <section
+                className="vp-card vp-balance-card vp-balance-screen-card"
+                style={{
+                  backgroundColor: "#07281f",
+                  backgroundImage:
+                    "radial-gradient(circle at 26% 12%, rgba(52, 211, 153, 0.24), transparent 60%), linear-gradient(155deg, rgba(16, 185, 129, 0.28) 0%, rgba(5, 120, 87, 0.36) 52%, rgba(4, 29, 22, 0.94) 100%)",
+                  border: "1px solid rgba(110, 231, 183, 0.34)",
+                  boxShadow: "0 14px 36px rgba(0, 0, 0, 0.48), inset 0 1px 0 rgba(255, 255, 255, 0.12)",
+                  borderRadius: 16,
+                  padding: "16px",
+                }}
+              >
+                <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: 12 }}>
+                  <div style={{ display: "flex", alignItems: "center", gap: 7 }}>
+                    <Wallet size={17} style={{ color: "#34d399" }} />
+                    <span style={{ fontSize: 14, fontWeight: 600, color: "#e2e8f0" }}>
+                      {(state as { lang?: string }).lang === "en" ? "My Balance" : "ჩემი ბალანსი"}
+                    </span>
+                  </div>
+                  <span
+                    style={{
+                      background: "rgba(16, 185, 129, 0.16)",
+                      border: "1px solid rgba(110, 231, 183, 0.36)",
+                      color: "#a7f3d0",
+                      borderRadius: 999,
+                      padding: "4px 12px",
+                      fontSize: 12,
+                      fontWeight: 700,
+                      letterSpacing: 0.4,
+                    }}
+                  >
                     USDT
                   </span>
                 </div>
-                {renderBalanceControls(true)}
+                <div style={{ display: "flex", alignItems: "baseline", gap: 8, marginBottom: 14 }}>
+                  <span style={{ fontSize: 34, fontWeight: 800, color: "#ffffff", lineHeight: 1 }}>
+                    {state.balance.availableUsdt.toFixed(2)}
+                  </span>
+                  <span style={{ fontSize: 16, fontWeight: 700, color: "#d1fae5" }}>USDT</span>
+                </div>
+                <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 10, marginBottom: 14 }}>
+                  <div
+                    style={{
+                      background: "rgba(4, 24, 18, 0.55)",
+                      border: "1px solid rgba(110, 231, 183, 0.18)",
+                      borderRadius: 12,
+                      padding: "10px 12px",
+                    }}
+                  >
+                    <div style={{ fontSize: 11, color: "#94a3b8" }}>
+                      {(state as { lang?: string }).lang === "en" ? "Today's Earnings" : "დღევანდელი შემოსავალი"}
+                    </div>
+                    <div style={{ fontSize: 16, fontWeight: 700, color: "#ffffff", marginTop: 4 }}>
+                      ${Number((state as { todayEarnedUsdt?: number }).todayEarnedUsdt ?? 0).toFixed(2)}
+                    </div>
+                  </div>
+                  <div
+                    style={{
+                      background: "rgba(4, 24, 18, 0.55)",
+                      border: "1px solid rgba(110, 231, 183, 0.18)",
+                      borderRadius: 12,
+                      padding: "10px 12px",
+                    }}
+                  >
+                    <div style={{ fontSize: 11, color: "#94a3b8" }}>
+                      {(state as { lang?: string }).lang === "en" ? "Total Earnings" : "ჯამური შემოსავალი"}
+                    </div>
+                    <div style={{ fontSize: 16, fontWeight: 700, color: "#ffffff", marginTop: 4 }}>
+                      ${Number((state as { totalEarnedUsdt?: number }).totalEarnedUsdt ?? 0).toFixed(2)}
+                    </div>
+                  </div>
+                </div>
+                <div className="vp-actions-row">
+                  <button
+                    type="button"
+                    className="vp-btn-primary"
+                    onClick={() => setBalanceSubView("deposit")}
+                  >
+                    ↓ {t.deposit}
+                  </button>
+                  <button
+                    type="button"
+                    className="vp-btn-secondary"
+                    onClick={() => setBalanceSubView("withdraw")}
+                  >
+                    ↗ {t.withdraw}
+                  </button>
+                </div>
               </section>
 
               <section className="vp-card">
@@ -2117,7 +2196,7 @@ const handleLogout = () => {
               </div>
             </section>
           )}
-        
+        
       </main>
 
         <aside className="vp-desktop-rail">
