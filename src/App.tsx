@@ -142,7 +142,7 @@ function mapSupabaseRowsToVideoTasks(
   if (!Array.isArray(rows) || rows.length === 0) return safePrev;
   const prevById = new Map(safePrev.map((v) => [v.id, v]));
 
-  return rows.map((row, idx) => {
+  const mapped = rows.map((row, idx) => {
     const prev = prevById.get(row.video_id);
     const confirmed = Boolean(row.confirmed_at) || Boolean(prev?.confirmed);
     const watchedSec = Math.max(Number(row.watched_sec ?? 0) || 0, Number(prev?.watchedSec ?? 0) || 0);
@@ -156,8 +156,8 @@ function mapSupabaseRowsToVideoTasks(
         if (Number.isFinite(raw) && raw === 0) return idx + 1;
         return idx + 1;
       })(),
-      titleKey: row.title_key,
-      title: row.fallback_title || prev?.title || "Video",
+      titleKey: row.title_key || prev?.titleKey || "",
+      title: (row.fallback_title && row.fallback_title.trim()) || "Video",
       videoUrl: (row.playback_url && row.playback_url.trim()) || "",
       durationSec: Number(row.duration_sec) || Number(prev?.durationSec) || 30,
       watchedSec,
@@ -165,6 +165,13 @@ function mapSupabaseRowsToVideoTasks(
       confirmedAt: row.confirmed_at ?? prev?.confirmedAt,
     } as DailyVideoTask;
   });
+  const byId = new Map<string, DailyVideoTask>();
+  for (const item of mapped) {
+    if (!byId.has(item.id)) byId.set(item.id, item);
+  }
+  return Array.from(byId.values()).sort(
+    (a, b) => (Number(a.slotIndex) || 0) - (Number(b.slotIndex) || 0)
+  );
 }
 
 type ScreenView = NavTab | 'team';
@@ -2819,7 +2826,7 @@ function AppInner() {
             <div className="vp-task-meta">{t.videoModalHint}</div>
             <div className="vp-video-frame">
               <iframe
-                key={`${activeVideo.id}-${videoPlaying ? 'play' : 'pause'}-${embedFallbackIdx}`}
+                key={`${activeVideo.id}-${embedFallbackIdx}`}
                 src={resolveVideoEmbedUrl(activeVideo, videoPlaying, embedFallbackIdx)}
                 title={getVideoTitle(activeVideo)}
                 allow="autoplay; encrypted-media; picture-in-picture"
