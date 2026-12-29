@@ -694,13 +694,46 @@ const handleLogout = () => {
     );
   };
 
-  const handleCheckDepositStatus = () => {
+  const handleCheckDepositStatus = async () => {
     if (!activeDepositInvoice) return;
-    showToast(
-      isKa
-        ? `მოლოდინშია ბლოკჩეინის დადასტურება (${activeDepositInvoice.amountUsdt.toFixed(2)} USDT · ${activeDepositInvoice.network})`
-        : `Awaiting blockchain confirmation (${activeDepositInvoice.amountUsdt.toFixed(2)} USDT · ${activeDepositInvoice.network})`
-    );
+    try {
+      const resp = await fetch('/api/deposits/check-status', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          invoiceId: activeDepositInvoice.id,
+          network: activeDepositInvoice.network,
+          expectedAmountUsdt: activeDepositInvoice.amountUsdt,
+        }),
+      });
+      const data = await resp.json().catch(() => null);
+      if (!resp.ok || !data) {
+        showToast(isKa ? 'სტატუსის შემოწმება ვერ მოხერხდა' : 'Failed to check deposit status');
+        return;
+      }
+      if (data.status === 'confirmed' && data.txHash) {
+        setState((prev) => ({
+          ...prev,
+          transactions: prev.transactions.map((tx) =>
+            tx.id === activeDepositInvoice.id ? { ...tx, status: 'completed' } : tx
+          ),
+        }));
+        setActiveDepositInvoice(null);
+        showToast(
+          isKa
+            ? `დეპოზიტი დადასტურდა (${activeDepositInvoice.amountUsdt.toFixed(2)} USDT)`
+            : `Deposit confirmed (${activeDepositInvoice.amountUsdt.toFixed(2)} USDT)`
+        );
+        return;
+      }
+      showToast(
+        isKa
+          ? `მოლოდინშია ბლოკჩეინის დადასტურება (${data.confirmations ?? 0} დადასტურება)`
+          : `Awaiting blockchain confirmation (${data.confirmations ?? 0} confirmations)`
+      );
+    } catch {
+      showToast(isKa ? 'ქსელის შეცდომა სტატუსის შემოწმებისას' : 'Network error checking deposit status');
+    }
   };
 
   const handleWithdrawSubmit = (e: React.FormEvent) => {
