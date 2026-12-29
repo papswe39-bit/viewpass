@@ -886,7 +886,7 @@ const handleLogout = () => {
               : `Min deposit: ${financeConfig.minDepositUsdt} USDT`}
           </div>
           <button className="vp-btn-primary" style={{ width: '100%' }} onClick={handleTestDeposit}>
-            {isKa ? 'ინვოისის შექმნა (მოლოდინში)' : 'Create Pending Invoice'}
+            {isKa ? 'ინვოისის შექმნა' : 'Create Invoice'}
           </button>
           <div className="vp-muted" style={{ fontSize: 12, marginTop: 6 }}>{isKa ? 'ინვოისი ჩაიწერება მოლოდინის სტატუსით; ბალანსი პირდაპირ არ იზრდება.' : 'Creates a pending invoice; balance does not update automatically.'}</div>
         </div>
