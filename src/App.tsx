@@ -811,7 +811,7 @@ function AppInner() {
     setEmbedFallbackIdx(0);
     setUseDirectVideoFallback(false);
     setVideoPlaying(true);
-    setState((prev) => ({ ...prev, activeVideoModalId: videoId }));
+    setState((prev) => (prev.activeVideoModalId === videoId ? prev : { ...prev, activeVideoModalId: videoId }));
   };
 
   const confirmVideoTask = (videoId: string) => {
