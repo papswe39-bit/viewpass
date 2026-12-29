@@ -266,7 +266,7 @@ export default function App() {
   const [videoPlaying, setVideoPlaying] = useState(true);
   const [embedFallbackIdx, setEmbedFallbackIdx] = useState(0);
   const [taskFilter, setTaskFilter] = useState<'all' | 'pending' | 'done'>('all');
-  const [balanceMode, setBalanceMode] = useState<'deposit' | 'withdraw'>('deposit');
+    const [balanceSubView, setBalanceSubView] = useState<'overview' | 'deposit' | 'withdraw'>('overview');
   const [txFilter, setTxFilter] = useState<'all' | TransactionType>('all');
   const [teamTierFilter, setTeamTierFilter] = useState<'all' | ReferralTier>('all');
   const [withdrawAmount, setWithdrawAmount] = useState('');
@@ -831,102 +831,151 @@ const handleLogout = () => {
         <>
           <div className="vp-balance-amount">${state.balance.availableUsdt.toFixed(2)}</div>
           <div className="vp-balance-sub">
-            {t.available} · {t.reserved}: ${state.balance.lockedUsdt.toFixed(2)}
+            {state.balance.lockedUsdt > 0
+              ? `${t.available} · ${t.reserved}: $${state.balance.lockedUsdt.toFixed(2)}`
+              : t.available}
           </div>
         </>
       )}
 
-      <div className="vp-seg">
-        <button
-          className={`vp-seg-btn ${balanceMode === 'deposit' ? 'active' : ''}`}
-          onClick={() => setBalanceMode('deposit')}
-        >
-          <ArrowDownLeft size={15} />
-          {t.deposit}
-        </button>
-        <button
-          className={`vp-seg-btn ${balanceMode === 'withdraw' ? 'active' : ''}`}
-          onClick={() => setBalanceMode('withdraw')}
-        >
-          <ArrowUpRight size={15} />
-          {t.withdraw}
-        </button>
-      </div>
+      {balanceSubView === 'overview' && (
+        <div className="vp-seg">
+          <button
+            type="button"
+            className="vp-seg-btn active"
+            onClick={() => {
+              setBalanceSubView('deposit');
+            }}
+          >
+            <ArrowDownLeft size={15} />
+            {t.deposit}
+          </button>
+          <button
+            type="button"
+            className="vp-seg-btn"
+            onClick={() => {
+              setBalanceSubView('withdraw');
+            }}
+          >
+            <ArrowUpRight size={15} />
+            {t.withdraw}
+          </button>
+        </div>
+      )}
 
-      <div className="vp-net-row">
-        <button
-          className={`vp-net-chip ${state.balance.network === 'TRC20' ? 'active' : ''}`}
-          onClick={() =>
-            setState((prev) => ({ ...prev, balance: { ...prev.balance, network: 'TRC20' } }))
-          }
-        >
-          TRC20
-        </button>
-        <button
-          className={`vp-net-chip ${state.balance.network === 'BEP20' ? 'active' : ''}`}
-          onClick={() =>
-            setState((prev) => ({ ...prev, balance: { ...prev.balance, network: 'BEP20' } }))
-          }
-        >
-          BEP20
-        </button>
-      </div>
-
-      {balanceMode === 'deposit' ? (
-        <div style={{ marginTop: 12 }}>
+      {balanceSubView === 'deposit' && (
+        <div style={{ marginTop: 12, display: 'flex', flexDirection: 'column', gap: 10 }}>
+          <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
+            <button type="button" className="vp-pill-btn" onClick={() => setBalanceSubView('overview')}>
+              ← {isKa ? 'ბალანსი' : 'Balance'}
+            </button>
+            <span className="vp-sec-sub">{state.balance.network}</span>
+          </div>
+          <div className="vp-net-row">
+            <button
+              type="button"
+              className={`vp-net-chip ${state.balance.network === 'TRC20' ? 'active' : ''}`}
+              onClick={() =>
+                setState((prev) => ({ ...prev, balance: { ...prev.balance, network: 'TRC20' } }))
+              }
+            >
+              TRC20
+            </button>
+            <button
+              type="button"
+              className={`vp-net-chip ${state.balance.network === 'BEP20' ? 'active' : ''}`}
+              onClick={() =>
+                setState((prev) => ({ ...prev, balance: { ...prev.balance, network: 'BEP20' } }))
+              }
+            >
+              BEP20
+            </button>
+          </div>
           <div className="vp-addr-box">
             <span className="vp-addr-text">{state.balance.depositAddress}</span>
-            <button className="vp-pill-btn" onClick={handleCopyAddress}>
+            <button type="button" className="vp-pill-btn" onClick={handleCopyAddress}>
               <Copy size={13} /> {t.copyAddress}
             </button>
           </div>
-          <div className="vp-sec-sub" style={{ marginBottom: 8 }}>
+          <div className="vp-sec-sub">
             {isKa
               ? `მინ. შეტანა: ${financeConfig.minDepositUsdt} USDT`
               : `Min deposit: ${financeConfig.minDepositUsdt} USDT`}
           </div>
-          <button className="vp-btn-primary" style={{ width: '100%' }} onClick={handleTestDeposit}>
+          <button type="button" className="vp-btn-primary" style={{ width: '100%' }} onClick={handleTestDeposit}>
             {isKa ? 'ინვოისის შექმნა' : 'Create Invoice'}
           </button>
-          <div className="vp-muted" style={{ fontSize: 12, marginTop: 6 }}>{isKa ? 'ინვოისი ჩაიწერება მოლოდინის სტატუსით; ბალანსი პირდაპირ არ იზრდება.' : 'Creates a pending invoice; balance does not update automatically.'}</div>
-        </div>
-      ) : (
-        <form
-          onSubmit={handleWithdrawSubmit}
-          style={{ marginTop: 12, display: 'flex', flexDirection: 'column', gap: 8 }}
-        >
-          <input
-            className="vp-input"
-            type="number"
-            step="0.01"
-            min={financeConfig.minWithdrawUsdt}
-            placeholder={`${t.withdrawAmount} (min ${financeConfig.minWithdrawUsdt} USDT)`}
-            value={withdrawAmount}
-            onChange={(e) => setWithdrawAmount(e.target.value)}
-          />
-          <input
-            className="vp-input"
-            type="text"
-            placeholder={t.withdrawAddress}
-            value={withdrawAddress}
-            onChange={(e) => setWithdrawAddress(e.target.value)}
-          />
-          <div className="vp-sec-sub">
+          <div className="vp-muted" style={{ fontSize: 12 }}>
             {isKa
-              ? `მინ. გატანა: ${financeConfig.minWithdrawUsdt} USDT · საკომისიო: ${financeConfig.withdrawFeePercent}%`
-              : `Min withdraw: ${financeConfig.minWithdrawUsdt} USDT · Fee: ${financeConfig.withdrawFeePercent}%`}
-            {previewTotal > 0 &&
-              (isKa
-                ? ` · ჩამოიჭრება: ${previewTotal.toFixed(2)} USDT (${previewFee.toFixed(2)} USDT)`
-                : ` · Total debit: ${previewTotal.toFixed(2)} USDT (${previewFee.toFixed(2)} fee)`)}
+              ? 'ინვოისი ჩაიწერება მოლოდინის სტატუსით; ბალანსი პირდაპირ არ იზრდება.'
+              : 'Creates a pending invoice; balance does not update automatically.'}
           </div>
-          <button className="vp-btn-primary" type="submit">
-            {t.submitWithdraw}
-          </button>
-        </form>
+        </div>
+      )}
+
+      {balanceSubView === 'withdraw' && (
+        <div style={{ marginTop: 12, display: 'flex', flexDirection: 'column', gap: 10 }}>
+          <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
+            <button type="button" className="vp-pill-btn" onClick={() => setBalanceSubView('overview')}>
+              ← {isKa ? 'ბალანსი' : 'Balance'}
+            </button>
+            <span className="vp-sec-sub">{state.balance.network}</span>
+          </div>
+          <div className="vp-net-row">
+            <button
+              type="button"
+              className={`vp-net-chip ${state.balance.network === 'TRC20' ? 'active' : ''}`}
+              onClick={() =>
+                setState((prev) => ({ ...prev, balance: { ...prev.balance, network: 'TRC20' } }))
+              }
+            >
+              TRC20
+            </button>
+            <button
+              type="button"
+              className={`vp-net-chip ${state.balance.network === 'BEP20' ? 'active' : ''}`}
+              onClick={() =>
+                setState((prev) => ({ ...prev, balance: { ...prev.balance, network: 'BEP20' } }))
+              }
+            >
+              BEP20
+            </button>
+          </div>
+          <form onSubmit={handleWithdrawSubmit} style={{ display: 'flex', flexDirection: 'column', gap: 8 }}>
+            <input
+              className="vp-input"
+              type="number"
+              step="0.01"
+              min={financeConfig.minWithdrawUsdt}
+              placeholder={`${t.withdrawAmount} (min ${financeConfig.minWithdrawUsdt} USDT)`}
+              value={withdrawAmount}
+              onChange={(e) => setWithdrawAmount(e.target.value)}
+            />
+            <input
+              className="vp-input"
+              type="text"
+              placeholder={t.withdrawAddress}
+              value={withdrawAddress}
+              onChange={(e) => setWithdrawAddress(e.target.value)}
+            />
+            <div className="vp-sec-sub">
+              {isKa
+                ? `მინ. გატანა: ${financeConfig.minWithdrawUsdt} USDT · საკომისიო: ${financeConfig.withdrawFeePercent}%`
+                : `Min withdraw: ${financeConfig.minWithdrawUsdt} USDT · Fee: ${financeConfig.withdrawFeePercent}%`}
+              {previewTotal > 0 &&
+                (isKa
+                  ? ` · ჩამოიჭრება: ${previewTotal.toFixed(2)} USDT (${previewFee.toFixed(2)} USDT)`
+                  : ` · Total debit: ${previewTotal.toFixed(2)} USDT (${previewFee.toFixed(2)} fee)`)}
+            </div>
+            <button className="vp-btn-primary" type="submit">
+              {t.submitWithdraw}
+            </button>
+          </form>
+        </div>
       )}
     </>
   );
+
 
  if (!authSession) {
     return (
@@ -1082,7 +1131,6 @@ const handleLogout = () => {
                   <button
                     className="vp-btn-primary"
                     onClick={() => {
-                      setBalanceMode('deposit');
                       openScreen('balance');
                     }}
                   >
@@ -1092,7 +1140,6 @@ const handleLogout = () => {
                   <button
                     className="vp-btn-secondary"
                     onClick={() => {
-                      setBalanceMode('withdraw');
                       openScreen('balance');
                     }}
                   >
