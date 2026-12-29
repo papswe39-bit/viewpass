@@ -1322,149 +1322,169 @@ const handleLogout = () => {
               <section
                 className="vp-card vp-balance-card vp-mobile-only-balance"
                 style={{
-                  background:
-                    "radial-gradient(circle at 75% 15%, rgba(16, 185, 129, 0.14), rgba(5, 29, 22, 0.96) 58%, rgba(6, 13, 11, 0.99) 100%)",
-                  border: "1px solid rgba(52, 211, 153, 0.24)",
-                  boxShadow: "0 14px 32px rgba(0, 0, 0, 0.42)",
+                  background: "rgba(6, 29, 22, 0.82)",
+                  backgroundImage: "radial-gradient(circle at 50% 20%, rgba(16, 185, 129, 0.12), transparent 75%)",
+                  border: "1px solid rgba(52, 211, 153, 0.22)",
+                  boxShadow: "0 12px 36px rgba(0, 0, 0, 0.45)",
+                  borderRadius: 16,
+                  padding: "14px 14px 12px 14px",
                 }}
               >
-                <div className="vp-balance-top" style={{ alignItems: "center" }}>
-                  <span className="vp-network-pill">
-                    {(state as { lang?: string }).lang === "en" ? "My Balance" : "ჩემი ბალანსი"}
-                  </span>
+                {/* Top Row: Wallet + Title & VIP 1 with Crown */}
+                <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: 12 }}>
+                  <div style={{ display: "flex", alignItems: "center", gap: 6 }}>
+                    <Wallet size={16} style={{ color: "#34d399" }} />
+                    <span style={{ fontSize: 13, fontWeight: 500, color: "#e2e8f0" }}>
+                      {(state as { lang?: string }).lang === "en" ? "My Balance" : "ჩემი ბალანსი"}
+                    </span>
+                  </div>
                   <span
                     style={{
-                      background: "rgba(212, 175, 55, 0.16)",
-                      border: "1px solid rgba(243, 210, 122, 0.42)",
+                      background: "rgba(212, 175, 55, 0.12)",
+                      border: "1px solid rgba(243, 210, 122, 0.35)",
                       color: "#f3d27a",
                       borderRadius: 999,
-                      padding: "4px 11px",
+                      padding: "3px 10px",
                       fontSize: 12,
                       fontWeight: 700,
+                      display: "inline-flex",
+                      alignItems: "center",
+                      gap: 4,
                       letterSpacing: 0.3,
                     }}
                   >
+                    <Crown size={11} style={{ fill: "#f3d27a" }} />
                     VIP {(state as { vipLevel?: number; currentVip?: number; vip?: { level?: number } }).vipLevel ?? (state as { currentVip?: number }).currentVip ?? (state as { vip?: { level?: number } }).vip?.level ?? 1}
                   </span>
                 </div>
 
+                {/* Main Balance Row */}
+                <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: 14 }}>
+                  <div style={{ display: "flex", alignItems: "center", gap: 7 }}>
+                    <span style={{ fontSize: 32, fontWeight: 800, color: "#ffffff", lineHeight: 1 }}>
+                      {hideBalance ? "••••" : state.balance.availableUsdt.toFixed(2)}
+                    </span>
+                    <span style={{ fontSize: 16, fontWeight: 700, color: "#ffffff", marginLeft: 2 }}>USDT</span>
+                    <button
+                      type="button"
+                      onClick={() => setHideBalance((v) => !v)}
+                      aria-label="Toggle balance visibility"
+                      style={{
+                        background: "rgba(255, 255, 255, 0.08)",
+                        border: "1px solid rgba(255, 255, 255, 0.12)",
+                        color: "#cbd5e1",
+                        borderRadius: 8,
+                        width: 30,
+                        height: 30,
+                        display: "inline-flex",
+                        alignItems: "center",
+                        justifyContent: "center",
+                        cursor: "pointer",
+                        padding: 0,
+                        marginLeft: 4,
+                      }}
+                    >
+                      {hideBalance ? <EyeOff size={14} /> : <Eye size={14} />}
+                    </button>
+                  </div>
+
+                  {/* Coins Area: TRC20 and BEP20 */}
+                  <div style={{ display: "flex", gap: 12, alignItems: "center" }}>
+                    <div style={{ display: "flex", flexDirection: "column", alignItems: "center" }}>
+                      <span
+                        style={{
+                          width: 32,
+                          height: 32,
+                          borderRadius: "50%",
+                          display: "inline-flex",
+                          alignItems: "center",
+                          justifyContent: "center",
+                          background: "radial-gradient(circle at 30% 25%, #5eead4, #0f766e 70%, #042f2e 100%)",
+                          boxShadow: "0 0 8px rgba(45, 212, 191, 0.3)",
+                          border: "1px solid rgba(255, 255, 255, 0.2)",
+                        }}
+                      >
+                        <svg width="16" height="16" viewBox="0 0 24 24" fill="none">
+                          <path d="M5 6.5h14v3h-5.4v2.2c3.5.2 6.1.9 6.1 1.9s-2.6 1.7-6.1 1.9V20h-3.2v-4.1c-3.5-.2-6.1-.9-6.1-1.9s2.6-1.7 6.1-1.9V9.5H5v-3Z" fill="#ffffff" />
+                        </svg>
+                      </span>
+                      <span style={{ fontSize: 9, fontWeight: 700, color: "#94a3b8", marginTop: 4 }}>TRC20</span>
+                    </div>
+
+                    <div style={{ display: "flex", flexDirection: "column", alignItems: "center", position: "relative" }}>
+                      <span
+                        style={{
+                          width: 32,
+                          height: 32,
+                          borderRadius: "50%",
+                          display: "inline-flex",
+                          alignItems: "center",
+                          justifyContent: "center",
+                          background: "radial-gradient(circle at 30% 25%, #5eead4, #0f766e 70%, #042f2e 100%)",
+                          boxShadow: "0 0 8px rgba(45, 212, 191, 0.3)",
+                          border: "1px solid rgba(255, 255, 255, 0.2)",
+                        }}
+                      >
+                        <svg width="16" height="16" viewBox="0 0 24 24" fill="none">
+                          <path d="M5 6.5h14v3h-5.4v2.2c3.5.2 6.1.9 6.1 1.9s-2.6 1.7-6.1 1.9V20h-3.2v-4.1c-3.5-.2-6.1-.9-6.1-1.9s2.6-1.7 6.1-1.9V9.5H5v-3Z" fill="#ffffff" />
+                        </svg>
+                        {/* Tiny yellow BNB badge */}
+                        <div
+                          style={{
+                            position: "absolute",
+                            bottom: 12,
+                            right: -2,
+                            width: 12,
+                            height: 12,
+                            borderRadius: "50%",
+                            background: "#f59e0b",
+                            border: "1px solid #ffffff",
+                            display: "flex",
+                            alignItems: "center",
+                            justifyContent: "center",
+                          }}
+                        >
+                          <svg width="7" height="7" viewBox="0 0 24 24" fill="#ffffff">
+                            <path d="M12 3.5 15.2 6.7 12 9.9 8.8 6.7 12 3.5Zm-6.3 6.3 3.2 3.2-3.2 3.2L2.5 13l3.2-3.2Zm12.6 0L21.5 13l-3.2 3.2-3.2-3.2 3.2-3.2ZM12 14.1l3.2 3.2L12 20.5l-3.2-3.2L12 14.1Zm0-4.1 2 2-2 2-2-2 2-2Z" />
+                          </svg>
+                        </div>
+                      </span>
+                      <span style={{ fontSize: 9, fontWeight: 700, color: "#94a3b8", marginTop: 4 }}>BEP20</span>
+                    </div>
+                  </div>
+                </div>
+
+                {/* Earnings Row with Center Divider */}
                 <div
                   style={{
                     display: "flex",
                     alignItems: "center",
                     justifyContent: "space-between",
-                    gap: 12,
-                    marginTop: 10,
+                    padding: "6px 8px",
+                    marginBottom: 12,
                   }}
                 >
-                  <div style={{ display: "flex", alignItems: "center", gap: 10, minWidth: 0 }}>
-                    <div className="vp-balance-amount" style={{ margin: 0 }}>
-                      {hideBalance ? "$••••" : `$${state.balance.availableUsdt.toFixed(2)}`}
-                    </div>
-                    <button
-                      type="button"
-                      className="vp-eye-toggle"
-                      onClick={() => setHideBalance((v) => !v)}
-                      aria-label="Toggle balance visibility"
-                      style={{
-                        background: "rgba(255, 255, 255, 0.07)",
-                        border: "1px solid rgba(255, 255, 255, 0.14)",
-                        color: "#e2e8f0",
-                        borderRadius: 10,
-                        width: 34,
-                        height: 34,
-                        display: "inline-flex",
-                        alignItems: "center",
-                        justifyContent: "center",
-                        cursor: "pointer",
-                        flexShrink: 0,
-                      }}
-                    >
-                      {hideBalance ? <EyeOff size={16} /> : <Eye size={16} />}
-                    </button>
-                  </div>
-
-                  <div style={{ display: "flex", alignItems: "center", gap: 8, flexShrink: 0 }}>
-                    <span
-                      aria-label="USDT TRC20"
-                      title="USDT (TRC20)"
-                      style={{
-                        width: 38,
-                        height: 38,
-                        borderRadius: "50%",
-                        display: "inline-flex",
-                        alignItems: "center",
-                        justifyContent: "center",
-                        background: "radial-gradient(circle at 30% 25%, #5eead4, #0f766e 68%, #042f2e 100%)",
-                        boxShadow: "0 0 14px rgba(45, 212, 191, 0.35), inset 0 1px 1px rgba(255,255,255,0.45)",
-                      }}
-                    >
-                      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" aria-hidden="true">
-                        <path d="M5 6.5h14v3h-5.4v2.2c3.5.2 6.1.9 6.1 1.9s-2.6 1.7-6.1 1.9V20h-3.2v-4.1c-3.5-.2-6.1-.9-6.1-1.9s2.6-1.7 6.1-1.9V9.5H5v-3Z" fill="#ecfeff" />
-                      </svg>
-                    </span>
-                    <span
-                      aria-label="USDT BEP20"
-                      title="USDT (BEP20)"
-                      style={{
-                        width: 38,
-                        height: 38,
-                        borderRadius: "50%",
-                        display: "inline-flex",
-                        alignItems: "center",
-                        justifyContent: "center",
-                        background: "radial-gradient(circle at 30% 25%, #fde68a, #d97706 70%, #451a03 100%)",
-                        boxShadow: "0 0 14px rgba(245, 158, 11, 0.35), inset 0 1px 1px rgba(255,255,255,0.5)",
-                      }}
-                    >
-                      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" aria-hidden="true">
-                        <path d="M12 3.5 15.2 6.7 12 9.9 8.8 6.7 12 3.5Zm-6.3 6.3 3.2 3.2-3.2 3.2L2.5 13l3.2-3.2Zm12.6 0L21.5 13l-3.2 3.2-3.2-3.2 3.2-3.2ZM12 14.1l3.2 3.2L12 20.5l-3.2-3.2L12 14.1Zm0-4.1 2 2-2 2-2-2 2-2Z" fill="#fffbeb" />
-                      </svg>
-                    </span>
-                  </div>
-                </div>
-
-                <div
-                  style={{
-                    display: "grid",
-                    gridTemplateColumns: "1fr 1fr",
-                    gap: 8,
-                    marginTop: 12,
-                  }}
-                >
-                  <div
-                    style={{
-                      background: "rgba(255, 255, 255, 0.05)",
-                      border: "1px solid rgba(255, 255, 255, 0.09)",
-                      borderRadius: 12,
-                      padding: "8px 10px",
-                    }}
-                  >
+                  <div style={{ flex: 1 }}>
                     <div style={{ fontSize: 11, color: "#94a3b8" }}>
                       {(state as { lang?: string }).lang === "en" ? "Today's Earnings" : "დღევანდელი შემოსავალი"}
                     </div>
-                    <div style={{ fontSize: 14, fontWeight: 700, color: "#e2e8f0", marginTop: 2 }}>
-                      {hideBalance ? "$••••" : `$${Number((state as { todayEarnedUsdt?: number }).todayEarnedUsdt ?? 0).toFixed(2)}`}
+                    <div style={{ fontSize: 13, fontWeight: 700, color: "#ffffff", marginTop: 1 }}>
+                      {hideBalance ? "•••• USDT" : `${Number((state as { todayEarnedUsdt?: number }).todayEarnedUsdt ?? 0).toFixed(2)} USDT`}
                     </div>
                   </div>
-                  <div
-                    style={{
-                      background: "rgba(255, 255, 255, 0.05)",
-                      border: "1px solid rgba(255, 255, 255, 0.09)",
-                      borderRadius: 12,
-                      padding: "8px 10px",
-                    }}
-                  >
+                  <div style={{ width: 1, height: 22, backgroundColor: "rgba(255, 255, 255, 0.15)", margin: "0 10px" }} />
+                  <div style={{ flex: 1, paddingLeft: 4 }}>
                     <div style={{ fontSize: 11, color: "#94a3b8" }}>
                       {(state as { lang?: string }).lang === "en" ? "Total Earnings" : "ჯამური შემოსავალი"}
                     </div>
-                    <div style={{ fontSize: 14, fontWeight: 700, color: "#e2e8f0", marginTop: 2 }}>
-                      {hideBalance ? "$••••" : `$${Number((state as { totalEarnedUsdt?: number }).totalEarnedUsdt ?? 0).toFixed(2)}`}
+                    <div style={{ fontSize: 13, fontWeight: 700, color: "#ffffff", marginTop: 1 }}>
+                      {hideBalance ? "•••• USDT" : `${Number((state as { totalEarnedUsdt?: number }).totalEarnedUsdt ?? 0).toFixed(2)} USDT`}
                     </div>
                   </div>
                 </div>
 
-                <div className="vp-actions-row" style={{ marginTop: 12 }}>
+                {/* Action Buttons */}
+                <div className="vp-actions-row" style={{ marginTop: 8 }}>
                   <button
                     className="vp-btn-primary"
                     onClick={() => {
@@ -1485,6 +1505,7 @@ const handleLogout = () => {
                   </button>
                 </div>
 
+                {/* Bottom Cycle Status */}
                 <div className="vp-cycle-bar" style={{ marginTop: 10 }}>
                   <span>● {t.cycleActive}</span>
                   <span>{formatTimer(state.cycle.secondsRemaining)}</span>
