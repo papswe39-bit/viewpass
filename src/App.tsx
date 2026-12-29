@@ -2827,7 +2827,7 @@ function AppInner() {
             <div className="vp-video-frame">
               <iframe
                 key={`${activeVideo.id}-${embedFallbackIdx}`}
-                src={resolveVideoEmbedUrl(activeVideo, videoPlaying, embedFallbackIdx)}
+                src={resolveVideoEmbedUrl(activeVideo, videoPlaying, embedFallbackIdx)} data-src={resolveVideoEmbedUrl(activeVideo, videoPlaying, embedFallbackIdx)} onError={() => setEmbedFallbackIdx((i) => i + 1)}
                 title={getVideoTitle(activeVideo)}
                 allow="autoplay; encrypted-media; picture-in-picture"
                 allowFullScreen
