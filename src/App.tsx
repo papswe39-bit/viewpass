@@ -150,10 +150,15 @@ function mapSupabaseRowsToVideoTasks(
     return {
       ...(prev ?? {}),
       id: row.video_id,
-      slotIndex: (Number(row.slot_index ?? idx) || idx) + 1,
+      slotIndex: (() => {
+        const raw = Number(row.slot_index);
+        if (Number.isFinite(raw) && raw >= 1) return Math.floor(raw);
+        if (Number.isFinite(raw) && raw === 0) return idx + 1;
+        return idx + 1;
+      })(),
       titleKey: row.title_key,
       title: row.fallback_title || prev?.title || "Video",
-      videoUrl: row.playback_url || prev?.videoUrl || "",
+      videoUrl: (row.playback_url && row.playback_url.trim()) || "",
       durationSec: Number(row.duration_sec) || Number(prev?.durationSec) || 30,
       watchedSec,
       confirmed,
@@ -1050,11 +1055,14 @@ function AppInner() {
     { id: 'profile', label: t.nav.profile, Icon: User },
   ];
 
-  const visibleVideos = (Array.isArray(state.videos) ? state.videos : []).filter((v) => {
+  const visibleVideos = (Array.isArray(state.videos) ? state.videos : [])
+    .filter((v) => {
     if (taskFilter === 'pending') return !v.confirmed;
     if (taskFilter === 'done') return v.confirmed;
     return true;
-  });
+  })
+    .slice()
+    .sort((a, b) => (Number(a.slotIndex) || 0) - (Number(b.slotIndex) || 0));
 
   const renderVideoList = (showProgress: boolean) => (
     <div className="vp-task-list">
