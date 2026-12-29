@@ -2286,10 +2286,10 @@ body,
 }
 /* VP_MOBILE_BALANCE_EMERALD_OVERRIDE */
 .vp-card.vp-balance-card.vp-mobile-only-balance {
-  background-color: #0d5c46 !important;
+  background-color: #07281f !important;
   background-image:
-    radial-gradient(circle at 24% 10%, rgba(110, 231, 183, 0.34), transparent 58%),
-    linear-gradient(155deg, #10b981 0%, #059669 45%, #064e3b 100%) !important;
-  border-color: rgba(110, 231, 183, 0.55) !important;
-  box-shadow: 0 16px 40px rgba(4, 120, 87, 0.32), inset 0 1px 0 rgba(255, 255, 255, 0.22) !important;
+    radial-gradient(circle at 22% 12%, rgba(16, 185, 129, 0.22), transparent 56%),
+    linear-gradient(158deg, #0b3d2f 0%, #07261d 54%, #041510 100%) !important;
+  border-color: rgba(52, 211, 153, 0.28) !important;
+  box-shadow: 0 14px 36px rgba(0, 0, 0, 0.55), inset 0 1px 0 rgba(167, 243, 208, 0.12) !important;
 }
