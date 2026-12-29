@@ -222,11 +222,12 @@ const VP_MISSION_LABELS: Record<VpLang11, { invite: string; vipMember: string; a
 
 function vpMissionTitle(lang: string, title: string): string {
   const code = ((lang || 'en').toLowerCase().split('-')[0] as VpLang11);
-  const lbl = VP_MISSION_LABELS[code] || VP_MISSION_LABELS.en;
   if (code === 'ka') return title;
+  const lbl = VP_MISSION_LABELS[code] || VP_MISSION_LABELS.en;
   let out = title;
-  out = out.replace(/მოიწვიე\s+(\d+)\s+VIP\s+წევრი/g, (_, n) => `${lbl.invite} ${n} ${lbl.vipMember}`);
-  out = out.replace(/(\d+)\s+VIP\s+აქტივაცია/g, (_, n) => `${n} ${lbl.activation}`);
+  out = out.replace(/\u10db\u10dd\u10d8\u10ec\u10d5\u10d8\u10d4\s+(\d+)\s+VIP\s+\u10ec\u10d4\u10d5\u10e0\u10d8/g, (_, n) => `${lbl.invite} ${n} ${lbl.vipMember}`);
+  out = out.replace(/(\d+)\s+VIP\s+\u10d0\u10e5\u10e2\u10d8\u10d5\u10d0\u10ea\u10d8\u0430/g, (_, n) => `${n} ${lbl.activation}`);
+  out = out.replace(/\(L1[-\u2013]L3\)/g, code === 'ru' ? '(L1\u2013L3)' : '(L1\u2013L3)');
   return out;
 }
 function formatTimer(totalSec: number) {
@@ -1806,7 +1807,7 @@ const handleLogout = () => {
                             {missionTab === "direct"
                               ? ((state as { lang?: string }).lang === "en"
                                   ? `Invite ${m.target} VIP members`
-                                  : `მოიწვიე ${m.target} VIP წევრი`)
+                                  : vpMissionTitle(state.lang, `\u10db\u10dd\u10d8\u10ec\u10d5\u10d8\u10d4 ${m.target} VIP \u10ec\u10d4\u10d5\u10e0\u10d8`))
                               : ((state as { lang?: string }).lang === "en"
                                   ? `${m.target} VIP activations (L1–L3)`
                                   : `${m.target} VIP აქტივაცია (L1–L3)`)}
