@@ -381,7 +381,7 @@ class AppErrorBoundary extends Component<
           <button
             type="button"
             onClick={() => {
-              try { localStorage.removeItem("vp_viewpass_state_v2"); } catch {}
+              try { localStorage.removeItem("vp_viewpass_state_v2"); localStorage.removeItem("viewpass_auth_session_v1"); } catch {}
               location.reload();
             }}
           >
@@ -514,7 +514,8 @@ function AppInner() {
       if (cancelled || !rows || rows.length === 0) return;
 
       setState((prev) => {
-        const nextVideos = mapSupabaseRowsToVideoTasks(rows, prev.videos);
+        const prevList = Array.isArray(prev.videos) ? prev.videos : [];
+        const nextVideos = mapSupabaseRowsToVideoTasks(rows, prevList);
         const completedCount = nextVideos.filter((v) => v.confirmed).length;
         return {
           ...prev,
@@ -1684,8 +1685,8 @@ function AppInner() {
                 >
                   <div className="vp-team-cta-left">
                     <span className="vp-team-cta-title">
-                      {(Array.isArray(state.transactions) ? state.transactions.length : 0) > 0
-                        ? `${t.recentTx}: ${(Array.isArray(state.transactions) ? state.transactions.length : 0)} · +${(Array.isArray(state.transactions) ? state.transactions : []).reduce((sum, tx) => sum + (tx.type === 'withdrawal' ? -tx.amountUsdt : tx.amountUsdt), 0).toFixed(2)} USDT`
+                      {(Array.isArray(state.transactions) ? (Array.isArray(state.transactions) ? state.transactions.length : 0) : 0) > 0
+                        ? `${t.recentTx}: ${(Array.isArray(state.transactions) ? (Array.isArray(state.transactions) ? state.transactions.length : 0) : 0)} · +${(Array.isArray(state.transactions) ? state.transactions : []).reduce((sum, tx) => sum + (tx.type === 'withdrawal' ? -tx.amountUsdt : tx.amountUsdt), 0).toFixed(2)} USDT`
                         : t.recentTx}
                     </span>
                   </div>
