@@ -205,6 +205,30 @@ function vpT(lang: string, key: string, ka: string, en: string): string {
   if (code === 'en') return en;
   return en;
 }
+
+const VP_MISSION_LABELS: Record<VpLang11, { invite: string; vipMember: string; activation: string }> = {
+  en: { invite: 'Invite', vipMember: 'VIP member', activation: 'VIP activation' },
+  ru: { invite: 'Пригласите', vipMember: 'VIP-участников', activation: 'активаций VIP' },
+  ka: { invite: 'მოიწვიე', vipMember: 'VIP წევრი', activation: 'VIP აქტივაცია' },
+  tr: { invite: 'Davet et', vipMember: 'VIP üye', activation: 'VIP aktivasyonu' },
+  az: { invite: 'Dəvət et', vipMember: 'VIP üzv', activation: 'VIP aktivləşdirmə' },
+  de: { invite: 'Lade ein', vipMember: 'VIP-Mitglieder', activation: 'VIP-Aktivierungen' },
+  ar: { invite: 'ادعُ', vipMember: 'أعضاء VIP', activation: 'تفعيلات VIP' },
+  hi: { invite: 'आमंत्रित करें', vipMember: 'VIP सदस्य', activation: 'VIP सक्रियण' },
+  zh: { invite: '邀请', vipMember: '位 VIP 会员', activation: '次 VIP 激活' },
+  es: { invite: 'Invita a', vipMember: 'miembros VIP', activation: 'activaciones VIP' },
+  fr: { invite: 'Invitez', vipMember: 'membres VIP', activation: 'activations VIP' },
+};
+
+function vpMissionTitle(lang: string, title: string): string {
+  const code = ((lang || 'en').toLowerCase().split('-')[0] as VpLang11);
+  const lbl = VP_MISSION_LABELS[code] || VP_MISSION_LABELS.en;
+  if (code === 'ka') return title;
+  let out = title;
+  out = out.replace(/მოიწვიე\s+(\d+)\s+VIP\s+წევრი/g, (_, n) => `${lbl.invite} ${n} ${lbl.vipMember}`);
+  out = out.replace(/(\d+)\s+VIP\s+აქტივაცია/g, (_, n) => `${n} ${lbl.activation}`);
+  return out;
+}
 function formatTimer(totalSec: number) {
   const safe = Math.max(0, totalSec);
   const h = String(Math.floor(safe / 3600)).padStart(2, '0');
@@ -2381,7 +2405,7 @@ const handleLogout = () => {
               <div className="vp-sec-card">
                 <div className="vp-sec-row">
                   <div>
-                    <div className="vp-sec-label">{secText.title}</div>
+                    <div className="vp-sec-label">{vpMissionTitle(state.lang, secText.title)}</div>
                     <div className="vp-sec-sub">
                       {state.profile.id} · TRC20 / BEP20
                     </div>
