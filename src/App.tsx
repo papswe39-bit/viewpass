@@ -761,6 +761,10 @@ function AppInner() {
   }, [state.activeVideoModalId, videoPlaying]);
 
   const activeVideo = (Array.isArray(state.videos) ? state.videos : []).find((v) => v.id === state.activeVideoModalId) ?? null;
+  const activeEmbedUrl = useMemo(() => {
+    if (!activeVideo) return '';
+    return resolveVideoEmbedUrl(activeVideo, true, embedFallbackIdx);
+  }, [activeVideo?.id, embedFallbackIdx]);
 
   const openScreen = (next: ScreenView) => {
     setLangMenuOpen(false);
@@ -2837,7 +2841,7 @@ function AppInner() {
               ) : (
                 <iframe
                   key={`${activeVideo.id}-${embedFallbackIdx}`}
-                  src={resolveVideoEmbedUrl(activeVideo, videoPlaying, embedFallbackIdx)}
+                  src={activeEmbedUrl}
                   title={getVideoTitle(activeVideo)}
                   referrerPolicy="strict-origin-when-cross-origin"
                   allow="autoplay; encrypted-media; picture-in-picture"
