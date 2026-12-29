@@ -47,7 +47,7 @@ const VIDEO_POOL: { titleKey: VideoTitleKey; title: string; clipIndex: number }[
 
 function daySeed(cycleKey: string): number {
   let hash = 0;
-  for (let i = 0; i < cycleKey.length; i += 1) {
+  for (let i = 0; i < (cycleKey ?? '').length; i += 1) {
     hash = (hash * 31 + cycleKey.charCodeAt(i)) % 100000;
   }
   return hash;
@@ -55,10 +55,10 @@ function daySeed(cycleKey: string): number {
 
 export function buildDailyVideosForLevel(quota: number, cycleKey = getTodayCycleKey()): DailyVideoTask[] {
   if (quota <= 0) return [];
-  const offset = daySeed(cycleKey) % VIDEO_POOL.length;
+  const offset = daySeed(cycleKey) % (Array.isArray(VIDEO_POOL) && VIDEO_POOL.length ? VIDEO_POOL.length : 1);
 
   return Array.from({ length: quota }, (_, index) => {
-    const item = VIDEO_POOL[(offset + index) % VIDEO_POOL.length];
+    const item = VIDEO_POOL[(offset + index) % (Array.isArray(VIDEO_POOL) && VIDEO_POOL.length ? VIDEO_POOL.length : 1)];
     return {
       id: `${cycleKey}-slot-${index + 1}`,
       cycleKey,

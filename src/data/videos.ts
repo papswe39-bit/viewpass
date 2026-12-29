@@ -63,7 +63,7 @@ export const DAILY_VIDEO_POOL: VideoCatalogItem[] = POOL_SEED.map((item, idx) =>
 
 function hashString(input: string): number {
   let hash = 2166136261;
-  for (let i = 0; i < input.length; i += 1) {
+  for (let i = 0; i < (input ?? '').length; i += 1) {
     hash ^= input.charCodeAt(i);
     hash = Math.imul(hash, 16777619);
   }
@@ -73,7 +73,7 @@ function hashString(input: string): number {
 export function pickDailyVideoItem(cycleKey: string, slotIndex: number): VideoCatalogItem {
   const daySeed = hashString(cycleKey);
   const slotOffset = Math.max(0, slotIndex - 1) * 3;
-  const idx = (daySeed + slotOffset) % DAILY_VIDEO_POOL.length;
+  const idx = (daySeed + slotOffset) % (Array.isArray(DAILY_VIDEO_POOL) && DAILY_VIDEO_POOL.length ? DAILY_VIDEO_POOL.length : 1);
   return DAILY_VIDEO_POOL[idx];
 }
 
@@ -96,7 +96,7 @@ export function getVideoEmbedCandidates(video: DailyVideoTask): string[] {
 export function resolveVideoEmbedUrl(video: DailyVideoTask, autoplay = false, sourceOffset = 0): string {
   const candidates = getVideoEmbedCandidates(video);
   const safeOffset = Math.max(0, sourceOffset);
-  const chosenId = candidates[safeOffset % candidates.length] ?? SAFE_EMBED_IDS[0];
+  const chosenId = candidates[safeOffset % (Array.isArray(candidates) && candidates.length ? candidates.length : 1)] ?? SAFE_EMBED_IDS[0];
   return buildEmbedUrl(chosenId, autoplay);
 }
 
