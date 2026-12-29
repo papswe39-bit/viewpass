@@ -1346,278 +1346,7 @@ const handleLogout = () => {
               <span>{t.myTeam}</span>
             </button>
           
-              {/* VP_TEAM_MISSIONS_SUBVIEW_V1 */}
-              {teamSubView === "overview" && (
-                <section
-                  onClick={() => setTeamSubView("missions")}
-                  style={{
-                    marginTop: 12,
-                    background: "linear-gradient(155deg, rgba(16, 185, 129, 0.18) 0%, rgba(5, 46, 36, 0.86) 60%, rgba(4, 22, 17, 0.98) 100%)",
-                    border: "1px solid rgba(110, 231, 183, 0.34)",
-                    borderRadius: 16,
-                    padding: "13px 15px",
-                    display: "flex",
-                    alignItems: "center",
-                    justifyContent: "space-between",
-                    gap: 12,
-                    cursor: "pointer",
-                  }}
-                >
-                  <div>
-                    <div style={{ fontSize: 15, fontWeight: 700, color: "#f0fdf4" }}>
-                      {(state as { lang?: string }).lang === "en" ? "Mission Center" : "მისიების ცენტრი"}
-                    </div>
-                    <div style={{ fontSize: 12, color: "#a7f3d0", marginTop: 2 }}>
-                      {(state as { lang?: string }).lang === "en"
-                        ? "Direct (L1) & Team (L1–L3) VIP milestones"
-                        : "პირდაპირი (L1) და გუნდური (L1–L3) VIP მიზნები"}
-                    </div>
-                  </div>
-                  <span
-                    style={{
-                      background: "rgba(16, 185, 129, 0.22)",
-                      border: "1px solid rgba(110, 231, 183, 0.45)",
-                      color: "#ecfdf5",
-                      borderRadius: 999,
-                      padding: "6px 12px",
-                      fontSize: 12,
-                      fontWeight: 700,
-                      whiteSpace: "nowrap",
-                    }}
-                  >
-                    {(state as { lang?: string }).lang === "en" ? "Open →" : "გახსნა →"}
-                  </span>
-                </section>
-              )}
-
-              {teamSubView === "missions" && (
-                <section
-                  style={{
-                    marginTop: 12,
-                    background: "linear-gradient(160deg, rgba(16, 185, 129, 0.15) 0%, rgba(5, 46, 36, 0.88) 55%, rgba(4, 22, 17, 0.98) 100%)",
-                    border: "1px solid rgba(110, 231, 183, 0.32)",
-                    borderRadius: 18,
-                    padding: 16,
-                    display: "flex",
-                    flexDirection: "column",
-                    gap: 12,
-                  }}
-                >
-                  <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", gap: 8 }}>
-                    <button
-                      type="button"
-                      onClick={() => setTeamSubView("overview")}
-                      style={{
-                        background: "rgba(16, 185, 129, 0.16)",
-                        border: "1px solid rgba(110, 231, 183, 0.36)",
-                        color: "#d1fae5",
-                        borderRadius: 999,
-                        padding: "6px 12px",
-                        fontSize: 12,
-                        fontWeight: 700,
-                        cursor: "pointer",
-                      }}
-                    >
-                      ← {(state as { lang?: string }).lang === "en" ? "Back" : "უკან"}
-                    </button>
-                    <span style={{ fontSize: 15, fontWeight: 700, color: "#f0fdf4" }}>
-                      {(state as { lang?: string }).lang === "en" ? "Mission Center" : "მისიების ცენტრი"}
-                    </span>
-                    <span
-                      style={{
-                        background: "rgba(16, 185, 129, 0.16)",
-                        border: "1px solid rgba(110, 231, 183, 0.32)",
-                        color: "#a7f3d0",
-                        borderRadius: 999,
-                        padding: "4px 10px",
-                        fontSize: 11,
-                        fontWeight: 700,
-                      }}
-                    >
-                      L1–L3
-                    </span>
-                  </div>
-
-                  <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 8 }}>
-                    <button
-                      type="button"
-                      onClick={() => setMissionTab("direct")}
-                      style={{
-                        padding: "9px 10px",
-                        borderRadius: 999,
-                        fontSize: 12,
-                        fontWeight: 700,
-                        cursor: "pointer",
-                        border: missionTab === "direct" ? "1px solid #34d399" : "1px solid rgba(110,231,183,0.22)",
-                        background: missionTab === "direct" ? "rgba(16,185,129,0.28)" : "rgba(4,24,18,0.7)",
-                        color: "#ecfdf5",
-                      }}
-                    >
-                      {(state as { lang?: string }).lang === "en" ? "Direct (L1)" : "პირდაპირი (L1)"}
-                    </button>
-                    <button
-                      type="button"
-                      onClick={() => setMissionTab("team")}
-                      style={{
-                        padding: "9px 10px",
-                        borderRadius: 999,
-                        fontSize: 12,
-                        fontWeight: 700,
-                        cursor: "pointer",
-                        border: missionTab === "team" ? "1px solid #34d399" : "1px solid rgba(110,231,183,0.22)",
-                        background: missionTab === "team" ? "rgba(16,185,129,0.28)" : "rgba(4,24,18,0.7)",
-                        color: "#ecfdf5",
-                      }}
-                    >
-                      {(state as { lang?: string }).lang === "en" ? "Team (L1–L3)" : "გუნდური (L1–L3)"}
-                    </button>
-                  </div>
-
-                  {(missionTab === "direct"
-                    ? [
-                        { id: "d5", target: 5, reward: 3 },
-                        { id: "d10", target: 10, reward: 7 },
-                        { id: "d20", target: 20, reward: 14 },
-                        { id: "d30", target: 30, reward: 21 },
-                        { id: "d50", target: 50, reward: 36 },
-                        { id: "d70", target: 70, reward: 50 },
-                        { id: "d90", target: 90, reward: 64 },
-                        { id: "d110", target: 110, reward: 78 },
-                        { id: "d130", target: 130, reward: 92 },
-                        { id: "d150", target: 150, reward: 105 },
-                        { id: "d200", target: 200, reward: 140 },
-                        { id: "d250", target: 250, reward: 175 },
-                        { id: "d300", target: 300, reward: 210 },
-                        { id: "d350", target: 350, reward: 245 },
-                        { id: "d400", target: 400, reward: 280 },
-                        { id: "d450", target: 450, reward: 315 },
-                        { id: "d500", target: 500, reward: 350 },
-                        { id: "d560", target: 560, reward: 390 },
-                        { id: "d650", target: 650, reward: 450 },
-                        { id: "d720", target: 720, reward: 500 },
-                      ]
-                    : [
-                        { id: "t10", target: 10, reward: 6 },
-                        { id: "t20", target: 20, reward: 12 },
-                        { id: "t40", target: 40, reward: 25 },
-                        { id: "t80", target: 80, reward: 50 },
-                        { id: "t150", target: 150, reward: 90 },
-                        { id: "t250", target: 250, reward: 150 },
-                        { id: "t400", target: 400, reward: 250 },
-                        { id: "t700", target: 700, reward: 400 },
-                        { id: "t1200", target: 1200, reward: 700 },
-                        { id: "t2000", target: 2000, reward: 1200 },
-                        { id: "t3000", target: 3000, reward: 1800 },
-                        { id: "t5000", target: 5000, reward: 3000 },
-                        { id: "t8000", target: 8000, reward: 5000 },
-                        { id: "t12000", target: 12000, reward: 8000 },
-                        { id: "t20000", target: 20000, reward: 15000 },
-                      ]
-                  ).map((m) => {
-                    const refObj = (state as { referral?: { directVipCount?: number; directCount?: number; teamVipCount?: number; teamCount?: number } }).referral || {};
-                    const current =
-                      missionTab === "direct"
-                        ? Number(refObj.directVipCount ?? refObj.directCount ?? 0)
-                        : Number(refObj.teamVipCount ?? refObj.teamCount ?? 0);
-                    const pct = Math.min(100, Math.round((current / m.target) * 100));
-                    const done = current >= m.target;
-                    const claimed = !!claimedMissions[m.id];
-
-                    return (
-                      <div
-                        key={m.id}
-                        style={{
-                          background: "rgba(4, 24, 18, 0.78)",
-                          border: "1px solid rgba(110, 231, 183, 0.22)",
-                          borderRadius: 14,
-                          padding: 12,
-                          display: "flex",
-                          flexDirection: "column",
-                          gap: 8,
-                        }}
-                      >
-                        <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", gap: 8 }}>
-                          <div style={{ fontSize: 13, fontWeight: 700, color: "#f8fafc" }}>
-                            {missionTab === "direct"
-                              ? ((state as { lang?: string }).lang === "en"
-                                  ? `Invite ${m.target} VIP members`
-                                  : `მოიწვიე ${m.target} VIP წევრი`)
-                              : ((state as { lang?: string }).lang === "en"
-                                  ? `${m.target} VIP activations (L1–L3)`
-                                  : `${m.target} VIP აქტივაცია (L1–L3)`)}
-                          </div>
-                          <span
-                            style={{
-                              background: "rgba(16, 185, 129, 0.16)",
-                              border: "1px solid rgba(110, 231, 183, 0.34)",
-                              color: "#a7f3d0",
-                              borderRadius: 999,
-                              padding: "3px 10px",
-                              fontSize: 12,
-                              fontWeight: 700,
-                              whiteSpace: "nowrap",
-                            }}
-                          >
-                            +${m.reward} USDT
-                          </span>
-                        </div>
-
-                        <div style={{ height: 6, borderRadius: 999, background: "rgba(148,163,184,0.18)", overflow: "hidden" }}>
-                          <div style={{ width: `${pct}%`, height: "100%", background: "#34d399", borderRadius: 999 }} />
-                        </div>
-
-                        <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", fontSize: 12, color: "#94a3b8" }}>
-                          <span>{current} / {m.target}</span>
-                          <button
-                            type="button"
-                            disabled={!done || claimed}
-                            onClick={() => {
-                              setClaimedMissions((prev) => {
-                                const next = { ...prev, [m.id]: true };
-                                try {
-                                  localStorage.setItem("vp_claimed_missions_v1", JSON.stringify(next));
-                                } catch {}
-                                return next;
-                              });
-                            }}
-                            style={{
-                              borderRadius: 999,
-                              padding: "5px 12px",
-                              fontSize: 12,
-                              fontWeight: 700,
-                              cursor: done && !claimed ? "pointer" : "default",
-                              border: claimed
-                                ? "1px solid rgba(52,211,153,0.4)"
-                                : done
-                                ? "1px solid #34d399"
-                                : "1px solid rgba(148,163,184,0.25)",
-                              background: claimed
-                                ? "rgba(16,185,129,0.2)"
-                                : done
-                                ? "#10b981"
-                                : "rgba(15,23,42,0.5)",
-                              color: claimed ? "#a7f3d0" : done ? "#041d16" : "#94a3b8",
-                            }}
-                          >
-                            {claimed
-                              ? ((state as { lang?: string }).lang === "en" ? "Claimed" : "მიღებულია")
-                              : done
-                              ? ((state as { lang?: string }).lang === "en" ? "Claim" : "აღება")
-                              : ((state as { lang?: string }).lang === "en" ? "In progress" : "მიმდინარეობს")}
-                          </button>
-                        </div>
-                      </div>
-                    );
-                  })}
-
-                  <div style={{ fontSize: 11, color: "#94a3b8", lineHeight: 1.45 }}>
-                    {(state as { lang?: string }).lang === "en"
-                      ? "Direct = L1 VIP referrals · Team = L1–L3 VIP activations · One claim per milestone."
-                      : "პირდაპირი = L1 VIP რეფერალები · გუნდური = L1–L3 VIP აქტივაციები · თითო საფეხურზე ერთი მიღება."}
-                  </div>
-                </section>
-              )}
-              {/* VP_TEAM_MISSIONS_SUBVIEW_V1_END */}
+              
 </div>
 
         </aside>
@@ -2035,7 +1764,280 @@ const handleLogout = () => {
               </div>
 
               
-            </section>
+            
+{/* VP_TEAM_MISSIONS_SUBVIEW_V1 */}
+              {teamSubView === "overview" && (
+                <section
+                  onClick={() => setTeamSubView("missions")}
+                  style={{
+                    marginTop: 12,
+                    background: "linear-gradient(155deg, rgba(16, 185, 129, 0.18) 0%, rgba(5, 46, 36, 0.86) 60%, rgba(4, 22, 17, 0.98) 100%)",
+                    border: "1px solid rgba(110, 231, 183, 0.34)",
+                    borderRadius: 16,
+                    padding: "13px 15px",
+                    display: "flex",
+                    alignItems: "center",
+                    justifyContent: "space-between",
+                    gap: 12,
+                    cursor: "pointer",
+                  }}
+                >
+                  <div>
+                    <div style={{ fontSize: 15, fontWeight: 700, color: "#f0fdf4" }}>
+                      {(state as { lang?: string }).lang === "en" ? "Mission Center" : "მისიების ცენტრი"}
+                    </div>
+                    <div style={{ fontSize: 12, color: "#a7f3d0", marginTop: 2 }}>
+                      {(state as { lang?: string }).lang === "en"
+                        ? "Direct (L1) & Team (L1–L3) VIP milestones"
+                        : "პირდაპირი (L1) და გუნდური (L1–L3) VIP მიზნები"}
+                    </div>
+                  </div>
+                  <span
+                    style={{
+                      background: "rgba(16, 185, 129, 0.22)",
+                      border: "1px solid rgba(110, 231, 183, 0.45)",
+                      color: "#ecfdf5",
+                      borderRadius: 999,
+                      padding: "6px 12px",
+                      fontSize: 12,
+                      fontWeight: 700,
+                      whiteSpace: "nowrap",
+                    }}
+                  >
+                    {(state as { lang?: string }).lang === "en" ? "Open →" : "გახსნა →"}
+                  </span>
+                </section>
+              )}
+
+              {teamSubView === "missions" && (
+                <section
+                  style={{
+                    marginTop: 12,
+                    background: "linear-gradient(160deg, rgba(16, 185, 129, 0.15) 0%, rgba(5, 46, 36, 0.88) 55%, rgba(4, 22, 17, 0.98) 100%)",
+                    border: "1px solid rgba(110, 231, 183, 0.32)",
+                    borderRadius: 18,
+                    padding: 16,
+                    display: "flex",
+                    flexDirection: "column",
+                    gap: 12,
+                  }}
+                >
+                  <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", gap: 8 }}>
+                    <button
+                      type="button"
+                      onClick={() => setTeamSubView("overview")}
+                      style={{
+                        background: "rgba(16, 185, 129, 0.16)",
+                        border: "1px solid rgba(110, 231, 183, 0.36)",
+                        color: "#d1fae5",
+                        borderRadius: 999,
+                        padding: "6px 12px",
+                        fontSize: 12,
+                        fontWeight: 700,
+                        cursor: "pointer",
+                      }}
+                    >
+                      ← {(state as { lang?: string }).lang === "en" ? "Back" : "უკან"}
+                    </button>
+                    <span style={{ fontSize: 15, fontWeight: 700, color: "#f0fdf4" }}>
+                      {(state as { lang?: string }).lang === "en" ? "Mission Center" : "მისიების ცენტრი"}
+                    </span>
+                    <span
+                      style={{
+                        background: "rgba(16, 185, 129, 0.16)",
+                        border: "1px solid rgba(110, 231, 183, 0.32)",
+                        color: "#a7f3d0",
+                        borderRadius: 999,
+                        padding: "4px 10px",
+                        fontSize: 11,
+                        fontWeight: 700,
+                      }}
+                    >
+                      L1–L3
+                    </span>
+                  </div>
+
+                  <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 8 }}>
+                    <button
+                      type="button"
+                      onClick={() => setMissionTab("direct")}
+                      style={{
+                        padding: "9px 10px",
+                        borderRadius: 999,
+                        fontSize: 12,
+                        fontWeight: 700,
+                        cursor: "pointer",
+                        border: missionTab === "direct" ? "1px solid #34d399" : "1px solid rgba(110,231,183,0.22)",
+                        background: missionTab === "direct" ? "rgba(16,185,129,0.28)" : "rgba(4,24,18,0.7)",
+                        color: "#ecfdf5",
+                      }}
+                    >
+                      {(state as { lang?: string }).lang === "en" ? "Direct (L1)" : "პირდაპირი (L1)"}
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => setMissionTab("team")}
+                      style={{
+                        padding: "9px 10px",
+                        borderRadius: 999,
+                        fontSize: 12,
+                        fontWeight: 700,
+                        cursor: "pointer",
+                        border: missionTab === "team" ? "1px solid #34d399" : "1px solid rgba(110,231,183,0.22)",
+                        background: missionTab === "team" ? "rgba(16,185,129,0.28)" : "rgba(4,24,18,0.7)",
+                        color: "#ecfdf5",
+                      }}
+                    >
+                      {(state as { lang?: string }).lang === "en" ? "Team (L1–L3)" : "გუნდური (L1–L3)"}
+                    </button>
+                  </div>
+
+                  {(missionTab === "direct"
+                    ? [
+                        { id: "d5", target: 5, reward: 3 },
+                        { id: "d10", target: 10, reward: 7 },
+                        { id: "d20", target: 20, reward: 14 },
+                        { id: "d30", target: 30, reward: 21 },
+                        { id: "d50", target: 50, reward: 36 },
+                        { id: "d70", target: 70, reward: 50 },
+                        { id: "d90", target: 90, reward: 64 },
+                        { id: "d110", target: 110, reward: 78 },
+                        { id: "d130", target: 130, reward: 92 },
+                        { id: "d150", target: 150, reward: 105 },
+                        { id: "d200", target: 200, reward: 140 },
+                        { id: "d250", target: 250, reward: 175 },
+                        { id: "d300", target: 300, reward: 210 },
+                        { id: "d350", target: 350, reward: 245 },
+                        { id: "d400", target: 400, reward: 280 },
+                        { id: "d450", target: 450, reward: 315 },
+                        { id: "d500", target: 500, reward: 350 },
+                        { id: "d560", target: 560, reward: 390 },
+                        { id: "d650", target: 650, reward: 450 },
+                        { id: "d720", target: 720, reward: 500 },
+                      ]
+                    : [
+                        { id: "t10", target: 10, reward: 6 },
+                        { id: "t20", target: 20, reward: 12 },
+                        { id: "t40", target: 40, reward: 25 },
+                        { id: "t80", target: 80, reward: 50 },
+                        { id: "t150", target: 150, reward: 90 },
+                        { id: "t250", target: 250, reward: 150 },
+                        { id: "t400", target: 400, reward: 250 },
+                        { id: "t700", target: 700, reward: 400 },
+                        { id: "t1200", target: 1200, reward: 700 },
+                        { id: "t2000", target: 2000, reward: 1200 },
+                        { id: "t3000", target: 3000, reward: 1800 },
+                        { id: "t5000", target: 5000, reward: 3000 },
+                        { id: "t8000", target: 8000, reward: 5000 },
+                        { id: "t12000", target: 12000, reward: 8000 },
+                        { id: "t20000", target: 20000, reward: 15000 },
+                      ]
+                  ).map((m) => {
+                    const refObj = (state as { referral?: { directVipCount?: number; directCount?: number; teamVipCount?: number; teamCount?: number } }).referral || {};
+                    const current =
+                      missionTab === "direct"
+                        ? Number(refObj.directVipCount ?? refObj.directCount ?? 0)
+                        : Number(refObj.teamVipCount ?? refObj.teamCount ?? 0);
+                    const pct = Math.min(100, Math.round((current / m.target) * 100));
+                    const done = current >= m.target;
+                    const claimed = !!claimedMissions[m.id];
+
+                    return (
+                      <div
+                        key={m.id}
+                        style={{
+                          background: "rgba(4, 24, 18, 0.78)",
+                          border: "1px solid rgba(110, 231, 183, 0.22)",
+                          borderRadius: 14,
+                          padding: 12,
+                          display: "flex",
+                          flexDirection: "column",
+                          gap: 8,
+                        }}
+                      >
+                        <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", gap: 8 }}>
+                          <div style={{ fontSize: 13, fontWeight: 700, color: "#f8fafc" }}>
+                            {missionTab === "direct"
+                              ? ((state as { lang?: string }).lang === "en"
+                                  ? `Invite ${m.target} VIP members`
+                                  : `მოიწვიე ${m.target} VIP წევრი`)
+                              : ((state as { lang?: string }).lang === "en"
+                                  ? `${m.target} VIP activations (L1–L3)`
+                                  : `${m.target} VIP აქტივაცია (L1–L3)`)}
+                          </div>
+                          <span
+                            style={{
+                              background: "rgba(16, 185, 129, 0.16)",
+                              border: "1px solid rgba(110, 231, 183, 0.34)",
+                              color: "#a7f3d0",
+                              borderRadius: 999,
+                              padding: "3px 10px",
+                              fontSize: 12,
+                              fontWeight: 700,
+                              whiteSpace: "nowrap",
+                            }}
+                          >
+                            +${m.reward} USDT
+                          </span>
+                        </div>
+
+                        <div style={{ height: 6, borderRadius: 999, background: "rgba(148,163,184,0.18)", overflow: "hidden" }}>
+                          <div style={{ width: `${pct}%`, height: "100%", background: "#34d399", borderRadius: 999 }} />
+                        </div>
+
+                        <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", fontSize: 12, color: "#94a3b8" }}>
+                          <span>{current} / {m.target}</span>
+                          <button
+                            type="button"
+                            disabled={!done || claimed}
+                            onClick={() => {
+                              setClaimedMissions((prev) => {
+                                const next = { ...prev, [m.id]: true };
+                                try {
+                                  localStorage.setItem("vp_claimed_missions_v1", JSON.stringify(next));
+                                } catch {}
+                                return next;
+                              });
+                            }}
+                            style={{
+                              borderRadius: 999,
+                              padding: "5px 12px",
+                              fontSize: 12,
+                              fontWeight: 700,
+                              cursor: done && !claimed ? "pointer" : "default",
+                              border: claimed
+                                ? "1px solid rgba(52,211,153,0.4)"
+                                : done
+                                ? "1px solid #34d399"
+                                : "1px solid rgba(148,163,184,0.25)",
+                              background: claimed
+                                ? "rgba(16,185,129,0.2)"
+                                : done
+                                ? "#10b981"
+                                : "rgba(15,23,42,0.5)",
+                              color: claimed ? "#a7f3d0" : done ? "#041d16" : "#94a3b8",
+                            }}
+                          >
+                            {claimed
+                              ? ((state as { lang?: string }).lang === "en" ? "Claimed" : "მიღებულია")
+                              : done
+                              ? ((state as { lang?: string }).lang === "en" ? "Claim" : "აღება")
+                              : ((state as { lang?: string }).lang === "en" ? "In progress" : "მიმდინარეობს")}
+                          </button>
+                        </div>
+                      </div>
+                    );
+                  })}
+
+                  <div style={{ fontSize: 11, color: "#94a3b8", lineHeight: 1.45 }}>
+                    {(state as { lang?: string }).lang === "en"
+                      ? "Direct = L1 VIP referrals · Team = L1–L3 VIP activations · One claim per milestone."
+                      : "პირდაპირი = L1 VIP რეფერალები · გუნდური = L1–L3 VIP აქტივაციები · თითო საფეხურზე ერთი მიღება."}
+                  </div>
+                </section>
+              )}
+              {/* VP_TEAM_MISSIONS_SUBVIEW_V1_END */}
+</section>
           )}
 
           {screen === 'tasks' && (
