@@ -151,6 +151,12 @@ const DEMO_REFERRALS: ReferralMember[] = [
 ];
 
 const VP_EXTRA_I18N: Record<string, Record<string, string>> = {
+  withdrawProcessing: { ru: 'Время обработки: 5–30 мин. Минимум вывода: {min} USDT. Проверьте адрес.', de: 'Bearbeitungszeit: 5–30 Min. Min. Auszahlung: {min} USDT. Adresse prüfen.', tr: 'İşlem süresi: 5–30 dk. Min. çekim: {min} USDT. Adresi kontrol edin.', az: 'Emal müddəti: 5–30 dəq. Min. çıxarış: {min} USDT. Ünvanı yoxlayın.', es: 'Tiempo: 5–30 min. Mín. retiro: {min} USDT. Verifique la dirección.', fr: 'Délai : 5–30 min. Min. retrait : {min} USDT. Vérifiez l’adresse.', ar: 'مدة المعالجة: 5–30 دقيقة. الحد الأدنى للسحب: {min} USDT. تحقق من العنوان.', hi: 'प्रोसेसिंग: 5–30 मिनट। न्यूनतम निकासी: {min} USDT। पता जांचें।', zh: '处理时间：5–30分钟。最低提现：{min} USDT。请核对地址。' },
+  withdrawFeeRecv: { ru: 'Комиссия: {fee} USDT · Получите: {recv} USDT', de: 'Gebühr: {fee} USDT · Erhalt: {recv} USDT', tr: 'Komisyon: {fee} USDT · Alınacak: {recv} USDT', az: 'Komissiya: {fee} USDT · Alınacaq: {recv} USDT', es: 'Comisión: {fee} USDT · Recibirás: {recv} USDT', fr: 'Frais : {fee} USDT · Reçu : {recv} USDT', ar: 'الرسوم: {fee} USDT · ستستلم: {recv} USDT', hi: 'शुल्क: {fee} USDT · प्राप्त होगा: {recv} USDT', zh: '手续费：{fee} USDT · 到账：{recv} USDT' },
+  depositNoHash: { ru: 'Уникальный адрес создаётся после выбора суммы · Ввод Hash не требуется', de: 'Einmalige Adresse wird nach dem Betrag erstellt · Kein Hash erforderlich', tr: 'Tutar sonrası benzersiz adres oluşur · Hash gerekmez', az: 'Məbləğdən sonra unikal ünvan yaradılır · Hash tələb olunmur', es: 'Dirección única tras elegir el monto · Sin Hash', fr: 'Adresse unique après le montant · Pas de Hash requis', ar: 'يتم إنشاء عنوان فريد بعد المبلغ · لا حاجة لـ Hash', hi: 'राशि के बाद यूनिक पता बनता है · Hash ज़रूरी नहीं', zh: '输入金额后生成专属地址 · 无需填写 Hash' },
+  minDepositDynamic: { ru: 'Минимальный депозит: {min} USDT', de: 'Mindesteinzahlung: {min} USDT', tr: 'Minimum yatırım: {min} USDT', az: 'Minimum depozit: {min} USDT', es: 'Depósito mínimo: {min} USDT', fr: 'Dépôt minimum : {min} USDT', ar: 'الحد الأدنى للإيداع: {min} USDT', hi: 'न्यूनतम जमा: {min} USDT', zh: '最低充值：{min} USDT' },
+  withdrawPreviewFull: { ru: 'Комиссия: {fee} USDT · Сумма: {amt} USDT · Итого: {total} USDT', de: 'Gebühr: {fee} USDT · Betrag: {amt} USDT · Gesamt: {total} USDT', tr: 'Komisyon: {fee} USDT · Tutar: {amt} USDT · Toplam: {total} USDT', az: 'Komissiya: {fee} USDT · Məbləğ: {amt} USDT · Cəmi: {total} USDT', es: 'Comisión: {fee} USDT · Monto: {amt} USDT · Total: {total} USDT', fr: 'Frais : {fee} USDT · Montant : {amt} USDT · Total : {total} USDT', ar: 'الرسوم: {fee} USDT · المبلغ: {amt} USDT · الإجمالي: {total} USDT', hi: 'शुल्क: {fee} USDT · राशि: {amt} USDT · कुल: {total} USDT', zh: '手续费：{fee} USDT · 金额：{amt} USDT · 合计：{total} USDT' },
+  minWithdrawFee: { ru: 'Мин. вывод: {min} USDT · Комиссия: {fee}%', de: 'Min. Auszahlung: {min} USDT · Gebühr: {fee}%', tr: 'Min. çekim: {min} USDT · Komisyon: %{fee}', az: 'Min. çıxarış: {min} USDT · Komissiya: {fee}%', es: 'Mín. retiro: {min} USDT · Comisión: {fee}%', fr: 'Min. retrait : {min} USDT · Frais : {fee}%', ar: 'الحد الأدنى للسحب: {min} USDT · الرسوم: {fee}%', hi: 'न्यूनतम निकासी: {min} USDT · शुल्क: {fee}%', zh: '最低提现：{min} USDT · 手续费：{fee}%' },
   feeReceiveVal: { ru: 'Комиссия: {fee} · Получите: {recv}', tr: 'Komisyon: {fee} · Alınacak: {recv}', az: 'Komissiya: {fee} · Alınacaq: {recv}', de: 'Gebühr: {fee} · Erhalt: {recv}', es: 'Comisión: {fee} · Recibirás: {recv}', fr: 'Frais : {fee} · Reçu : {recv}', ar: 'الرسوم: {fee} · ستستلم: {recv}', pt: 'Taxa: {fee} · Receberá: {recv}', hi: 'शुल्क: {fee} · प्राप्त होगा: {recv}', zh: '手续费：{fee} · 到账：{recv}' },
   minDepositVal: { ru: 'Минимальный депозит: {min} USDT', tr: 'Minimum yatırım: {min} USDT', az: 'Minimum depozit: {min} USDT', de: 'Mindesteinzahlung: {min} USDT', es: 'Depósito mínimo: {min} USDT', fr: 'Dépôt minimum : {min} USDT', ar: 'الحد الأدنى للإيداع: {min} USDT', pt: 'Depósito mínimo: {min} USDT', hi: 'न्यूनतम जमा: {min} USDT', zh: '最低充值：{min} USDT' },
   depositInfoNote: { ru: 'Уникальный адрес создаётся после выбора суммы · Ввод Hash не требуется', tr: 'Tutar sonrası benzersiz adres oluşur · Hash gerekmez', es: 'Dirección única tras elegir monto · Sin Hash', de: 'Einmalige Adresse nach Betrag · Kein Hash nötig', fr: 'Adresse unique après montant · Pas de Hash', ar: 'يتم إنشاء عنوان فريد بعد المبلغ · لا حاجة لـ Hash', pt: 'Endereço único após valor · Sem Hash', hi: 'राशि के बाद यूनिक पता · Hash ज़रूरी नहीं' },
@@ -2385,7 +2391,7 @@ const handleLogout = () => {
                     <div style={{ fontSize: 12, color: "#94a3b8" }}>
                       {(state as { lang?: string }).lang === "en"
                         ? `Minimum deposit amount: ${financeConfig.minDepositUsdt} USDT`
-                        : `მინიმალური შევსება: ${financeConfig.minDepositUsdt} USDT`}
+                        : vpT(state.lang, 'minDepositDynamic', `მინიმალური შევსება: ${financeConfig.minDepositUsdt} USDT`, `Minimum deposit: ${financeConfig.minDepositUsdt} USDT`).replace('{min}', String(financeConfig.minDepositUsdt))}
                     </div>
                   </div>
 
@@ -2441,7 +2447,7 @@ const handleLogout = () => {
                   >
                     {(state as { lang?: string }).lang === "en"
                       ? "Unique address is generated after entering amount · No manual hash required"
-                      : "უნიკალური მისამართი გენერირდება თანხის შემდეგ · Hash-ის შეყვანა საჭირო არ არის"}
+                      : vpT(state.lang, 'depositNoHash', 'უნიკალური მისამართი გენერირდება თანხის შემდეგ · Hash-ის შეყვანა საჭირო არ არის', 'Unique address is generated after amount · No Hash required')}
                   </div>
 
                   {activeDepositInvoice && (
@@ -2609,7 +2615,7 @@ const handleLogout = () => {
                   <div style={{ fontSize: 13, color: "#a7f3d0" }}>
                     {(state as { lang?: string }).lang === "en"
                       ? `Fee: ${previewFee.toFixed(2)} USDT · Receive: ${Math.max(0, (Number(withdrawAmount) || 0) - previewFee).toFixed(2)} USDT`
-                      : `საკომისიო: ${previewFee.toFixed(2)} USDT · მიიღებს: ${Math.max(0, (Number(withdrawAmount) || 0) - previewFee).toFixed(2)} USDT`}
+                      : vpT(state.lang, 'withdrawFeeRecv', `საკომისიო: ${previewFee.toFixed(2)} USDT · მიიღებს: ${Math.max(0, (Number(withdrawAmount) || 0) - previewFee).toFixed(2)} USDT`, `Fee: ${previewFee.toFixed(2)} USDT · Receive: ${Math.max(0, (Number(withdrawAmount) || 0) - previewFee).toFixed(2)} USDT`).replace('{fee}', previewFee.toFixed(2)).replace('{recv}', Math.max(0, (Number(withdrawAmount) || 0) - previewFee).toFixed(2))}
                   </div>
 
                   <button
@@ -2634,7 +2640,7 @@ const handleLogout = () => {
                   >
                     {(state as { lang?: string }).lang === "en"
                       ? `Processing time: 5-30 minutes. Minimum withdrawal: ${financeConfig.minWithdrawUsdt} USDT. Please verify your address carefully.`
-                      : `დამუშავების დრო: 5-30 წუთი. მინიმალური გატანა: ${financeConfig.minWithdrawUsdt} USDT. გადაამოწმეთ მისამართი.`}
+                      : vpT(state.lang, 'withdrawProcessing', `დამუშავების დრო: 5-30 წუთი. მინიმალური გატანა: ${financeConfig.minWithdrawUsdt} USDT. გადაამოწმეთ მისამართი.`, `Processing: 5-30 min. Min withdrawal: ${financeConfig.minWithdrawUsdt} USDT. Verify address.`).replace('{min}', String(financeConfig.minWithdrawUsdt))}
                   </div>
                 </section>
               )}
