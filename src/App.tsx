@@ -260,6 +260,7 @@ async function syncDailyCycleNow(payload: {
 
 export default function App() {
   const [state, setState] = useState<PlatformState>(loadInitialState);
+  const [hideBalance, setHideBalance] = useState(false);
   const [financeConfig] = useState<FinanceConfig>(loadFinanceConfig);
   const [screen, setScreen] = useState<ScreenView>(loadInitialState().activeTab);
   const [langMenuOpen, setLangMenuOpen] = useState(false);
@@ -768,9 +769,9 @@ const handleLogout = () => {
     }
 
     const fee = Number((amount * (financeConfig.withdrawFeePercent / 100)).toFixed(2));
-    const totalDebit = Number((amount + fee).toFixed(2));
+    const grossWithdrawUsdt = Number((amount).toFixed(2));
 
-    if (totalDebit > state.balance.availableUsdt) {
+    if (grossWithdrawUsdt > state.balance.availableUsdt) {
       showToast(t.insufficientBalance);
       return;
     }
@@ -779,8 +780,8 @@ const handleLogout = () => {
       ...prev,
       balance: {
         ...prev.balance,
-        availableUsdt: Number((prev.balance.availableUsdt - totalDebit).toFixed(2)),
-        lockedUsdt: Number((prev.balance.lockedUsdt + totalDebit).toFixed(2)),
+        availableUsdt: Number((prev.balance.availableUsdt - grossWithdrawUsdt).toFixed(2)),
+        lockedUsdt: Number((prev.balance.lockedUsdt + grossWithdrawUsdt).toFixed(2)),
       },
       transactions: [
         {
@@ -799,7 +800,7 @@ const handleLogout = () => {
     setWithdrawAmount('');
     setWithdrawAddress('');
     showToast(
-      `${t.withdraw}: -${totalDebit.toFixed(2)} USDT (${financeConfig.withdrawFeePercent}% fee: ${fee.toFixed(2)})`
+      `${t.withdraw}: -${grossWithdrawUsdt.toFixed(2)} USDT (${financeConfig.withdrawFeePercent}% fee: ${fee.toFixed(2)})`
     );
   };
 
@@ -894,11 +895,68 @@ const handleLogout = () => {
     <>
       {showAmount && (
         <>
-          <div className="vp-balance-amount">${state.balance.availableUsdt.toFixed(2)}</div>
+          <div style={{ display: "flex", alignItems: "center", gap: 10 }}>
+                  <div className="vp-balance-amount">
+                    {hideBalance ? "$••••" : `${state.balance.availableUsdt.toFixed(2)}`}
+                  </div>
+                  <button
+                    type="button"
+                    className="vp-eye-toggle"
+                    onClick={() => setHideBalance((v) => !v)}
+                    aria-label="Toggle balance visibility"
+                    style={{
+                      background: "rgba(255,255,255,0.06)",
+                      border: "1px solid rgba(255,255,255,0.12)",
+                      color: "#cbd5e1",
+                      borderRadius: 10,
+                      width: 34,
+                      height: 34,
+                      display: "inline-flex",
+                      alignItems: "center",
+                      justifyContent: "center",
+                      cursor: "pointer",
+                    }}
+                  >
+                    {hideBalance ? "●" : "◉"}
+                  </button>
+                </div>
+                <div
+                  style={{
+                    display: "grid",
+                    gridTemplateColumns: "1fr 1fr",
+                    gap: 8,
+                    marginTop: 10,
+                  }}
+                >
+                  <div
+                    style={{
+                      background: "rgba(255,255,255,0.04)",
+                      border: "1px solid rgba(255,255,255,0.08)",
+                      borderRadius: 12,
+                      padding: "8px 10px",
+                    }}
+                  >
+                    <div style={{ fontSize: 11, color: "#94a3b8" }}>დღევანდელი შემოსავალი</div>
+                    <div style={{ fontSize: 14, fontWeight: 700, color: "#e2e8f0", marginTop: 2 }}>
+                      {hideBalance ? "$••••" : "$0.00"}
+                    </div>
+                  </div>
+                  <div
+                    style={{
+                      background: "rgba(255,255,255,0.04)",
+                      border: "1px solid rgba(255,255,255,0.08)",
+                      borderRadius: 12,
+                      padding: "8px 10px",
+                    }}
+                  >
+                    <div style={{ fontSize: 11, color: "#94a3b8" }}>ჯამური შემოსავალი</div>
+                    <div style={{ fontSize: 14, fontWeight: 700, color: "#e2e8f0", marginTop: 2 }}>
+                      {hideBalance ? "$••••" : "$0.00"}
+                    </div>
+                  </div>
+                </div>
           <div className="vp-balance-sub">
-            {state.balance.lockedUsdt > 0
-              ? `${t.available} · ${t.reserved}: $${state.balance.lockedUsdt.toFixed(2)}`
-              : t.available}
+            {t.available}
           </div>
         </>
       )}
@@ -1127,7 +1185,7 @@ const handleLogout = () => {
               </div>
               <div className="vp-sec-sub">
                 {isKa
-                  ? `საკომისიო: ${previewFee.toFixed(2)} USDT · მიიღებს: ${Math.max(0, (Number(withdrawAmount) || 0)).toFixed(2)} USDT · ჩამოიჭრება: ${previewTotal.toFixed(2)} USDT`
+                  ? `საკომისიო: ${previewFee.toFixed(2)} USDT · მიიღებს: ${Math.max(0, (Number(withdrawAmount) || 0)).toFixed(2)} USDT · დაგერიცხებათ: ${previewTotal.toFixed(2)} USDT`
                   : `Fee: ${previewFee.toFixed(2)} USDT · Receive: ${Math.max(0, (Number(withdrawAmount) || 0)).toFixed(2)} USDT · Total debit: ${previewTotal.toFixed(2)} USDT`}
               </div>
             </div>
@@ -1283,9 +1341,7 @@ const handleLogout = () => {
 
               <section className="vp-card vp-balance-card vp-mobile-only-balance">
                 <div className="vp-balance-top">
-                 <span className="vp-network-pill">
-  USDT · TRC20 / BEP20
-</span>
+                 <span className="vp-network-pill">{(state as { lang?: string }).lang === "en" ? "My Balance" : "ჩემი ბალანსი"}</span>
 
                   <span className="vp-tether-badge">
                     <span className="vp-tether-mark">T</span>
@@ -1295,7 +1351,7 @@ const handleLogout = () => {
 
                 <div className="vp-balance-amount">${state.balance.availableUsdt.toFixed(2)}</div>
                 <div className="vp-balance-sub">
-                  {t.available} · {t.reserved}: ${state.balance.lockedUsdt.toFixed(2)}
+                  {t.available}
                 </div>
 
                 <div className="vp-actions-row">
@@ -1970,7 +2026,7 @@ const handleLogout = () => {
 
             <div className="vp-balance-amount">${state.balance.availableUsdt.toFixed(2)}</div>
             <div className="vp-balance-sub">
-              {t.available} · {t.reserved}: ${state.balance.lockedUsdt.toFixed(2)}
+              {t.available}
             </div>
 
             <div className="vp-cycle-bar">
