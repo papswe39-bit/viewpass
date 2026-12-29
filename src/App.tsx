@@ -449,13 +449,13 @@ export default function App() {
     newPass: t.newPass,
     confirmPass: t.confirmPass,
     changePass: t.changePass,
-    twoFaUpdated: isKa ? '2FA სტატუსი განახლდა.' : '2FA status updated.',
+    twoFaUpdated: vpT(state.lang, 'auto_MkZBIHN0', '2FA სტატუსი განახლდა.', '2FA status updated.'),
     whitelistOk: vpT(state.lang, 'whitelistOk', 'გატანის whitelist მისამართი შენახულია.', 'Withdrawal whitelist address updated.'),
     passShort: isKa
       ? 'მიმდინარე პაროლი სავალდებულოა; ახალი — მინ. 6 სიმბოლო.'
       : 'Current password required; new password min 6 chars.',
-    passMismatch: isKa ? 'ახალი პაროლები არ ემთხვევა.' : 'New passwords do not match.',
-    passOk: isKa ? 'პაროლი განახლდა მიმდინარე სესიისთვის.' : 'Password updated for this session.',
+    passMismatch: vpT(state.lang, 'auto_TmV3IHBh', 'ახალი პაროლები არ ემთხვევა.', 'New passwords do not match.'),
+    passOk: vpT(state.lang, 'auto_UGFzc3dv', 'პაროლი განახლდა მიმდინარე სესიისთვის.', 'Password updated for this session.'),
   };
 
   const showToast = (msg: string) => {
@@ -813,7 +813,7 @@ const handleLogout = () => {
       });
       const data = await resp.json().catch(() => null);
       if (!resp.ok || !data) {
-        showToast(isKa ? 'სტატუსის შემოწმება ვერ მოხერხდა' : 'Failed to check deposit status');
+        showToast(vpT(state.lang, 'auto_RmFpbGVk', 'სტატუსის შემოწმება ვერ მოხერხდა', 'Failed to check deposit status'));
         return;
       }
       if (data.status === 'confirmed' && data.txHash) {
@@ -842,19 +842,19 @@ const handleLogout = () => {
           : vpT(state.lang, 'awaitingConfirmations', 'ბლოკჩეინის დადასტურების მოლოდინში ({count} დადასტურება)', 'Awaiting blockchain confirmation ({count} confirmations)').replace('{count}', String(data.confirmations ?? 0))
       );
     } catch {
-      showToast(isKa ? 'ქსელის შეცდომა სტატუსის შემოწმებისას' : 'Network error checking deposit status');
+      showToast(vpT(state.lang, 'auto_TmV0d29y', 'ქსელის შეცდომა სტატუსის შემოწმებისას', 'Network error checking deposit status'));
     }
   };
 
   const handleWithdrawSubmit = (e: React.FormEvent) => {
     e.preventDefault();
     if (!state.profile.vipLevel || state.profile.vipLevel < 1) {
-      showToast(isKa ? "გატანისთვის საჭიროა აქტიური VIP პაკეტი" : "Active VIP package required to withdraw");
+      showToast(vpT(state.lang, 'auto_QWN0aXZl', 'გატანისთვის საჭიროა აქტიური VIP პაკეტი', 'Active VIP package required to withdraw'));
       return;
     }
     const trimmedAddr = withdrawAddress.trim();
     if (!trimmedAddr) {
-      showToast(isKa ? "შეიყვანეთ გატანის მისამართი" : "Enter a withdrawal address");
+      showToast(vpT(state.lang, 'auto_RW50ZXIg', 'შეიყვანეთ გატანის მისამართი', 'Enter a withdrawal address'));
       return;
     }
     const amount = Number(withdrawAmount);
@@ -1010,7 +1010,7 @@ const handleLogout = () => {
                   <div
                     style={{ background: "rgba(255, 255, 255, 0.04)", border: "1px solid rgba(255, 255, 255, 0.08)", borderRadius: 12, padding: "8px 10px" }}
                   >
-                    <div style={{ fontSize: 11, color: "#94a3b8" }}>დღევანდელი შემოსავალი</div>
+                    <div style={{ fontSize: 11, color: "#94a3b8" }}>{vpT11(state.lang, "dailyEarnings")}</div>
                     <div style={{ fontSize: 14, fontWeight: 700, color: "#e2e8f0", marginTop: 2 }}>
                       {hideBalance ? "$••••" : "$0.00"}
                     </div>
@@ -1059,12 +1059,12 @@ const handleLogout = () => {
         <div style={{ marginTop: 12, display: 'flex', flexDirection: 'column', gap: 10 }}>
           <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
             <button type="button" className="vp-pill-btn" onClick={() => setBalanceSubView('overview')}>
-              ← {isKa ? 'ბალანსი' : 'Balance'}
+              ← {vpT(state.lang, 'auto_QmFsYW5j', 'ბალანსი', 'Balance')}
             </button>
             <span className="vp-sec-sub">
               {activeDepositInvoice
-                ? (isKa ? 'ნაბიჯი 2 / 2 · გადახდა' : 'Step 2/2 · Payment')
-                : (isKa ? 'ნაბიჯი 1 / 2 · თანხა და ქსელი' : 'Step 1/2 · Amount & Network')}
+                ? (vpT(state.lang, 'auto_U3RlcCAy', 'ნაბიჯი 2 / 2 · გადახდა', 'Step 2/2 · Payment'))
+                : (vpT(state.lang, 'auto_U3RlcCAx', 'ნაბიჯი 1 / 2 · თანხა და ქსელი', 'Step 1/2 · Amount & Network'))}
             </span>
           </div>
           <div className="vp-net-row">
@@ -1093,7 +1093,7 @@ const handleLogout = () => {
               type="number"
               step="0.01"
               min={financeConfig.minDepositUsdt}
-              placeholder={isKa ? `თანხა (მინ. ${financeConfig.minDepositUsdt} USDT)` : `Amount (min ${financeConfig.minDepositUsdt} USDT)`}
+              placeholder={vpT(state.lang, 'auto_QW1vdW50', 'თანხა (მინ. ${financeConfig.minDepositUsdt} USDT)', 'Amount (min ${financeConfig.minDepositUsdt} USDT)')}
               value={depositAmount}
               onChange={(e) => setDepositAmount(e.target.value)}
             />
@@ -1122,7 +1122,7 @@ const handleLogout = () => {
               : `Min deposit: ${financeConfig.minDepositUsdt} USDT`}
           </div>
           <button type="button" className="vp-btn-primary" style={{ width: '100%' }} onClick={handleTestDeposit}>
-            {isKa ? 'ინვოისის შექმნა' : 'Create Invoice'}
+            {vpT(state.lang, 'auto_Q3JlYXRl', 'ინვოისის შექმნა', 'Create Invoice')}
           </button>
           {activeDepositInvoice && (
             <div
@@ -1142,7 +1142,7 @@ const handleLogout = () => {
                 style={{ width: '100%', justifyContent: 'center' }}
                 onClick={handleCheckDepositStatus}
               >
-                {isKa ? 'სტატუსის შემოწმება' : 'Check Status'}
+                {vpT(state.lang, 'auto_Q2hlY2sg', 'სტატუსის შემოწმება', 'Check Status')}
               </button>
             </div>
           )}
@@ -1158,7 +1158,7 @@ const handleLogout = () => {
         <div style={{ marginTop: 12, display: 'flex', flexDirection: 'column', gap: 10 }}>
           <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
             <button type="button" className="vp-pill-btn" onClick={() => setBalanceSubView('overview')}>
-              ← {isKa ? 'ბალანსი' : 'Balance'}
+              ← {vpT(state.lang, 'auto_QmFsYW5j', 'ბალანსი', 'Balance')}
             </button>
             <span className="vp-sec-sub">{state.balance.network}</span>
           </div>
@@ -1200,14 +1200,14 @@ const handleLogout = () => {
                     const txt = await navigator.clipboard.readText();
                     if (txt) {
                       setWithdrawAddress(txt.trim());
-                      showToast(isKa ? 'მისამართი ჩაისვა' : 'Address pasted');
+                      showToast(vpT(state.lang, 'auto_QWRkcmVz', 'მისამართი ჩაისვა', 'Address pasted'));
                     }
                   } catch {
-                    showToast(isKa ? 'ბუფერიდან ჩასმა ვერ მოხერხდა' : 'Clipboard read failed');
+                    showToast(vpT(state.lang, 'auto_Q2xpcGJv', 'ბუფერიდან ჩასმა ვერ მოხერხდა', 'Clipboard read failed'));
                   }
                 }}
               >
-                {isKa ? 'ჩასმა' : 'Paste'}
+                {vpT(state.lang, 'auto_UGFzdGU=', 'ჩასმა', 'Paste')}
               </button>
             </div>
             <div style={{ display: 'flex', gap: 6 }}>
