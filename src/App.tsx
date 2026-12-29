@@ -415,6 +415,7 @@ function AppInner() {
   const [langMenuOpen, setLangMenuOpen] = useState(false);
   const [videoPlaying, setVideoPlaying] = useState(true);
   const [embedFallbackIdx, setEmbedFallbackIdx] = useState(0);
+  const [useDirectVideoFallback, setUseDirectVideoFallback] = useState(false);
   const [taskFilter, setTaskFilter] = useState<'all' | 'pending' | 'done'>('all');
   const [balanceSubView, setBalanceSubView] = useState<'overview' | 'deposit' | 'withdraw'>('overview');
   const [teamSubView, setTeamSubView] = useState<"overview" | "missions">("overview");
@@ -2826,6 +2827,28 @@ function AppInner() {
 
             <div className="vp-task-meta">{t.videoModalHint}</div>
             <div className="vp-video-frame">
+              {useDirectVideoFallback ? (
+                <div style={{ display: 'grid', gap: 8, width: '100%' }}>
+                  <img
+                    src={resolveVideoThumbnail(activeVideo)}
+                    alt={getVideoTitle(activeVideo)}
+                    style={{ width: '100%', aspectRatio: '16 / 9', objectFit: 'cover', borderRadius: 12 }}
+                  />
+                  <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: 8, flexWrap: 'wrap' }}>
+                    <span className="vp-task-meta">YouTube embed blocked (Error 153). Timer continues below.</span>
+                    <a
+                      href={activeVideo.videoUrl || 'https://www.youtube.com/watch?v=jNQXAC9IVRw'}
+                      target="_blank"
+                      rel="noreferrer"
+                      className="vp-btn vp-btn-ghost"
+                    >
+                      Open on YouTube
+                    </a>
+                  </div>
+                </div>
+              ) : (
+                <>
+                  
               <iframe
                 key={`${activeVideo.id}-${embedFallbackIdx}`}
                 src={resolveVideoEmbedUrl(activeVideo, videoPlaying, embedFallbackIdx)} data-src={resolveVideoEmbedUrl(activeVideo, videoPlaying, embedFallbackIdx)} onError={() => setEmbedFallbackIdx((i) => i + 1)}
@@ -2835,6 +2858,18 @@ function AppInner() {
                 allowFullScreen
                 style={{ width: '100%', aspectRatio: '16 / 9', border: 0, borderRadius: 12 }}
               />
+            
+                  <div style={{ marginTop: 6, textAlign: 'right' }}>
+                    <button
+                      type="button"
+                      className="vp-btn vp-btn-ghost"
+                      onClick={() => setUseDirectVideoFallback(true)}
+                    >
+                      Embed blocked? Switch to preview
+                    </button>
+                  </div>
+                </>
+              )}
             </div>
             <div className="vp-progress">
               <div
