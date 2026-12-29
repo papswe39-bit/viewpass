@@ -153,6 +153,7 @@ const DEMO_REFERRALS: ReferralMember[] = [
 type VpLang11 = 'en' | 'ru' | 'ka' | 'tr' | 'az' | 'de' | 'ar' | 'hi' | 'zh' | 'es' | 'fr';
 
 const VP_EXTRA_I18N: Record<string, Record<VpLang11, string>> = {
+  activeInvoiceBanner: { en: 'Active invoice: {amt} USDT · {net} · Pending', ru: 'Активный счёт: {amt} USDT · {net} · Ожидание', ka: 'აქტიური ინვოისი: {amt} USDT · {net} · მოლოდინში', tr: 'Aktif fatura: {amt} USDT · {net} · Beklemede', az: 'Aktiv invoys: {amt} USDT · {net} · Gözləmədə', de: 'Aktive Rechnung: {amt} USDT · {net} · Ausstehend', ar: 'فاتورة نشطة: {amt} USDT · {net} · قيد الانتظار', hi: 'सक्रिय इनवॉइस: {amt} USDT · {net} · लंबित', zh: '当前账单：{amt} USDT · {net} · 待确认', es: 'Factura activa: {amt} USDT · {net} · Pendiente', fr: 'Facture active : {amt} USDT · {net} · En attente' },
   all: { en: 'All', ru: 'Все', ka: 'ყველა', tr: 'Tümü', az: 'Hamısı', de: 'Alle', ar: 'الكل', hi: 'सभी', zh: '全部', es: 'Todos', fr: 'Tout' },
   myBalance: { en: 'My Balance', ru: 'Мой баланс', ka: 'ჩემი ბალანსი', tr: 'Bakiyem', az: 'Balansım', de: 'Mein Guthaben', ar: 'رصيدي', hi: 'मेरा बैलेंस', zh: '我的余额', es: 'Mi saldo', fr: 'Mon solde' },
   todayEarnings: { en: "Today's Earnings", ru: 'Сегодняшний доход', ka: 'დღევანდელი შემოსავალი', tr: 'Bugünkü kazanç', az: 'Bugünkü qazanc', de: 'Heutiger Ertrag', ar: 'أرباح اليوم', hi: 'आज की कमाई', zh: '今日收益', es: 'Ganancias de hoy', fr: 'Revenus du jour' },
@@ -763,7 +764,7 @@ const handleLogout = () => {
     showToast(
       isKa
         ? `ინვოისი შეიქმნა (${amount.toFixed(2)} USDT) · მოლოდინში`
-        : `{vpT(state.lang, 'invoiceCreatedPending', 'ინვოისი შეიქმნა ({amt} USDT) · მოლოდინში', 'Invoice created ({amt} USDT) · Pending').replace('{amt}', String(amount.toFixed(2)))}`
+        : `vpT(state.lang, 'invoiceCreatedPending', 'ინვოისი შეიქმნა ({amt} USDT) · მოლოდინში', 'Invoice created ({amt} USDT) · Pending').replace('{amt}', String(amount.toFixed(2)))`
     );
   };
 
