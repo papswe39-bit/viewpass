@@ -547,9 +547,21 @@ function AppInner() {
       setState((prev) => {
         if (prev.activeVideoModalId) return prev;
         const prevList = Array.isArray(prev.videos) ? prev.videos : [];
-        const nextVideos = mapSupabaseRowsToVideoTasks(rows, prevList);
-        const completedCount = nextVideos.filter((v) => v.confirmed).length;
+        const rawNextVideos = mapSupabaseRowsToVideoTasks(rows, prevList).map((v) => ({
+          ...v,
+          durationSec: Math.min(20, Number(v.durationSec) || 20),
+        }));
         const nextCycleKey = rows[0].utc_day_key || prev.cycle.cycleKey;
+        const prevOrder = new Map(prevList.map((v, idx) => [v.id, idx]));
+        const nextVideos =
+          prev.cycle.cycleKey === nextCycleKey && prevList.length > 0
+            ? [...rawNextVideos].sort((a, b) => {
+                const ia = prevOrder.has(a.id) ? prevOrder.get(a.id)! : Number.MAX_SAFE_INTEGER;
+                const ib = prevOrder.has(b.id) ? prevOrder.get(b.id)! : Number.MAX_SAFE_INTEGER;
+                return ia - ib;
+              })
+            : rawNextVideos;
+        const completedCount = nextVideos.filter((v) => v.confirmed).length;
         const sameVideos =
           prevList.length === nextVideos.length &&
           prevList.every((v, i) => {
