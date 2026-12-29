@@ -781,6 +781,7 @@ function AppInner() {
 
   const openVideoModal = (videoId: string) => {
     setEmbedFallbackIdx(0);
+    setUseDirectVideoFallback(false);
     setVideoPlaying(true);
     setState((prev) => ({ ...prev, activeVideoModalId: videoId }));
   };
@@ -2826,50 +2827,41 @@ function AppInner() {
             </div>
 
             <div className="vp-task-meta">{t.videoModalHint}</div>
-            <div className="vp-video-frame">
+            <div className="vp-video-frame" style={{ position: 'relative', width: '100%', aspectRatio: '16 / 9', overflow: 'hidden', borderRadius: 12 }}>
               {useDirectVideoFallback ? (
-                <div style={{ display: 'grid', gap: 8, width: '100%' }}>
-                  <img
-                    src={resolveVideoThumbnail(activeVideo)}
-                    alt={getVideoTitle(activeVideo)}
-                    style={{ width: '100%', aspectRatio: '16 / 9', objectFit: 'cover', borderRadius: 12 }}
-                  />
-                  <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: 8, flexWrap: 'wrap' }}>
-                    <span className="vp-task-meta">YouTube embed blocked (Error 153). Timer continues below.</span>
-                    <a
-                      href={activeVideo.videoUrl || 'https://www.youtube.com/watch?v=jNQXAC9IVRw'}
-                      target="_blank"
-                      rel="noreferrer"
-                      className="vp-btn vp-btn-ghost"
-                    >
-                      Open on YouTube
-                    </a>
-                  </div>
-                </div>
+                <img
+                  src={resolveVideoThumbnail(activeVideo)}
+                  alt={getVideoTitle(activeVideo)}
+                  style={{ width: '100%', height: '100%', objectFit: 'cover', display: 'block' }}
+                />
               ) : (
-                <>
-                  
-              <iframe
-                key={`${activeVideo.id}-${embedFallbackIdx}`}
-                src={resolveVideoEmbedUrl(activeVideo, videoPlaying, embedFallbackIdx)} data-src={resolveVideoEmbedUrl(activeVideo, videoPlaying, embedFallbackIdx)} onError={() => setEmbedFallbackIdx((i) => i + 1)}
-                title={getVideoTitle(activeVideo)}
-                referrerPolicy="strict-origin-when-cross-origin"
-                allow="autoplay; encrypted-media; picture-in-picture"
-                allowFullScreen
-                style={{ width: '100%', aspectRatio: '16 / 9', border: 0, borderRadius: 12 }}
-              />
-            
-                  <div style={{ marginTop: 6, textAlign: 'right' }}>
-                    <button
-                      type="button"
-                      className="vp-btn vp-btn-ghost"
-                      onClick={() => setUseDirectVideoFallback(true)}
-                    >
-                      Embed blocked? Switch to preview
-                    </button>
-                  </div>
-                </>
+                <iframe
+                  key={`${activeVideo.id}-${embedFallbackIdx}`}
+                  src={resolveVideoEmbedUrl(activeVideo, videoPlaying, embedFallbackIdx)}
+                  title={getVideoTitle(activeVideo)}
+                  referrerPolicy="strict-origin-when-cross-origin"
+                  allow="autoplay; encrypted-media; picture-in-picture"
+                  allowFullScreen
+                  style={{ width: '100%', height: '100%', border: 0, display: 'block' }}
+                />
               )}
+            </div>
+            <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: 8, marginTop: 8, marginBottom: 6, flexWrap: 'wrap' }}>
+              <button
+                type="button"
+                className="vp-pill-btn"
+                onClick={() => setUseDirectVideoFallback((v) => !v)}
+              >
+                {useDirectVideoFallback ? 'Back to player' : 'Preview fallback'}
+              </button>
+              <a
+                href={activeVideo.videoUrl || 'https://www.youtube.com/watch?v=jNQXAC9IVRw'}
+                target="_blank"
+                rel="noreferrer"
+                className="vp-pill-btn"
+              >
+                Open on YouTube
+              </a>
             </div>
             <div className="vp-progress">
               <div
