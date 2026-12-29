@@ -407,27 +407,20 @@ class AppErrorBoundary extends Component<
   }
 }
 
-const UsdtBadge = ({ size = 14 }: { size?: number }) => (
-  <span
+const UsdtBadge = ({ size = 15 }: { size?: number }) => (
+  <svg
+    width={size}
+    height={size}
+    viewBox="0 0 32 32"
     aria-hidden="true"
-    style={{
-      width: size,
-      height: size,
-      borderRadius: "50%",
-      background: "#26a17b",
-      color: "#ffffff",
-      display: "inline-flex",
-      alignItems: "center",
-      justifyContent: "center",
-      fontSize: Math.max(9, Math.round(size * 0.68)),
-      fontWeight: 800,
-      lineHeight: 1,
-      flexShrink: 0,
-      boxShadow: "0 0 0 1px rgba(255,255,255,0.12)",
-    }}
+    style={{ display: "inline-block", flexShrink: 0 }}
   >
-    ?
-  </span>
+    <circle cx="16" cy="16" r="16" fill="#26A17B" />
+    <path
+      fill="#FFFFFF"
+      d="M17.922 17.383v-.002c-.11.008-.677.042-1.942.042-1.01 0-1.721-.03-1.971-.042v.003c-3.888-.171-6.79-.848-6.79-1.658 0-.809 2.902-1.486 6.79-1.66v2.644c.254.018.982.061 1.988.061 1.207 0 1.812-.05 1.925-.06v-2.643c3.88.173 6.775.85 6.775 1.658 0 .81-2.895 1.485-6.775 1.657m0-3.59v-2.366h5.414V7.819H8.595v3.608h5.414v2.365c-4.4.202-7.709 1.074-7.709 2.118 0 1.044 3.309 1.915 7.709 2.118v7.582h3.913v-7.584c4.393-.202 7.694-1.073 7.694-2.116 0-1.043-3.301-1.914-7.694-2.117"
+    />
+  </svg>
 );
 
 function AppInner() {
@@ -1142,7 +1135,7 @@ function AppInner() {
               <div className="vp-task-meta">
                 #{video.slotIndex} ·{' '}
                 {showProgress ? `${video.watchedSec}/${video.durationSec}s` : `${video.durationSec}s`} ·{' '}
-                <span className="vp-task-reward-inline">{t.rewardLabel} <UsdtBadge size={13} /> +{rewardPerVideo.toFixed(2)} USDT</span>
+                <span className="vp-task-reward-inline">{t.rewardLabel} <UsdtBadge size={13} /> +{rewardPerVideo.toFixed(2)}</span>
               </div>
               {showProgress && (
                 <div className="vp-task-mini-bar">
@@ -2110,7 +2103,7 @@ function AppInner() {
                     <div className="vp-stat-label">{t.rewardLabel}</div>
                     <div className="vp-stat-value vp-stat-value--reward">
                       <UsdtBadge size={15} />
-                      <span>+{rewardPerVideo.toFixed(2)} USDT</span>
+                      <span>+{rewardPerVideo.toFixed(2)}</span>
                     </div>
                   </div>
                 </div>
